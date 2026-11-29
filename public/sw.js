@@ -1,7 +1,8 @@
-const CACHE_NAME = 'wealth-ledger-v15';
+const CACHE_NAME = 'wealth-ledger-v16';
 const ASSETS = [
   '/',
   '/index.html',
+  '/christmas-3d.js',
   '/manifest.json',
   '/icons/icon-192.png',
   '/icons/icon-512.png',

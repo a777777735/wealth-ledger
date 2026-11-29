@@ -20,6 +20,7 @@
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js" integrity="sha384-TnlRYaR4JYz/lpaGuaiU61PjNberSA4vjLjtF+oRC/IkohkJqnWxw5EmDSOt1vA1" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-firestore-compat.js" integrity="sha384-qn4Jh88HhJA8dplNQyGjOh9OGI4izVhrfj/qIFgaKcdgOE06pXqIKGlsCILZcLAC" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="/christmas-3d.js"></script>
   <style>
     :root {
       color-scheme: light;
@@ -214,6 +215,12 @@
           <button type="button" data-tab="settings" class="tab-btn btn-focus flex items-center gap-2.5 h-9 px-2.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors duration-150">
             <svg class="w-4 h-4 shrink-0 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
             <span>匯率與備份</span>
+          </button>
+
+          <div class="hidden lg:block px-2.5 pt-4 pb-1.5 text-[11px] font-medium text-zinc-400">靜謐空間</div>
+          <button type="button" data-tab="christmas" class="tab-btn btn-focus flex items-center gap-2.5 h-9 px-2.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors duration-150">
+            <svg class="w-4 h-4 shrink-0 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l-5 7h3l-4 6h4l-3 4h10l-3-4h4l-4-6h3l-5-7z"/><path d="M12 20v2"/></svg>
+            <span>3D 靜謐聖誕夜</span>
           </button>
         </nav>
       </div>
@@ -1909,6 +1916,71 @@
               <p class="text-xs text-zinc-500 mt-0.5">清除目前畫面中的所有資產與收支紀錄；執行前會先自動下載一份 JSON 備份，並需輸入「清空」兩字確認</p>
             </div>
             <button id="btn-clear-blank" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-medium transition-colors duration-150">清空全部資料</button>
+          </div>
+        </section>
+
+        <!-- Tab: 3D Silent Christmas Night (Zero-Image Procedural WebGL) -->
+        <section id="tab-christmas" class="tab-panel hidden space-y-4">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-semibold tracking-tight text-zinc-900">3D 靜謐聖誕夜</h2>
+              <p class="text-xs text-zinc-500 mt-1">純程式即時 WebGL 運算 · 零圖檔、零音檔 · 拖曳旋轉視角、滾輪縮放、點擊夜空許願流星</p>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] font-mono-num text-zinc-500">
+              <span id="xmas-stats-badge" class="px-2.5 py-1 rounded-full bg-white hairline">純程式 3D · 0 圖檔</span>
+            </div>
+          </div>
+
+          <div id="christmas-stage" class="relative w-full h-[72vh] min-h-[500px] max-h-[820px] rounded-2xl overflow-hidden bg-[#050a16] shadow-lg ring-1 ring-black/10 select-none">
+            <canvas id="christmas-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing" aria-label="3D 靜謐聖誕夜即時互動場景"></canvas>
+
+            <!-- Top Overlay: Poetic Title & Quick Actions -->
+            <div id="xmas-hud-top" class="pointer-events-none absolute top-4 inset-x-4 flex items-start justify-between gap-3 transition-opacity duration-300">
+              <div class="pointer-events-auto px-3.5 py-2 rounded-xl bg-slate-950/45 backdrop-blur-md border border-white/10 text-white/90">
+                <div class="text-xs font-medium tracking-widest text-amber-200/90">SILENT CHRISTMAS NIGHT</div>
+                <div class="text-[11px] text-slate-300/80 mt-0.5">雪落松林 · 暖燈木屋 · 北國極光</div>
+              </div>
+
+              <div class="pointer-events-auto flex flex-wrap items-center justify-end gap-1.5">
+                <button id="xmas-btn-music" type="button" class="h-8 px-3 rounded-lg bg-slate-950/50 hover:bg-slate-900/70 backdrop-blur-md border border-white/15 text-xs text-slate-100 font-medium transition-colors" aria-pressed="false">八音盒：關</button>
+                <button id="xmas-btn-meteor" type="button" class="h-8 px-3 rounded-lg bg-slate-950/50 hover:bg-slate-900/70 backdrop-blur-md border border-white/15 text-xs text-slate-100 font-medium transition-colors">許願流星</button>
+                <button id="xmas-btn-zen" type="button" class="h-8 px-3 rounded-lg bg-slate-950/50 hover:bg-slate-900/70 backdrop-blur-md border border-white/15 text-xs text-slate-100 font-medium transition-colors">隱藏介面</button>
+                <button id="xmas-btn-fullscreen" type="button" class="h-8 px-3 rounded-lg bg-slate-950/50 hover:bg-slate-900/70 backdrop-blur-md border border-white/15 text-xs text-slate-100 font-medium transition-colors">全螢幕</button>
+              </div>
+            </div>
+
+            <!-- Restore HUD Button (shown only in Zen mode) -->
+            <button id="xmas-btn-restore-hud" type="button" class="hidden absolute top-4 right-4 h-8 px-3 rounded-lg bg-slate-950/45 hover:bg-slate-900/70 backdrop-blur-md border border-white/15 text-xs text-slate-200 transition-colors">顯示介面</button>
+
+            <!-- Bottom Overlay: Camera Presets & Atmosphere Controls -->
+            <div id="xmas-hud-bottom" class="pointer-events-none absolute bottom-4 inset-x-4 flex flex-wrap items-end justify-between gap-2.5 transition-opacity duration-300">
+              <!-- Camera Presets -->
+              <div class="pointer-events-auto flex flex-wrap items-center gap-1 p-1.5 rounded-xl bg-slate-950/50 backdrop-blur-md border border-white/10">
+                <span class="px-2 text-[11px] text-slate-400">視角</span>
+                <button type="button" data-xmas-cam="panoramic" class="xmas-cam-btn h-7 px-2.5 rounded-lg text-xs font-medium bg-white/20 text-white transition-colors">靜謐全景</button>
+                <button type="button" data-xmas-cam="cabin" class="xmas-cam-btn h-7 px-2.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-white/10 transition-colors">溫暖木屋</button>
+                <button type="button" data-xmas-cam="tree" class="xmas-cam-btn h-7 px-2.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-white/10 transition-colors">聖誕樹下</button>
+                <button type="button" data-xmas-cam="aurora" class="xmas-cam-btn h-7 px-2.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-white/10 transition-colors">仰望極光</button>
+              </div>
+
+              <!-- Atmosphere Controls -->
+              <div class="pointer-events-auto flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-slate-950/50 backdrop-blur-md border border-white/10">
+                <div class="flex items-center gap-0.5 pr-1.5 border-r border-white/10">
+                  <span class="px-1.5 text-[11px] text-slate-400">樹燈</span>
+                  <button type="button" data-xmas-light="warm" class="xmas-light-btn h-7 px-2 rounded-md text-xs bg-amber-400/25 text-amber-100 transition-colors">暖金</button>
+                  <button type="button" data-xmas-light="breathe" class="xmas-light-btn h-7 px-2 rounded-md text-xs text-slate-300 hover:bg-white/10 transition-colors">呼吸</button>
+                  <button type="button" data-xmas-light="festive" class="xmas-light-btn h-7 px-2 rounded-md text-xs text-slate-300 hover:bg-white/10 transition-colors">彩燈</button>
+                </div>
+                <div class="flex items-center gap-0.5 pr-1.5 border-r border-white/10">
+                  <span class="px-1.5 text-[11px] text-slate-400">雪量</span>
+                  <button type="button" data-xmas-snow="gentle" class="xmas-snow-btn h-7 px-2 rounded-md text-xs text-slate-300 hover:bg-white/10 transition-colors">微雪</button>
+                  <button type="button" data-xmas-snow="medium" class="xmas-snow-btn h-7 px-2 rounded-md text-xs bg-sky-400/25 text-sky-100 transition-colors">紛飛</button>
+                  <button type="button" data-xmas-snow="heavy" class="xmas-snow-btn h-7 px-2 rounded-md text-xs text-slate-300 hover:bg-white/10 transition-colors">大雪</button>
+                </div>
+                <button id="xmas-btn-aurora" type="button" class="h-7 px-2.5 rounded-md text-xs bg-emerald-400/25 text-emerald-100 transition-colors" aria-pressed="true">極光：開</button>
+                <button id="xmas-btn-orbit" type="button" class="h-7 px-2.5 rounded-md text-xs bg-white/20 text-white transition-colors" aria-pressed="true">環繞：開</button>
+              </div>
+            </div>
           </div>
         </section>
       </main>
@@ -3822,6 +3894,147 @@
         });
       }
 
+      let christmasTabInitialized = false;
+      function initChristmasNightTab() {
+        if (christmasTabInitialized || !window.ChristmasNight3D) return;
+        christmasTabInitialized = true;
+        const eng = window.ChristmasNight3D.mount('christmas-canvas', 'christmas-stage');
+        if (!eng) return;
+
+        const statsBadge = document.getElementById('xmas-stats-badge');
+        if (statsBadge) {
+          const st = window.ChristmasNight3D.getStats();
+          if (st) {
+            statsBadge.textContent = st.webgl
+              ? `純 WebGL 3D · ${st.triangles.toLocaleString()} 三角面 · 0 圖檔`
+              : '純程式 2D 備援 · 0 圖檔';
+          }
+        }
+
+        // Camera preset buttons
+        const camBtns = document.querySelectorAll('.xmas-cam-btn');
+        camBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            window.ChristmasNight3D.setCameraPreset(btn.dataset.xmasCam);
+            camBtns.forEach((b) => {
+              const on = b === btn;
+              b.classList.toggle('bg-white/20', on);
+              b.classList.toggle('text-white', on);
+              b.classList.toggle('text-slate-300', !on);
+            });
+          });
+        });
+
+        // Tree light mode buttons
+        const lightBtns = document.querySelectorAll('.xmas-light-btn');
+        lightBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            window.ChristmasNight3D.setLightMode(btn.dataset.xmasLight);
+            lightBtns.forEach((b) => {
+              const on = b === btn;
+              b.classList.toggle('bg-amber-400/25', on);
+              b.classList.toggle('text-amber-100', on);
+              b.classList.toggle('text-slate-300', !on);
+            });
+          });
+        });
+
+        // Snowfall intensity buttons
+        const snowBtns = document.querySelectorAll('.xmas-snow-btn');
+        snowBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            window.ChristmasNight3D.setSnowLevel(btn.dataset.xmasSnow);
+            snowBtns.forEach((b) => {
+              const on = b === btn;
+              b.classList.toggle('bg-sky-400/25', on);
+              b.classList.toggle('text-sky-100', on);
+              b.classList.toggle('text-slate-300', !on);
+            });
+          });
+        });
+
+        // Aurora toggle
+        const auroraBtn = document.getElementById('xmas-btn-aurora');
+        if (auroraBtn) {
+          let auroraOn = true;
+          auroraBtn.addEventListener('click', () => {
+            auroraOn = !auroraOn;
+            window.ChristmasNight3D.setAurora(auroraOn);
+            auroraBtn.textContent = auroraOn ? '極光：開' : '極光：關';
+            auroraBtn.setAttribute('aria-pressed', String(auroraOn));
+            auroraBtn.classList.toggle('bg-emerald-400/25', auroraOn);
+            auroraBtn.classList.toggle('text-emerald-100', auroraOn);
+            auroraBtn.classList.toggle('text-slate-400', !auroraOn);
+          });
+        }
+
+        // Auto-orbit toggle
+        const orbitBtn = document.getElementById('xmas-btn-orbit');
+        if (orbitBtn) {
+          let orbitOn = true;
+          orbitBtn.addEventListener('click', () => {
+            orbitOn = !orbitOn;
+            window.ChristmasNight3D.setAutoOrbit(orbitOn);
+            orbitBtn.textContent = orbitOn ? '環繞：開' : '環繞：關';
+            orbitBtn.setAttribute('aria-pressed', String(orbitOn));
+            orbitBtn.classList.toggle('bg-white/20', orbitOn);
+            orbitBtn.classList.toggle('text-white', orbitOn);
+            orbitBtn.classList.toggle('text-slate-400', !orbitOn);
+          });
+        }
+
+        // Wishing shooting star button
+        const meteorBtn = document.getElementById('xmas-btn-meteor');
+        if (meteorBtn) {
+          meteorBtn.addEventListener('click', () => {
+            window.ChristmasNight3D.triggerShootingStar();
+          });
+        }
+
+        // Synthesized Silent Night Music Box toggle
+        const musicBtn = document.getElementById('xmas-btn-music');
+        if (musicBtn) {
+          musicBtn.addEventListener('click', () => {
+            const playing = window.ChristmasNight3D.toggleMusic();
+            musicBtn.textContent = playing ? '八音盒：開' : '八音盒：關';
+            musicBtn.setAttribute('aria-pressed', String(playing));
+            musicBtn.classList.toggle('bg-amber-400/25', playing);
+            musicBtn.classList.toggle('border-amber-300/40', playing);
+          });
+        }
+
+        // Zen mode (hide/show HUD)
+        const hudTop = document.getElementById('xmas-hud-top');
+        const hudBottom = document.getElementById('xmas-hud-bottom');
+        const zenBtn = document.getElementById('xmas-btn-zen');
+        const restoreBtn = document.getElementById('xmas-btn-restore-hud');
+        if (zenBtn && restoreBtn && hudTop && hudBottom) {
+          zenBtn.addEventListener('click', () => {
+            hudTop.classList.add('opacity-0', 'pointer-events-none');
+            hudBottom.classList.add('opacity-0', 'pointer-events-none');
+            restoreBtn.classList.remove('hidden');
+          });
+          restoreBtn.addEventListener('click', () => {
+            hudTop.classList.remove('opacity-0');
+            hudBottom.classList.remove('opacity-0');
+            restoreBtn.classList.add('hidden');
+          });
+        }
+
+        // Fullscreen toggle
+        const fsBtn = document.getElementById('xmas-btn-fullscreen');
+        const stage = document.getElementById('christmas-stage');
+        if (fsBtn && stage) {
+          fsBtn.addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+              if (stage.requestFullscreen) stage.requestFullscreen().catch(() => {});
+            } else {
+              if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+            }
+          });
+        }
+      }
+
       function switchTab(tabName) {
         activeTab = tabName;
         document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
@@ -3834,6 +4047,21 @@
         document.querySelectorAll('.mobile-tab-btn').forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.tab === tabName);
         });
+
+        if (tabName === 'christmas') {
+          initChristmasNightTab();
+          if (window.ChristmasNight3D) window.ChristmasNight3D.setActive(true);
+        } else {
+          if (window.ChristmasNight3D) {
+            window.ChristmasNight3D.setActive(false);
+            const musicBtn = document.getElementById('xmas-btn-music');
+            if (musicBtn) {
+              musicBtn.textContent = '八音盒：關';
+              musicBtn.setAttribute('aria-pressed', 'false');
+              musicBtn.classList.remove('bg-amber-400/25', 'border-amber-300/40');
+            }
+          }
+        }
 
         renderAll();
 
