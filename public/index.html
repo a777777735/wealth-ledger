@@ -2096,6 +2096,13 @@
               <span class="block text-[10px] text-zinc-500 mt-0.5">辨識後自動入帳（刪除仍需手動確認）</span>
             </span>
           </label>
+          <label class="flex items-start gap-2.5 px-2.5 py-2 rounded-xl hover:bg-[#f7f7f5] cursor-pointer select-none">
+            <input id="ai-copilot-deduct-now" type="checkbox" checked class="mt-0.5 rounded border-zinc-300 text-zinc-900" />
+            <span class="leading-snug">
+              <span class="block font-medium text-zinc-900">記帳同步扣款／入帳餘額</span>
+              <span class="block text-[10px] text-zinc-500 mt-0.5">日常拍照即時加減帳戶（補登舊帳可關閉）</span>
+            </span>
+          </label>
           <button id="btn-ai-copilot-menu-models" type="button" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-[#f7f7f5] text-zinc-800 text-left">
             <svg class="w-4 h-4 text-zinc-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             <span>切換 AI 模型 / API Key 設定</span>
@@ -4786,6 +4793,9 @@
           const defBtn = c.isDefaultDebit
             ? `<button type="button" data-action="unset-default-cash" data-id="${escapeHtml(c.id)}" class="text-emerald-700 hover:text-zinc-600 text-xs font-medium mr-2.5">取消預設</button>`
             : `<button type="button" data-action="set-default-cash" data-id="${escapeHtml(c.id)}" class="text-zinc-500 hover:text-emerald-700 text-xs font-medium mr-2.5">設為預設扣款</button>`;
+          const recNote = c.lastReconciledAt
+            ? `<div class="text-[10px] text-zinc-400 font-mono-num mt-0.5">上次對帳 ${escapeHtml(String(c.lastReconciledAt).slice(5))}</div>`
+            : '';
           return `
             <tr class="hover:bg-[#f7f7f5] transition-colors duration-150">
               <td class="py-3 px-2 font-sans font-medium text-zinc-900">${escapeHtml(c.bank)}${defBadge}${kindBadge}</td>
@@ -4793,9 +4803,10 @@
               <td class="py-3 px-2 text-right text-zinc-800">${amt.toLocaleString('zh-TW', { maximumFractionDigits: 2 })}</td>
               <td class="py-3 px-2 text-right font-medium text-zinc-900">${fmtTWD(twd)}</td>
               <td class="py-3 px-2 text-right text-zinc-500">${pct.toFixed(1)}%</td>
-              <td class="py-3 px-2 font-sans text-zinc-500 text-xs">${escapeHtml(c.note || '')}</td>
+              <td class="py-3 px-2 font-sans text-zinc-500 text-xs">${escapeHtml(c.note || '')}${recNote}</td>
               <td class="py-3 px-2 text-right whitespace-nowrap font-sans">
                 ${defBtn}
+                <button type="button" data-action="reconcile-cash" data-id="${escapeHtml(c.id)}" class="text-sky-700 hover:text-sky-900 text-xs font-medium mr-2.5">對帳</button>
                 <button type="button" data-action="edit-cash" data-id="${escapeHtml(c.id)}" class="text-zinc-600 hover:text-zinc-900 text-xs font-medium mr-2.5">編輯</button>
                 <button type="button" data-action="del-cash" data-id="${escapeHtml(c.id)}" class="text-zinc-400 hover:text-rose-700 text-xs font-medium">刪除</button>
               </td>
@@ -10858,6 +10869,264 @@
         });
       }
 
+      // --- Online Account Reconciliation Wizard (帳戶線上對帳) ---
+      function openCashReconcileModal(cashItem) {
+        if (!cashItem) return;
+        const cur = String(cashItem.currency || 'TWD').toUpperCase();
+        const bookBal = safeNum(cashItem.amount);
+        const fmtCur = (v) => `${cur} ${Number(safeNum(v)).toLocaleString('zh-TW', { maximumFractionDigits: 2 })}`;
+        const cutoffDate = (() => {
+          if (cashItem.lastReconciledAt && /^\d{4}-\d{2}-\d{2}$/.test(cashItem.lastReconciledAt)) {
+            return cashItem.lastReconciledAt;
+          }
+          const d = new Date();
+          d.setDate(d.getDate() - 45);
+          return d.toISOString().slice(0, 10);
+        })();
+
+        // Find recent expenses for this account that were NOT deducted from account balance
+        const candidates = (state.randomExpenses || [])
+          .filter((e) => {
+            if (!e) return false;
+            if (String(e.currency || 'TWD').toUpperCase() !== cur) return false;
+            if (String(e.account || '').trim() !== String(cashItem.bank || '').trim()) return false;
+            if (e.balanceDeducted === true) return false;
+            return !e.date || String(e.date) >= cutoffDate;
+          })
+          .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+
+        const lastRecInfo = cashItem.lastReconciledAt
+          ? `上次對帳：${escapeHtml(cashItem.lastReconciledAt)}（餘額 ${fmtCur(cashItem.lastReconciledBalance)}）`
+          : '尚未有對帳紀錄（顯示近 45 天可能未扣餘額的支出）';
+
+        const candListHtml = candidates.length > 0
+          ? candidates.map((e) => `
+              <label class="flex items-center justify-between gap-2 px-2.5 py-2 hover:bg-[#f7f7f5] cursor-pointer text-xs">
+                <span class="flex items-center gap-2 min-w-0">
+                  <input type="checkbox" class="reconcile-cand-cb rounded border-zinc-300 text-zinc-900" data-exp-id="${escapeHtml(e.id)}" data-exp-amt="${safeNum(e.amount)}" />
+                  <span class="font-mono-num text-[11px] text-zinc-400 shrink-0">${escapeHtml(String(e.date || '').slice(5))}</span>
+                  <span class="truncate text-zinc-800">${escapeHtml(e.title || '支出')}</span>
+                  <span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 text-[10px] shrink-0">${e.deductStatus === 'unpaid' ? '未扣款' : '僅記帳'}</span>
+                </span>
+                <span class="font-mono-num font-medium text-zinc-900 shrink-0">-${safeNum(e.amount).toLocaleString('zh-TW', { maximumFractionDigits: 2 })}</span>
+              </label>
+            `).join('')
+          : '<div class="px-3 py-4 text-center text-xs text-zinc-400">此帳戶近期沒有「未扣餘額」的支出紀錄</div>';
+
+        const html = `
+          <div class="rounded-lg bg-[#f7f7f5] hairline p-3 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-semibold text-zinc-900">${escapeHtml(cashItem.bank)} <span class="text-xs font-normal text-zinc-500">(${escapeHtml(cur)})</span></span>
+              <span class="text-xs font-mono-num text-zinc-600">帳面餘額：<strong class="text-zinc-900">${fmtCur(bookBal)}</strong></span>
+            </div>
+            <div class="text-[11px] text-zinc-500">${lastRecInfo}</div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-zinc-700 mb-1">輸入銀行／錢包目前實際餘額（${escapeHtml(cur)}）</label>
+            <input id="reconcile-actual-input" name="actualBalance" type="number" step="0.01" required value="${bookBal}" class="w-full h-10 px-3 rounded-lg hairline text-base font-mono-num font-semibold text-zinc-900 bg-white" />
+          </div>
+
+          <div id="reconcile-diff-box" class="rounded-lg px-3 py-2.5 text-xs hairline bg-zinc-50 text-zinc-600 font-mono-num">
+            請輸入銀行實際餘額以計算差額
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-medium text-zinc-700">該帳戶近期未扣餘額支出（共 ${candidates.length} 筆）</span>
+              ${candidates.length > 0 ? '<button type="button" id="btn-reconcile-auto-match" class="text-[11px] font-medium text-sky-700 hover:text-sky-900 underline">自動勾選吻合差額</button>' : ''}
+            </div>
+            <div class="max-h-44 overflow-y-auto rounded-lg hairline divide-y divide-zinc-900/[0.06] bg-white">
+              ${candListHtml}
+            </div>
+            <div id="reconcile-sel-summary" class="hidden text-[11px] font-mono-num text-sky-800 bg-sky-50 border border-sky-200/80 rounded-lg px-2.5 py-1.5"></div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-xs font-medium text-zinc-700">對帳處理方式</div>
+            <label class="flex items-start gap-2 p-2.5 rounded-lg hairline bg-white hover:bg-[#f7f7f5] cursor-pointer text-xs">
+              <input type="radio" name="reconcileMode" value="adjust_only" checked class="mt-0.5 text-zinc-900" />
+              <span>
+                <strong class="text-zinc-900">僅校正餘額（不重複計入支出）</strong>
+                <span class="block text-[11px] text-zinc-500 mt-0.5">適合「帳都已記過、只是忘記扣帳戶餘額」的情況；若有勾選上方明細，會一併補標為已扣款。</span>
+              </span>
+            </label>
+            <label class="flex items-start gap-2 p-2.5 rounded-lg hairline bg-white hover:bg-[#f7f7f5] cursor-pointer text-xs">
+              <input type="radio" name="reconcileMode" value="adjust_with_record" class="mt-0.5 text-zinc-900" />
+              <span>
+                <strong class="text-zinc-900">校正餘額＋補記一筆「對帳差額調整」</strong>
+                <span class="block text-[11px] text-zinc-500 mt-0.5">適合真的有漏記小額花費或漏記入帳；會自動補一筆支出或收入讓差額歸零。</span>
+              </span>
+            </label>
+          </div>
+        `;
+
+        openFormModal(`線上對帳 · ${cashItem.bank}`, html, (fd) => {
+          const actual = Number(safeNum(fd.get('actualBalance')).toFixed(2));
+          const mode = String(fd.get('reconcileMode') || 'adjust_only');
+          const checkedIds = Array.from(document.querySelectorAll('.reconcile-cand-cb:checked')).map((el) => el.dataset.expId);
+
+          let deductedTotal = 0;
+          if (checkedIds.length > 0) {
+            const idSet = new Set(checkedIds);
+            (state.randomExpenses || []).forEach((e) => {
+              if (idSet.has(e.id)) {
+                e.deductStatus = 'paid';
+                e.balanceDeducted = true;
+                deductedTotal += safeNum(e.amount);
+              }
+            });
+          }
+
+          const afterDeductBal = Number((bookBal - deductedTotal).toFixed(2));
+          const remainDiff = Number((actual - afterDeductBal).toFixed(2));
+
+          // Update account balance & reconciliation metadata
+          const target = (state.cash || []).find((x) => x.id === cashItem.id);
+          if (target) {
+            target.amount = actual;
+            target.lastReconciledAt = todayISO();
+            target.lastReconciledBalance = actual;
+          }
+
+          if (mode === 'adjust_with_record' && Math.abs(remainDiff) >= 0.01) {
+            if (remainDiff < 0) {
+              if (!Array.isArray(state.randomExpenses)) state.randomExpenses = [];
+              state.randomExpenses.push({
+                id: uid('rexp'),
+                date: todayISO(),
+                category: '其他隨機支出',
+                title: `對帳差額調整（${cashItem.bank}）`,
+                currency: cur,
+                amount: Number(Math.abs(remainDiff).toFixed(2)),
+                account: cashItem.bank,
+                deductStatus: 'paid',
+                balanceDeducted: true,
+                note: `帳面 ${afterDeductBal} → 實際 ${actual}`
+              });
+            } else {
+              if (!Array.isArray(state.incomeReceipts)) state.incomeReceipts = [];
+              state.incomeReceipts.push({
+                id: uid('irec'),
+                date: todayISO(),
+                name: `對帳差額調整（${cashItem.bank}）`,
+                category: '其他收入',
+                currency: cur,
+                expectedAmount: 0,
+                actualAmount: Number(remainDiff.toFixed(2)),
+                account: cashItem.bank,
+                depositMode: 'new_deposit',
+                note: `帳面 ${afterDeductBal} → 實際 ${actual}`
+              });
+            }
+          }
+
+          saveState();
+          renderAll();
+          const parts = [`${cashItem.bank} 餘額已對齊至 ${fmtCur(actual)}`];
+          if (checkedIds.length > 0) parts.push(`補標 ${checkedIds.length} 筆已扣款`);
+          if (mode === 'adjust_with_record' && Math.abs(remainDiff) >= 0.01) parts.push('已補記差額調整');
+          showToast(`✓ 對帳完成：${parts.join('，')}`);
+        });
+
+        // Wire live diff & checkbox selection preview
+        const actualEl = document.getElementById('reconcile-actual-input');
+        const diffBox = document.getElementById('reconcile-diff-box');
+        const selSummary = document.getElementById('reconcile-sel-summary');
+        const cbs = Array.from(document.querySelectorAll('.reconcile-cand-cb'));
+
+        const refreshPreview = () => {
+          const actual = safeNum(actualEl && actualEl.value);
+          const diff = Number((actual - bookBal).toFixed(2));
+          let selSum = 0;
+          let selCnt = 0;
+          cbs.forEach((cb) => {
+            if (cb.checked) {
+              selCnt += 1;
+              selSum += safeNum(cb.dataset.expAmt);
+            }
+          });
+          selSum = Number(selSum.toFixed(2));
+          const afterDeduct = Number((bookBal - selSum).toFixed(2));
+          const remainDiff = Number((actual - afterDeduct).toFixed(2));
+
+          if (diffBox) {
+            if (Math.abs(diff) < 0.01) {
+              diffBox.className = 'rounded-lg px-3 py-2.5 text-xs hairline bg-emerald-50 text-emerald-800 font-mono-num';
+              diffBox.textContent = `✓ 帳面與實際餘額完全一致（${fmtCur(actual)}），按下儲存即可更新上次對帳日期。`;
+            } else if (diff < 0) {
+              diffBox.className = 'rounded-lg px-3 py-2.5 text-xs hairline bg-amber-50 text-amber-900 font-mono-num';
+              diffBox.textContent = `差額：${diff.toLocaleString('zh-TW', { maximumFractionDigits: 2 })} ${cur}（帳面比實際多出 ${fmtCur(Math.abs(diff))}，常見原因是記帳時未同步扣款）`;
+            } else {
+              diffBox.className = 'rounded-lg px-3 py-2.5 text-xs hairline bg-sky-50 text-sky-900 font-mono-num';
+              diffBox.textContent = `差額：+${diff.toLocaleString('zh-TW', { maximumFractionDigits: 2 })} ${cur}（實際比帳面多出 ${fmtCur(diff)}，可能有收入或退款未入帳）`;
+            }
+          }
+          if (selSummary) {
+            if (selCnt > 0) {
+              selSummary.classList.remove('hidden');
+              selSummary.textContent = `已勾選補扣 ${selCnt} 筆，合計 ${fmtCur(selSum)} → 補扣後帳面 ${fmtCur(afterDeduct)}（剩餘差額 ${remainDiff >= 0 ? '+' : ''}${remainDiff.toLocaleString('zh-TW', { maximumFractionDigits: 2 })} ${cur}）`;
+            } else {
+              selSummary.classList.add('hidden');
+            }
+          }
+        };
+
+        if (actualEl) {
+          actualEl.addEventListener('input', refreshPreview);
+          actualEl.addEventListener('change', refreshPreview);
+          setTimeout(() => { actualEl.focus(); actualEl.select(); }, 30);
+        }
+        cbs.forEach((cb) => cb.addEventListener('change', refreshPreview));
+
+        const autoMatchBtn = document.getElementById('btn-reconcile-auto-match');
+        if (autoMatchBtn) {
+          autoMatchBtn.addEventListener('click', () => {
+            const actual = safeNum(actualEl && actualEl.value);
+            const targetMissing = Number((bookBal - actual).toFixed(2));
+            if (targetMissing <= 0) {
+              cbs.forEach((cb) => { cb.checked = false; });
+              refreshPreview();
+              showToast('目前帳面未高於實際餘額，無需補扣支出');
+              return;
+            }
+            // Try exact subset match (up to 18 items) first, otherwise greedy newest-first
+            const pool = cbs.slice(0, 18).map((cb, idx) => ({ idx, amt: safeNum(cb.dataset.expAmt) }));
+            let matchedIdx = null;
+            const dfs = (i, sum, picked) => {
+              if (matchedIdx) return;
+              if (Math.abs(sum - targetMissing) < 0.01) { matchedIdx = [...picked]; return; }
+              if (i >= pool.length || sum > targetMissing + 0.01) return;
+              picked.push(pool[i].idx);
+              dfs(i + 1, sum + pool[i].amt, picked);
+              picked.pop();
+              dfs(i + 1, sum, picked);
+            };
+            dfs(0, 0, []);
+            cbs.forEach((cb) => { cb.checked = false; });
+            if (matchedIdx && matchedIdx.length > 0) {
+              matchedIdx.forEach((idx) => { cbs[idx].checked = true; });
+              showToast(`🎯 找到完全吻合差額的 ${matchedIdx.length} 筆漏扣支出！`);
+            } else {
+              let accSum = 0;
+              let cnt = 0;
+              for (const cb of cbs) {
+                const a = safeNum(cb.dataset.expAmt);
+                if (accSum + a <= targetMissing + 0.01) {
+                  cb.checked = true;
+                  accSum += a;
+                  cnt += 1;
+                }
+              }
+              showToast(cnt > 0 ? `已自動勾選 ${cnt} 筆最接近差額的未扣款支出` : '沒有小於等於差額的未扣款支出');
+            }
+            refreshPreview();
+          });
+        }
+
+        refreshPreview();
+      }
+
       // --- Account Transfer Modal (Does NOT distort Income/Expense) ---
       // 提領現金：沿用帳戶轉帳機制（mode='withdraw'），轉出限銀行帳戶、轉入限手頭現金帳戶
       function openCashTransferModal(mode) {
@@ -11066,6 +11335,7 @@
         else if (action === 'refresh-fx-now') { refreshLivePricesAndFX(false); }
         else if (action === 'set-default-cash') { setDefaultDebitAccount(id, true); }
         else if (action === 'unset-default-cash') { setDefaultDebitAccount(id, false); }
+        else if (action === 'reconcile-cash') { const item = state.cash.find((x) => x.id === id); if (item) openCashReconcileModal(item); }
         else if (action === 'edit-cash') { const item = state.cash.find((x) => x.id === id); if (item) openCashModal(item); }
         else if (action === 'del-cash') { openConfirmModal('刪除現金帳戶', '確定要刪除此現金帳戶嗎？', () => { state.cash = state.cash.filter((x) => x.id !== id); saveState(); renderAll(); showToast('已刪除現金帳戶'); }); }
         else if (action === 'edit-inv') { const item = state.investments.find((x) => x.id === id); if (item) openInvModal(item); }
@@ -11218,6 +11488,7 @@
               if (!item.account) item.account = bank.bank;
             }
             item.deductStatus = 'paid';
+            item.balanceDeducted = Boolean(bank);
             state.ledger.push({ id: uid('led'), date: item.date || todayISO(), type: '其他收支', title: `${item.title} 支出扣款`, amountTWD: -Math.round(amt * rate), note: item.account ? `從 ${item.account} 扣款` : '' });
             saveState();
             renderAll();
@@ -14636,11 +14907,11 @@
               </div>
             </div>
             <div>
-              <label class="block text-[11px] font-medium text-zinc-600 mb-1">銀行餘額處理</label>
+              <label class="block text-[11px] font-medium text-zinc-600 mb-1">帳戶餘額處理</label>
               <select id="qpb-balance-mode" class="w-full h-8 px-2 rounded-lg hairline bg-white text-xs">
-                <option value="history_only" selected>已入帳／已扣款（僅記帳，不異動餘額）</option>
-                <option value="unpaid">標記為未扣款（待之後扣款）</option>
-                <option value="sync_bank">立即加減所選銀行帳戶餘額</option>
+                <option value="sync_bank"${(localStorage.getItem('wl_qpb_balance_mode') || 'sync_bank') === 'sync_bank' ? ' selected' : ''}>立即加減所選帳戶餘額（推薦日常記帳）</option>
+                <option value="history_only"${localStorage.getItem('wl_qpb_balance_mode') === 'history_only' ? ' selected' : ''}>已扣款／已入帳（僅補登，不異動餘額）</option>
+                <option value="unpaid"${localStorage.getItem('wl_qpb_balance_mode') === 'unpaid' ? ' selected' : ''}>標記為未扣款（待之後手動扣款）</option>
               </select>
             </div>
           </div>
@@ -14726,7 +14997,8 @@
             persistTrip(trip, true);
             showToast(`已將 ${selected.length} 筆拍照收據匯入「${trip.name}」${status === 'pending' ? '（待總務核准）' : ''}`);
           } else {
-            const balanceMode = (document.getElementById('qpb-balance-mode') && document.getElementById('qpb-balance-mode').value) || 'history_only';
+            const balanceMode = (document.getElementById('qpb-balance-mode') && document.getElementById('qpb-balance-mode').value) || 'sync_bank';
+            try { localStorage.setItem('wl_qpb_balance_mode', balanceMode); } catch (e) {}
             let cExp = 0, cInc = 0;
             if (!Array.isArray(state.randomExpenses)) state.randomExpenses = [];
             if (!Array.isArray(state.incomeReceipts)) state.incomeReceipts = [];
@@ -14735,6 +15007,9 @@
               const amt = safeNum(it.amount);
               const acc = String(it.account || defaultAccountForCurrency(cur)).trim();
               if (it.kind === 'income') {
+                const bank = (balanceMode === 'sync_bank' && acc)
+                  ? (state.cash || []).find((c) => c.bank === acc && c.currency === cur)
+                  : null;
                 state.incomeReceipts.push({
                   id: uid('irec'),
                   date: it.date || todayISO(),
@@ -14745,15 +15020,15 @@
                   expectedAmount: 0,
                   actualAmount: amt,
                   account: acc,
-                  depositMode: balanceMode === 'sync_bank' ? 'new_deposit' : 'already_in_bank',
+                  depositMode: bank ? 'new_deposit' : 'already_in_bank',
                   note: formatNoteWithTime(it.note, it.time)
                 });
-                if (balanceMode === 'sync_bank' && acc) {
-                  const bank = (state.cash || []).find((c) => c.bank === acc && c.currency === cur);
-                  if (bank) bank.amount = Number((safeNum(bank.amount) + amt).toFixed(2));
-                }
+                if (bank) bank.amount = Number((safeNum(bank.amount) + amt).toFixed(2));
                 cInc += 1;
               } else {
+                const bank = (balanceMode === 'sync_bank' && acc)
+                  ? (state.cash || []).find((c) => c.bank === acc && c.currency === cur)
+                  : null;
                 state.randomExpenses.push({
                   id: uid('rexp'),
                   date: it.date || todayISO(),
@@ -14764,12 +15039,10 @@
                   amount: amt,
                   account: acc,
                   deductStatus: balanceMode === 'unpaid' ? 'unpaid' : 'paid',
+                  balanceDeducted: Boolean(bank),
                   note: formatNoteWithTime(it.note, it.time)
                 });
-                if (balanceMode === 'sync_bank' && acc) {
-                  const bank = (state.cash || []).find((c) => c.bank === acc && c.currency === cur);
-                  if (bank) bank.amount = Number((safeNum(bank.amount) - amt).toFixed(2));
-                }
+                if (bank) bank.amount = Number((safeNum(bank.amount) - amt).toFixed(2));
                 cExp += 1;
               }
             });
@@ -14778,9 +15051,17 @@
             const parts = [];
             if (cExp) parts.push(`支出 ${cExp} 筆`);
             if (cInc) parts.push(`收入 ${cInc} 筆`);
-            showToast(`AI 拍照記帳完成：已寫入 ${parts.join('、')}`);
+            const modeTag = balanceMode === 'sync_bank' ? '（已同步扣款／入帳）' : (balanceMode === 'unpaid' ? '（標記未扣款）' : '（僅記帳未異動餘額）');
+            showToast(`AI 拍照記帳完成：已寫入 ${parts.join('、')}${modeTag}`);
           }
         });
+
+        const qpbBalSel = document.getElementById('qpb-balance-mode');
+        if (qpbBalSel) {
+          qpbBalSel.addEventListener('change', () => {
+            try { localStorage.setItem('wl_qpb_balance_mode', qpbBalSel.value); } catch (e) {}
+          });
+        }
 
         const defaultAccountForCurrency = (cur) => getDefaultDebitAccountForCurrency(cur || 'TWD', true);
         const isKnownAccountForCurrency = (cur, acc) => {
@@ -16476,12 +16757,24 @@
         ].join('\n');
       }
 
+      function isCopilotDeductNowEnabled() {
+        const el = document.getElementById('ai-copilot-deduct-now');
+        if (el) return Boolean(el.checked);
+        try { return localStorage.getItem('wl_copilot_deduct_now') !== 'false'; } catch (e) { return true; }
+      }
+
       function describeAiAction(act) {
         const t = act && act.type;
         const cur = act.currency || 'TWD';
         const amt = safeNum(act.amount);
-        if (t === 'add_expense') return `新增支出：${act.date || todayISO()} ${act.title || '支出'} · ${cur} ${amt.toLocaleString('zh-TW')}（${act.category || '其他隨機支出'}${act.account ? ' · ' + act.account : ''}${act.deductNow ? ' · 立即扣款' : ''}）`;
-        if (t === 'add_income') return `新增收入：${act.date || todayISO()} ${act.name || act.title || '收入'} · ${cur} ${amt.toLocaleString('zh-TW')}${act.depositNow ? '（累加餘額）' : ''}`;
+        if (t === 'add_expense') {
+          const willDeduct = act.deductNow === true || isCopilotDeductNowEnabled();
+          return `新增支出：${act.date || todayISO()} ${act.title || '支出'} · ${cur} ${amt.toLocaleString('zh-TW')}（${act.category || '其他隨機支出'}${act.account ? ' · ' + act.account : ''}${willDeduct ? ' · 同步扣款' : ' · 僅記帳不扣餘額'}）`;
+        }
+        if (t === 'add_income') {
+          const willDeposit = act.depositNow === true || isCopilotDeductNowEnabled();
+          return `新增收入：${act.date || todayISO()} ${act.name || act.title || '收入'} · ${cur} ${amt.toLocaleString('zh-TW')}${willDeposit ? '（同步累加餘額）' : '（僅記帳不加餘額）'}`;
+        }
         if (t === 'add_fixed_expense') return `新增固定支出：${act.name || '固定支出'} · ${cur} ${amt.toLocaleString('zh-TW')} / 每 ${safeNum(act.cycleMonths, 1)} 個月`;
         if (t === 'add_fixed_income') return `新增固定收入：${act.name || '固定收入'} · ${cur} ${amt.toLocaleString('zh-TW')} / 每 ${safeNum(act.cycleMonths, 1)} 個月`;
         if (t === 'update_cash') return `更新現金帳戶：${act.bank || '帳戶'}（${cur}）餘額設為 ${amt.toLocaleString('zh-TW')}`;
@@ -16560,6 +16853,10 @@
           if (!Array.isArray(state.randomExpenses)) state.randomExpenses = [];
           const timePrefix = act.time ? `${act.time} · ` : '';
           const newId = uid('rexp');
+          const shouldDeduct = act.deductNow === true || isCopilotDeductNowEnabled();
+          const bank = (shouldDeduct && acc)
+            ? (state.cash || []).find((c) => c.bank === acc && c.currency === cur)
+            : null;
           state.randomExpenses.push({
             id: newId,
             date: parseFlexibleDate(act.date) || todayISO(),
@@ -16569,18 +16866,18 @@
             currency: cur,
             amount: Number(amt.toFixed(2)),
             account: acc,
-            deductStatus: act.deductNow ? 'paid' : 'paid',
+            deductStatus: 'paid',
+            balanceDeducted: Boolean(bank),
             note: `${timePrefix}${act.note ? act.note + '（AI助理）' : 'AI 助理記帳'}`
           });
-          if (act.deductNow && acc) {
-            const bank = (state.cash || []).find((c) => c.bank === acc && c.currency === cur);
-            if (bank) bank.amount = Number((safeNum(bank.amount) - amt).toFixed(2));
+          if (bank) {
+            bank.amount = Number((safeNum(bank.amount) - amt).toFixed(2));
           }
           act._createdId = newId;
           act._createdKind = 'expense';
           saveState();
           renderAll();
-          return { ok: true, msg: '已新增支出', createdId: newId };
+          return { ok: true, msg: bank ? `已新增支出並自 ${bank.bank} 扣款` : '已新增支出', createdId: newId };
         }
 
         if (t === 'add_income') {
@@ -16589,6 +16886,10 @@
           const acc = String(act.account || defaultAcc(cur)).trim();
           if (!Array.isArray(state.incomeReceipts)) state.incomeReceipts = [];
           const newId = uid('irec');
+          const shouldDeposit = act.depositNow === true || isCopilotDeductNowEnabled();
+          const bank = (shouldDeposit && acc)
+            ? (state.cash || []).find((c) => c.bank === acc && c.currency === cur)
+            : null;
           state.incomeReceipts.push({
             id: newId,
             date: parseFlexibleDate(act.date) || todayISO(),
@@ -16598,18 +16899,17 @@
             expectedAmount: 0,
             actualAmount: amt,
             account: acc,
-            depositMode: act.depositNow ? 'new_deposit' : 'already_in_bank',
+            depositMode: bank ? 'new_deposit' : 'already_in_bank',
             note: act.note ? `${act.note}（AI助理）` : 'AI 助理記帳'
           });
-          if (act.depositNow && acc) {
-            const bank = (state.cash || []).find((c) => c.bank === acc && c.currency === cur);
-            if (bank) bank.amount = Number((safeNum(bank.amount) + amt).toFixed(2));
+          if (bank) {
+            bank.amount = Number((safeNum(bank.amount) + amt).toFixed(2));
           }
           act._createdId = newId;
           act._createdKind = 'income';
           saveState();
           renderAll();
-          return { ok: true, msg: '已新增收入', createdId: newId };
+          return { ok: true, msg: bank ? `已新增收入並入帳至 ${bank.bank}` : '已新增收入', createdId: newId };
         }
 
         if (t === 'add_fixed_expense') {
@@ -17721,6 +18021,18 @@
           const pm = document.getElementById('ai-copilot-plus-menu');
           if (pm) pm.classList.add('hidden');
           if (hm) hm.classList.toggle('hidden');
+        });
+      }
+      const cbCopilotDeductNow = document.getElementById('ai-copilot-deduct-now');
+      if (cbCopilotDeductNow) {
+        try {
+          const saved = localStorage.getItem('wl_copilot_deduct_now');
+          cbCopilotDeductNow.checked = saved !== 'false';
+        } catch (e) {}
+        cbCopilotDeductNow.addEventListener('change', () => {
+          try { localStorage.setItem('wl_copilot_deduct_now', cbCopilotDeductNow.checked ? 'true' : 'false'); } catch (e) {}
+          renderAiCopilotMessages();
+          showToast(cbCopilotDeductNow.checked ? '已開啟：AI 記帳將同步加減帳戶餘額' : '已關閉：AI 記帳僅補登紀錄，不異動帳戶餘額');
         });
       }
       const btnCopilotPlus = document.getElementById('btn-ai-copilot-plus');
