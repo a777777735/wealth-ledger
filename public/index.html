@@ -109,8 +109,6 @@
     .lf-loss { color: #64748B; }
     .lf-loss::before { content: '\2193 '; }
     .lf-flow { color: #64748B; }
-    /* LedgerFun 換皮：按鈕全膠囊 */
-    button[class*="rounded"] { border-radius: 9999px; }
     .hairline {
       border: 1px solid var(--border-hairline);
     }
@@ -273,8 +271,8 @@
       <div class="hidden lg:block p-4 hairline-t space-y-2">
         <div id="sidebar-fx-summary" class="text-[11px] font-mono-num text-zinc-500">USD 33.02 · HKD 4.21 · CNY 4.95</div>
         <div class="flex items-center gap-1.5">
-          <button id="btn-header-export-json" type="button" class="btn-focus flex-1 h-8 rounded-lg bg-white hover:bg-zinc-50 hairline text-zinc-700 text-xs font-medium transition-colors duration-150">匯出 JSON</button>
-          <button id="btn-header-export-xlsx" type="button" class="btn-focus flex-1 h-8 rounded-lg bg-white hover:bg-zinc-50 hairline text-zinc-700 text-xs font-medium transition-colors duration-150">匯出 Excel</button>
+          <button id="btn-header-export-json" type="button" class="btn-focus flex-1 h-8 rounded-full bg-white hover:bg-zinc-50 hairline text-zinc-700 text-xs font-medium transition-colors duration-150">匯出 JSON</button>
+          <button id="btn-header-export-xlsx" type="button" class="btn-focus flex-1 h-8 rounded-full bg-white hover:bg-zinc-50 hairline text-zinc-700 text-xs font-medium transition-colors duration-150">匯出 Excel</button>
         </div>
       </div>
     </aside>
@@ -289,14 +287,14 @@
           </div>
 
           <div class="flex items-center gap-2 shrink-0">
-            <button id="btn-google-auth" type="button" class="btn-focus h-8 px-3 rounded-lg text-zinc-600 hover:text-zinc-900 hover:bg-zinc-900/[0.04] text-xs font-medium transition-colors duration-150">
+            <button id="btn-google-auth" type="button" class="btn-focus h-8 px-3 rounded-full text-zinc-600 hover:text-zinc-900 hover:bg-zinc-900/[0.04] text-xs font-medium transition-colors duration-150">
               <span id="google-auth-label">Google 登入</span>
             </button>
-            <button id="btn-refresh-prices" type="button" class="btn-focus inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">
+            <button id="btn-refresh-prices" type="button" class="btn-focus inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">
               <svg class="w-3.5 h-3.5 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
               <span>一鍵更新股價與匯率</span>
             </button>
-            <button id="btn-quick-snapshot" type="button" class="btn-focus inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">
+            <button id="btn-quick-snapshot" type="button" class="btn-focus inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">
               <span>儲存今日快照</span>
             </button>
           </div>
@@ -390,7 +388,7 @@
                 <input id="chk-show-welcome" type="checkbox" checked class="rounded border-zinc-300 text-zinc-900" />
                 <span>下次開啟網頁時先顯示此「今日任務」導引頁</span>
               </label>
-              <button type="button" data-welcome-action="overview" class="btn-focus h-8 px-4 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">進入完整資產總覽 →</button>
+              <button type="button" data-welcome-action="overview" class="btn-focus h-8 px-4 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">進入完整資產總覽 →</button>
             </div>
           </div>
         </section>
@@ -526,7 +524,7 @@
                   <option value="US">美國</option>
                   <option value="OTHER">其他</option>
                 </select>
-                <button id="btn-cashcard-withdraw" type="button" class="btn-focus h-7 px-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium">提領現金 →</button>
+                <button id="btn-cashcard-withdraw" type="button" class="btn-focus h-7 px-3 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium">提領現金 →</button>
               </div>
             </div>
             <div class="grid grid-cols-3 gap-3 text-xs">
@@ -621,13 +619,13 @@
                 <p id="stock-last-updated" class="text-xs text-zinc-500 mt-0.5">台灣慣用色標（紅漲綠跌），可一鍵更新或批次調整現價</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <button id="btn-copy-stock-ai-prompt" type="button" class="btn-focus h-8 px-3 rounded-lg bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium transition-colors duration-150 inline-flex items-center gap-1.5">
+                <button id="btn-copy-stock-ai-prompt" type="button" class="btn-focus h-8 px-3 rounded-full bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium transition-colors duration-150 inline-flex items-center gap-1.5">
                   <svg class="w-3.5 h-3.5 text-zinc-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>
                   <span>複製 AI 持股複檢 Prompt</span>
                 </button>
-                <button id="btn-batch-price" type="button" class="btn-focus h-8 px-3 rounded-lg bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">批次更新現價</button>
-                <button id="btn-add-stock-trade-top" type="button" class="btn-focus h-8 px-3 rounded-lg bg-[#F1F5F9] hover:bg-zinc-200/70 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">記錄買賣／配息</button>
-                <button id="btn-add-stock" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">新增持倉</button>
+                <button id="btn-batch-price" type="button" class="btn-focus h-8 px-3 rounded-full bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">批次更新現價</button>
+                <button id="btn-add-stock-trade-top" type="button" class="btn-focus h-8 px-3 rounded-full bg-[#F1F5F9] hover:bg-zinc-200/70 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">記錄買賣／配息</button>
+                <button id="btn-add-stock" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">新增持倉</button>
               </div>
             </div>
 
@@ -671,7 +669,7 @@
               </div>
               <div class="flex items-center gap-2">
                 <span id="alert-events-count" class="text-[11px] font-mono-num text-zinc-400">0 則</span>
-                <button id="btn-clear-alert-events" type="button" class="btn-focus h-7 px-2.5 rounded-lg bg-white hover:bg-zinc-50 text-zinc-600 hairline text-[11px] font-medium">清除全部事件</button>
+                <button id="btn-clear-alert-events" type="button" class="btn-focus h-7 px-2.5 rounded-full bg-white hover:bg-zinc-50 text-zinc-600 hairline text-[11px] font-medium">清除全部事件</button>
               </div>
             </div>
             <div id="alert-events-list" class="divide-y divide-zinc-900/[0.06]"></div>
@@ -691,8 +689,8 @@
                   <option value="DIVIDEND">現金股利</option>
                   <option value="BONUS">股票股利／配股</option>
                 </select>
-                <button id="btn-batch-stock-trade" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-[#F1F5F9] hover:bg-zinc-200/70 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">批次補登多筆歷史</button>
-                <button id="btn-add-stock-trade" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">＋ 單筆買賣／配息</button>
+                <button id="btn-batch-stock-trade" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-[#F1F5F9] hover:bg-zinc-200/70 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">批次補登多筆歷史</button>
+                <button id="btn-add-stock-trade" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">＋ 單筆買賣／配息</button>
               </div>
             </div>
 
@@ -725,9 +723,9 @@
                 <p class="text-xs text-zinc-500 mt-0.5">跨台幣、美金、港幣、人民幣即時換算折合台幣</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <button id="btn-cash-withdraw" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">提領現金</button>
-                <button id="btn-cash-transfer" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">帳戶轉帳</button>
-                <button id="btn-add-cash" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">新增現金帳戶</button>
+                <button id="btn-cash-withdraw" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">提領現金</button>
+                <button id="btn-cash-transfer" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">帳戶轉帳</button>
+                <button id="btn-add-cash" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">新增現金帳戶</button>
               </div>
             </div>
 
@@ -762,7 +760,7 @@
                 <h2 class="text-base font-semibold text-zinc-900">實體與專案投資</h2>
                 <p class="text-xs text-zinc-500 mt-0.5">追蹤預計投入、結算週期與預估年化現金流（不計入總資產淨值，待實際回報入帳銀行時才計入資產）</p>
               </div>
-              <button id="btn-add-inv" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">新增投資項目</button>
+              <button id="btn-add-inv" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">新增投資項目</button>
             </div>
 
             <div id="inv-summary-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
@@ -781,8 +779,8 @@
                 <select id="filter-inv-log" class="h-8 px-2.5 rounded-lg hairline bg-white text-xs text-zinc-700">
                   <option value="ALL">全部投資專案</option>
                 </select>
-                <button id="btn-batch-inv-log" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-[#F1F5F9] hover:bg-zinc-200/70 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">批次補登多筆歷史</button>
-                <button id="btn-add-inv-log" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">＋ 單筆投入／撤資／結算</button>
+                <button id="btn-batch-inv-log" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-[#F1F5F9] hover:bg-zinc-200/70 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">批次補登多筆歷史</button>
+                <button id="btn-add-inv-log" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">＋ 單筆投入／撤資／結算</button>
               </div>
             </div>
 
@@ -813,7 +811,7 @@
                 <h2 class="text-base font-semibold text-zinc-900">固定收入來源</h2>
                 <p class="text-xs text-zinc-500 mt-0.5">記錄薪資、租金、顧問費與利息等週期性收入，自動換算月／年現金流</p>
               </div>
-              <button id="btn-add-income" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">新增固定收入</button>
+              <button id="btn-add-income" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">新增固定收入</button>
             </div>
 
             <div id="income-summary-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
@@ -843,9 +841,9 @@
                 <p class="text-xs text-zinc-500 mt-0.5">可針對每月實際實領金額微調，並區分「新匯入（自動累加銀行餘額）」或「已存在目前銀行內（僅補登紀錄不重複加總）」</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <button id="btn-batch-income-history" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-[#F1F5F9] hover:bg-zinc-200/70 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">批次補登多筆歷史</button>
-                <button id="btn-photo-batch-income" type="button" class="btn-focus h-8 px-3 rounded-lg bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">📷 截圖批次辨識</button>
-                <button id="btn-add-income-receipt" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">＋ 單筆實際入帳</button>
+                <button id="btn-batch-income-history" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-[#F1F5F9] hover:bg-zinc-200/70 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">批次補登多筆歷史</button>
+                <button id="btn-photo-batch-income" type="button" class="btn-focus h-8 px-3 rounded-full bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">📷 截圖批次辨識</button>
+                <button id="btn-add-income-receipt" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">＋ 單筆實際入帳</button>
               </div>
             </div>
 
@@ -879,7 +877,7 @@
                 <h2 class="text-base font-semibold text-zinc-900">月度預算管理</h2>
                 <p id="budget-subtitle" class="text-xs text-zinc-500 mt-0.5">設定每月總預算與各分類預算上限，即時追蹤進度與超支預警</p>
               </div>
-              <button id="btn-edit-budgets" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">設定月預算</button>
+              <button id="btn-edit-budgets" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">設定月預算</button>
             </div>
             <div id="budget-progress-body" class="space-y-3"></div>
           </div>
@@ -891,8 +889,8 @@
                 <p class="text-xs text-zinc-500 mt-0.5">週期性開銷（房租、保險、水電、訂閱制與孝親費），自動分攤月均與年化</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <button id="btn-batch-expense-history" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">批次補登多筆歷史</button>
-                <button id="btn-add-fixed-exp" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">新增固定支出</button>
+                <button id="btn-batch-expense-history" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">批次補登多筆歷史</button>
+                <button id="btn-add-fixed-exp" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">新增固定支出</button>
               </div>
             </div>
 
@@ -922,10 +920,10 @@
                 <p id="exp-cal-summary" class="text-xs text-zinc-500 mt-0.5 font-mono-num">點擊任一日期可立即篩選當日明細</p>
               </div>
               <div class="flex items-center gap-1.5">
-                <button id="btn-exp-cal-prev" type="button" class="btn-focus h-7 px-2.5 rounded-lg bg-[#F1F5F9] hover:bg-zinc-200/70 text-xs text-zinc-700">← 上月</button>
+                <button id="btn-exp-cal-prev" type="button" class="btn-focus h-7 px-2.5 rounded-full bg-[#F1F5F9] hover:bg-zinc-200/70 text-xs text-zinc-700">← 上月</button>
                 <span id="exp-cal-title" class="px-2 text-xs font-semibold font-mono-num text-zinc-900 min-w-[84px] text-center"></span>
-                <button id="btn-exp-cal-next" type="button" class="btn-focus h-7 px-2.5 rounded-lg bg-[#F1F5F9] hover:bg-zinc-200/70 text-xs text-zinc-700">下月 →</button>
-                <button id="btn-exp-cal-today" type="button" class="btn-focus h-7 px-2.5 rounded-lg bg-white hover:bg-zinc-50 hairline text-xs text-zinc-600 ml-1">本月</button>
+                <button id="btn-exp-cal-next" type="button" class="btn-focus h-7 px-2.5 rounded-full bg-[#F1F5F9] hover:bg-zinc-200/70 text-xs text-zinc-700">下月 →</button>
+                <button id="btn-exp-cal-today" type="button" class="btn-focus h-7 px-2.5 rounded-full bg-white hover:bg-zinc-50 hairline text-xs text-zinc-600 ml-1">本月</button>
               </div>
             </div>
             <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-zinc-400">
@@ -942,9 +940,9 @@
                 <p class="text-xs text-zinc-500 mt-0.5">支援關鍵字搜尋品項／備註／帳戶、自訂日期區間、月份與類別篩選</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <button id="btn-batch-edit-exp-cat" type="button" class="btn-focus h-8 px-3 rounded-lg bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">批次修改類別</button>
-                <button id="btn-photo-batch-expense" type="button" class="btn-focus h-8 px-3 rounded-lg bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">📷 拍照批次記帳</button>
-                <button id="btn-add-random-exp" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">新增隨機支出</button>
+                <button id="btn-batch-edit-exp-cat" type="button" class="btn-focus h-8 px-3 rounded-full bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">批次修改類別</button>
+                <button id="btn-photo-batch-expense" type="button" class="btn-focus h-8 px-3 rounded-full bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">📷 拍照批次記帳</button>
+                <button id="btn-add-random-exp" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">新增隨機支出</button>
               </div>
             </div>
 
@@ -975,7 +973,7 @@
                 <option value="其他固定支出">其他固定支出</option>
                 <option value="其他隨機支出">其他隨機支出</option>
               </select>
-              <button id="btn-clear-exp-filter" type="button" class="btn-focus h-8 px-2.5 rounded-lg bg-white hover:bg-zinc-100 hairline text-zinc-600 text-xs font-medium transition-colors duration-150">重設篩選</button>
+              <button id="btn-clear-exp-filter" type="button" class="btn-focus h-8 px-2.5 rounded-full bg-white hover:bg-zinc-100 hairline text-zinc-600 text-xs font-medium transition-colors duration-150">重設篩選</button>
             </div>
 
             <div id="random-exp-bar" class="text-xs text-zinc-600 font-mono-num"></div>
@@ -1010,7 +1008,7 @@
                 <h2 class="text-base font-semibold text-zinc-900">即時換匯與匯差試算器</h2>
                 <p class="text-xs text-zinc-500 mt-0.5">輸入買入與預計賣出匯率，即時試算淨匯差損益、報酬率與損益兩平賣出價</p>
               </div>
-              <button id="btn-fx-calc-fill-avg" type="button" class="btn-focus h-7 px-3 rounded-lg bg-[#F1F5F9] hover:bg-zinc-200/70 text-zinc-700 text-xs font-medium transition-colors duration-150">帶入該幣別目前均價與現價</button>
+              <button id="btn-fx-calc-fill-avg" type="button" class="btn-focus h-7 px-3 rounded-full bg-[#F1F5F9] hover:bg-zinc-200/70 text-zinc-700 text-xs font-medium transition-colors duration-150">帶入該幣別目前均價與現價</button>
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
@@ -1082,7 +1080,7 @@
                   <option value="HKD">HKD</option>
                   <option value="CNY">CNY</option>
                 </select>
-                <button id="btn-add-fx-trade" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">新增外幣交易</button>
+                <button id="btn-add-fx-trade" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">新增外幣交易</button>
               </div>
             </div>
 
@@ -1170,8 +1168,8 @@
                 <p class="text-xs text-zinc-500 mt-0.5">支援補登過去月份與追蹤未來變化，即時連動總覽趨勢圖</p>
               </div>
               <div class="flex items-center gap-2">
-                <button id="btn-history-save-today" type="button" class="btn-focus h-8 px-3 rounded-lg bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">儲存今日現況</button>
-                <button id="btn-add-snapshot" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">手動補登歷史</button>
+                <button id="btn-history-save-today" type="button" class="btn-focus h-8 px-3 rounded-full bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">儲存今日現況</button>
+                <button id="btn-add-snapshot" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">手動補登歷史</button>
               </div>
             </div>
 
@@ -1199,7 +1197,7 @@
                 <h2 class="text-base font-semibold text-zinc-900">配息、結算分紅與收支流水</h2>
                 <p class="text-xs text-zinc-500 mt-0.5">記錄專案分紅入帳、股票股利、固定扣款或大額資金異動</p>
               </div>
-              <button id="btn-add-ledger" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">新增流水紀錄</button>
+              <button id="btn-add-ledger" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">新增流水紀錄</button>
             </div>
 
             <div class="overflow-x-auto">
@@ -1236,7 +1234,7 @@
                   <option value="last12m">近 12 個月</option>
                   <option value="last6m">近 6 個月</option>
                 </select>
-                <button id="btn-copy-ai-prompt" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150 inline-flex items-center gap-1.5">
+                <button id="btn-copy-ai-prompt" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150 inline-flex items-center gap-1.5">
                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>
                   <span>一鍵複製 AI 財務健檢 Prompt</span>
                 </button>
@@ -1368,7 +1366,7 @@
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <span id="migrate-ai-badge" class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-zinc-100 text-zinc-600">尚未設定 AI Key（仍可使用離線／手動搬家）</span>
-                <button id="btn-migrate-go-settings" type="button" class="btn-focus h-8 px-3 rounded-lg bg-white hover:bg-zinc-50 hairline text-xs font-medium text-zinc-700">設定 AI 金鑰</button>
+                <button id="btn-migrate-go-settings" type="button" class="btn-focus h-8 px-3 rounded-full bg-white hover:bg-zinc-50 hairline text-xs font-medium text-zinc-700">設定 AI 金鑰</button>
               </div>
             </div>
 
@@ -1400,9 +1398,9 @@
                     <select id="migrate-table-sheet-select" class="hidden h-7 px-2 rounded-md hairline bg-white text-xs text-zinc-700"></select>
                   </div>
                   <div class="flex flex-wrap items-center gap-2">
-                    <button id="btn-migrate-table-heuristic" type="button" class="btn-focus h-8 px-3 rounded-lg bg-white hover:bg-zinc-50 hairline text-xs font-medium text-zinc-700">免 Key 智慧猜測</button>
-                    <button id="btn-migrate-table-copy-prompt" type="button" class="btn-focus h-8 px-3 rounded-lg bg-white hover:bg-zinc-50 hairline text-xs font-medium text-zinc-700">複製樣本問外部 AI</button>
-                    <button id="btn-migrate-table-ai" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium">AI 自動解析欄位與類別</button>
+                    <button id="btn-migrate-table-heuristic" type="button" class="btn-focus h-8 px-3 rounded-full bg-white hover:bg-zinc-50 hairline text-xs font-medium text-zinc-700">免 Key 智慧猜測</button>
+                    <button id="btn-migrate-table-copy-prompt" type="button" class="btn-focus h-8 px-3 rounded-full bg-white hover:bg-zinc-50 hairline text-xs font-medium text-zinc-700">複製樣本問外部 AI</button>
+                    <button id="btn-migrate-table-ai" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium">AI 自動解析欄位與類別</button>
                   </div>
                 </div>
               </div>
@@ -1414,7 +1412,7 @@
                     <div class="text-xs font-semibold text-zinc-900">欄位與類別對應規則（可自由微調）</div>
                     <div class="text-[11px] text-zinc-500">確認每個欄位的意義，並把舊軟體的細分類對應到本系統的 15 大標準類別或「略過（轉帳／繳卡費）」</div>
                   </div>
-                  <button id="btn-migrate-table-apply" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium">套用規則產生預覽</button>
+                  <button id="btn-migrate-table-apply" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium">套用規則產生預覽</button>
                 </div>
                 <div id="migrate-col-map-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs"></div>
                 <div id="migrate-cat-map-wrap" class="space-y-2 pt-2 border-t border-zinc-900/[0.06]">
@@ -1443,8 +1441,8 @@
                       <span>選擇圖片</span>
                       <input id="migrate-img-input" type="file" accept="image/*" multiple class="sr-only" />
                     </label>
-                    <button id="btn-migrate-img-paste" type="button" class="btn-focus h-8 px-3 rounded-lg bg-white hover:bg-zinc-50 hairline text-zinc-800 text-xs font-medium" title="直接貼上剪貼簿截圖">📋 貼上截圖</button>
-                    <button id="btn-migrate-img-run" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium">AI 辨識截圖</button>
+                    <button id="btn-migrate-img-paste" type="button" class="btn-focus h-8 px-3 rounded-full bg-white hover:bg-zinc-50 hairline text-zinc-800 text-xs font-medium" title="直接貼上剪貼簿截圖">📋 貼上截圖</button>
+                    <button id="btn-migrate-img-run" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium">AI 辨識截圖</button>
                   </div>
                 </div>
                 <div class="pt-1">
@@ -1467,7 +1465,7 @@
                       <span>選擇 PDF</span>
                       <input id="migrate-pdf-input" type="file" accept="application/pdf" class="sr-only" />
                     </label>
-                    <button id="btn-migrate-pdf-run" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium">AI 解析對帳單</button>
+                    <button id="btn-migrate-pdf-run" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium">AI 解析對帳單</button>
                   </div>
                 </div>
                 <div id="migrate-pdf-info" class="text-xs font-mono-num text-zinc-600 hidden"></div>
@@ -1488,12 +1486,12 @@
               <textarea id="migrate-text-input" rows="5" placeholder="例如：&#10;2026-03-01 午餐 180 玉山&#10;2026-03-05 薪資入帳 85000 中信&#10;或貼上信用卡網銀複製的多行明細、或貼上外部 AI 回傳的 JSON..." class="w-full p-3 rounded-xl hairline bg-[#F1F5F9]/60 focus:bg-white text-xs font-mono-num text-zinc-800 leading-relaxed"></textarea>
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <button id="btn-migrate-text-paste" type="button" class="btn-focus h-8 px-3 rounded-lg bg-white hover:bg-zinc-50 hairline text-xs font-medium text-zinc-700">📋 貼上剪貼簿文字</button>
-                  <button id="btn-migrate-text-voice" type="button" class="btn-focus h-8 px-3 rounded-lg bg-white hover:bg-zinc-50 hairline text-xs font-medium text-zinc-700">🎙️ 語音口述記帳</button>
+                  <button id="btn-migrate-text-paste" type="button" class="btn-focus h-8 px-3 rounded-full bg-white hover:bg-zinc-50 hairline text-xs font-medium text-zinc-700">📋 貼上剪貼簿文字</button>
+                  <button id="btn-migrate-text-voice" type="button" class="btn-focus h-8 px-3 rounded-full bg-white hover:bg-zinc-50 hairline text-xs font-medium text-zinc-700">🎙️ 語音口述記帳</button>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                  <button id="btn-migrate-text-json" type="button" class="btn-focus h-8 px-3 rounded-lg bg-white hover:bg-zinc-50 hairline text-xs font-medium text-zinc-700">直接解析 JSON（免 Key）</button>
-                  <button id="btn-migrate-text-ai" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium">AI 智慧解析文字</button>
+                  <button id="btn-migrate-text-json" type="button" class="btn-focus h-8 px-3 rounded-full bg-white hover:bg-zinc-50 hairline text-xs font-medium text-zinc-700">直接解析 JSON（免 Key）</button>
+                  <button id="btn-migrate-text-ai" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium">AI 智慧解析文字</button>
                 </div>
               </div>
             </div>
@@ -1512,9 +1510,9 @@
                 <p class="text-xs text-zinc-500 mt-0.5">系統已自動比對現有帳本並取消勾選重複項目；確認無誤後即可一鍵安全寫入</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <button id="btn-migrate-sel-nondup" type="button" class="btn-focus h-7 px-2.5 rounded-lg bg-[#F1F5F9] hover:bg-zinc-200/70 text-xs text-zinc-700">全選非重複</button>
-                <button id="btn-migrate-sel-none" type="button" class="btn-focus h-7 px-2.5 rounded-lg bg-[#F1F5F9] hover:bg-zinc-200/70 text-xs text-zinc-700">取消全選</button>
-                <button id="btn-migrate-clear" type="button" class="btn-focus h-7 px-2.5 rounded-lg bg-white hover:bg-zinc-50 hairline text-xs text-zinc-500">清除預覽</button>
+                <button id="btn-migrate-sel-nondup" type="button" class="btn-focus h-7 px-2.5 rounded-full bg-[#F1F5F9] hover:bg-zinc-200/70 text-xs text-zinc-700">全選非重複</button>
+                <button id="btn-migrate-sel-none" type="button" class="btn-focus h-7 px-2.5 rounded-full bg-[#F1F5F9] hover:bg-zinc-200/70 text-xs text-zinc-700">取消全選</button>
+                <button id="btn-migrate-clear" type="button" class="btn-focus h-7 px-2.5 rounded-full bg-white hover:bg-zinc-50 hairline text-xs text-zinc-500">清除預覽</button>
               </div>
             </div>
 
@@ -1542,7 +1540,7 @@
                 <input id="migrate-opt-history-only" type="checkbox" checked class="rounded border-zinc-300 text-zinc-900" />
                 <span><strong>僅補登歷史紀錄，不扣減／加計現有銀行帳戶餘額</strong>（從其他軟體搬家強烈建議勾選）</span>
               </label>
-              <button id="btn-migrate-commit" type="button" class="btn-focus h-9 px-5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition-colors">確認匯入已勾選項目</button>
+              <button id="btn-migrate-commit" type="button" class="btn-focus h-9 px-5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition-colors">確認匯入已勾選項目</button>
             </div>
           </div>
         </section>
@@ -1556,8 +1554,8 @@
               <div id="trip-guest-sub" class="text-xs text-zinc-300">可即時查看每日花費與各家庭結算，或直接申報自己替團隊代墊的款項</div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button id="btn-trip-unlock-admin" type="button" class="h-8 px-3 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-medium">總務密碼解鎖</button>
-              <button id="btn-trip-exit-guest" type="button" class="h-8 px-3 rounded-lg bg-white text-zinc-900 text-xs font-medium">切換回我的個人帳本</button>
+              <button id="btn-trip-unlock-admin" type="button" class="h-8 px-3 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-medium">總務密碼解鎖</button>
+              <button id="btn-trip-exit-guest" type="button" class="h-8 px-3 rounded-full bg-white text-zinc-900 text-xs font-medium">切換回我的個人帳本</button>
             </div>
           </div>
 
@@ -1570,15 +1568,15 @@
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <select id="trip-select" class="h-8 px-2.5 rounded-lg hairline bg-white text-xs font-medium text-zinc-800 max-w-[220px]"></select>
-                <button id="btn-trip-join-code" type="button" class="btn-focus h-8 px-3 rounded-lg bg-white hover:bg-zinc-50 hairline text-xs font-medium text-zinc-700">輸入代碼加入</button>
-                <button id="btn-trip-new" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium">＋ 新增旅程</button>
+                <button id="btn-trip-join-code" type="button" class="btn-focus h-8 px-3 rounded-full bg-white hover:bg-zinc-50 hairline text-xs font-medium text-zinc-700">輸入代碼加入</button>
+                <button id="btn-trip-new" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium">＋ 新增旅程</button>
               </div>
             </div>
 
             <div id="trip-empty-state" class="hidden rounded-xl bg-[#F1F5F9] hairline p-8 text-center space-y-3">
               <div class="text-sm font-semibold text-zinc-900">尚未建立任何揪團旅程</div>
               <p class="text-xs text-zinc-500 max-w-md mx-auto">建立旅程後可加入各家庭／好友（設定大人與小孩人數、預繳公費），每天記錄公費支出或成員代墊，並產生專屬連結丟到 LINE 群組即時互通！</p>
-              <button type="button" onclick="document.getElementById('btn-trip-new').click()" class="btn-focus h-8 px-4 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium">立即建立第一趟旅程</button>
+              <button type="button" onclick="document.getElementById('btn-trip-new').click()" class="btn-focus h-8 px-4 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium">立即建立第一趟旅程</button>
             </div>
 
             <!-- Active Trip Toolbar & KPIs -->
@@ -1589,11 +1587,11 @@
                   <span id="trip-cloud-badge" class="px-2 py-0.5 rounded bg-zinc-100 text-zinc-600 text-[11px]">本機模式</span>
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <button id="btn-trip-edit" type="button" class="trip-admin-only btn-focus h-7 px-2.5 rounded-lg bg-white hover:bg-zinc-50 hairline text-xs text-zinc-700">旅程設定／匯率</button>
-                  <button id="btn-trip-share" type="button" class="btn-focus h-7 px-2.5 rounded-lg bg-white hover:bg-zinc-50 hairline text-xs text-zinc-700">雲端同步與 LINE 分享</button>
-                  <button id="btn-trip-copy-line" type="button" class="btn-focus h-7 px-2.5 rounded-lg bg-white hover:bg-zinc-50 hairline text-xs text-zinc-700">複製 LINE 結算單</button>
-                  <button id="btn-trip-import-personal" type="button" class="btn-focus h-7 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-medium">匯入我家花費至個人帳本</button>
-                  <button id="btn-trip-del" type="button" class="trip-admin-only btn-focus h-7 px-2.5 rounded-lg bg-white hover:bg-rose-50 hairline text-xs text-rose-700">刪除旅程</button>
+                  <button id="btn-trip-edit" type="button" class="trip-admin-only btn-focus h-7 px-2.5 rounded-full bg-white hover:bg-zinc-50 hairline text-xs text-zinc-700">旅程設定／匯率</button>
+                  <button id="btn-trip-share" type="button" class="btn-focus h-7 px-2.5 rounded-full bg-white hover:bg-zinc-50 hairline text-xs text-zinc-700">雲端同步與 LINE 分享</button>
+                  <button id="btn-trip-copy-line" type="button" class="btn-focus h-7 px-2.5 rounded-full bg-white hover:bg-zinc-50 hairline text-xs text-zinc-700">複製 LINE 結算單</button>
+                  <button id="btn-trip-import-personal" type="button" class="btn-focus h-7 px-2.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-medium">匯入我家花費至個人帳本</button>
+                  <button id="btn-trip-del" type="button" class="trip-admin-only btn-focus h-7 px-2.5 rounded-full bg-white hover:bg-rose-50 hairline text-xs text-rose-700">刪除旅程</button>
                 </div>
               </div>
 
@@ -1608,9 +1606,9 @@
                   <span id="trip-my-group-status" class="font-mono-num text-zinc-700"></span>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                  <button id="btn-photo-batch-trip" type="button" class="btn-focus h-8 px-3 rounded-lg bg-white hover:bg-zinc-50 hairline text-zinc-800 text-xs font-medium">📷 拍收據批次入團帳</button>
-                  <button id="btn-trip-submit-advance" type="button" class="btn-focus h-8 px-3 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-medium">＋ 申報我替團隊代墊</button>
-                  <button id="btn-trip-add-expense" type="button" class="trip-admin-only btn-focus h-8 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium">＋ 總務記一筆開銷</button>
+                  <button id="btn-photo-batch-trip" type="button" class="btn-focus h-8 px-3 rounded-full bg-white hover:bg-zinc-50 hairline text-zinc-800 text-xs font-medium">📷 拍收據批次入團帳</button>
+                  <button id="btn-trip-submit-advance" type="button" class="btn-focus h-8 px-3 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-xs font-medium">＋ 申報我替團隊代墊</button>
+                  <button id="btn-trip-add-expense" type="button" class="trip-admin-only btn-focus h-8 px-3.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium">＋ 總務記一筆開銷</button>
                 </div>
               </div>
 
@@ -1626,7 +1624,7 @@
                 <h3 class="text-sm font-semibold text-zinc-900">參與家庭／組別與最終結算表（多退少補）</h3>
                 <p id="trip-reconcile-bar" class="text-xs text-zinc-500 mt-0.5 font-mono-num">淨結算 = (已繳公費 ＋ 未清償代墊) − 實際應分攤總花費</p>
               </div>
-              <button id="btn-trip-add-group" type="button" class="trip-admin-only btn-focus h-8 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium">＋ 新增家庭／成員</button>
+              <button id="btn-trip-add-group" type="button" class="trip-admin-only btn-focus h-8 px-3.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium">＋ 新增家庭／成員</button>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs">
@@ -1706,7 +1704,7 @@
               </div>
               <div class="space-y-1.5">
                 <label class="block text-xs font-medium text-zinc-700">儲存</label>
-                <button id="btn-save-location-cfg" type="button" class="btn-focus h-9 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium">儲存所在地設定</button>
+                <button id="btn-save-location-cfg" type="button" class="btn-focus h-9 px-3.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium">儲存所在地設定</button>
               </div>
             </div>
             <p class="text-[11px] text-zinc-500">切換所在地後，新增隨機／固定支出的幣別預設會跟著變；手頭現金餘額低於門檻時，總覽頁的手頭現金卡會提醒提領。設定隨 JSON 備份一起匯出匯入。</p>
@@ -1773,9 +1771,9 @@
                 <a href="https://build.nvidia.com/moonshotai/kimi-k3.1-pro" target="_blank" rel="noopener noreferrer" class="underline hover:text-zinc-900">NVIDIA Build</a>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <button id="btn-openrouter-oauth" type="button" class="btn-focus h-8 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-medium">⚡ 一鍵連結 OpenRouter</button>
-                <button id="btn-save-ai-cfg" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium">＋ 加入輪替清單</button>
-                <button id="btn-test-ai" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium">🔄 輪流測試全部 Key</button>
+                <button id="btn-openrouter-oauth" type="button" class="btn-focus h-8 px-3 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-medium">⚡ 一鍵連結 OpenRouter</button>
+                <button id="btn-save-ai-cfg" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium">＋ 加入輪替清單</button>
+                <button id="btn-test-ai" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium">🔄 輪流測試全部 Key</button>
               </div>
             </div>
 
@@ -1808,7 +1806,7 @@
                   <span class="font-semibold text-zinc-800">🔒 Cloudflare Workers AI 權限申請／站長審核</span>
                   <span id="cf-ai-access-badge" class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-zinc-100 text-zinc-600">檢查中…</span>
                 </div>
-                <button id="btn-cf-access-refresh" type="button" class="btn-focus h-7 px-2.5 rounded-lg bg-white hover:bg-zinc-50 text-zinc-700 hairline text-[11px] font-medium">🔄 重新整理狀態</button>
+                <button id="btn-cf-access-refresh" type="button" class="btn-focus h-7 px-2.5 rounded-full bg-white hover:bg-zinc-50 text-zinc-700 hairline text-[11px] font-medium">🔄 重新整理狀態</button>
               </div>
               <div id="cf-ai-access-body" class="space-y-2 text-xs"></div>
             </div>
@@ -1852,8 +1850,8 @@
                 </select>
               </div>
               <div class="flex items-center gap-2">
-                <button id="btn-save-quote-cfg" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">儲存報價來源</button>
-                <button id="btn-test-refresh" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">立即測試更新</button>
+                <button id="btn-save-quote-cfg" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">儲存報價來源</button>
+                <button id="btn-test-refresh" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">立即測試更新</button>
               </div>
             </div>
           </div>
@@ -1869,8 +1867,8 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-              <button id="btn-cloud-push" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">立即同步至雲端</button>
-              <button id="btn-cloud-pull" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">從雲端拉取資料</button>
+              <button id="btn-cloud-push" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">立即同步至雲端</button>
+              <button id="btn-cloud-pull" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">從雲端拉取資料</button>
             </div>
 
             <details class="rounded-lg bg-[#F1F5F9] hairline px-4 py-3">
@@ -1878,7 +1876,7 @@
               <div class="space-y-2.5 pt-3">
                 <label for="cfg-firebase-json" class="block text-xs font-medium text-zinc-700">Firebase Config JSON</label>
                 <textarea id="cfg-firebase-json" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}' class="w-full px-3 py-2 rounded-lg hairline bg-white text-xs font-mono-num"></textarea>
-                <button id="btn-save-firebase" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">套用自訂 Firebase 設定</button>
+                <button id="btn-save-firebase" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">套用自訂 Firebase 設定</button>
               </div>
             </details>
           </div>
@@ -1912,11 +1910,11 @@
                   <option value="IDR">印尼盾 IDR</option>
                 </select>
                 <input id="fx-add-custom" type="text" maxlength="3" placeholder="或輸入 3 碼代號" class="w-28 h-8 px-2.5 rounded-lg hairline bg-white text-xs font-mono-num uppercase" />
-                <button id="btn-add-currency" type="button" class="btn-focus h-8 px-3 rounded-lg bg-[#F1F5F9] hover:bg-zinc-200/70 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">＋ 新增幣別</button>
+                <button id="btn-add-currency" type="button" class="btn-focus h-8 px-3 rounded-full bg-[#F1F5F9] hover:bg-zinc-200/70 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">＋ 新增幣別</button>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <button id="btn-fetch-fx" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">立即自動獲取匯率</button>
-                <button id="btn-save-fx" type="button" class="btn-focus h-8 px-4 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">手動套用匯率</button>
+                <button id="btn-fetch-fx" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">立即自動獲取匯率</button>
+                <button id="btn-save-fx" type="button" class="btn-focus h-8 px-4 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">手動套用匯率</button>
               </div>
             </div>
           </div>
@@ -1930,7 +1928,7 @@
                 <div id="backup-status-bar" class="mt-2 text-[11px] text-zinc-500"></div>
               </div>
               <div class="flex flex-wrap gap-2">
-                <button id="btn-export-json" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">下載 JSON 備份檔</button>
+                <button id="btn-export-json" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">下載 JSON 備份檔</button>
                 <label class="h-8 px-3.5 rounded-lg bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium inline-flex items-center cursor-pointer transition-colors duration-150">
                   <span>匯入 JSON 檔案</span>
                   <input id="input-import-json" type="file" accept=".json,application/json" class="sr-only" />
@@ -1944,7 +1942,7 @@
                 <p class="text-xs text-zinc-500 mt-1">匯出多分頁工作簿，可直接上傳至 Google 試算表編輯後再下載匯回</p>
               </div>
               <div class="flex flex-wrap gap-2">
-                <button id="btn-export-xlsx" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">下載 Excel (.xlsx)</button>
+                <button id="btn-export-xlsx" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">下載 Excel (.xlsx)</button>
                 <label class="h-8 px-3.5 rounded-lg bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium inline-flex items-center cursor-pointer transition-colors duration-150">
                   <span>匯入 Excel (.xlsx)</span>
                   <input id="input-import-xlsx" type="file" accept=".xlsx,.xls" class="sr-only" />
@@ -1959,7 +1957,7 @@
               <h3 class="text-sm font-medium text-zinc-900">清空帳本資料</h3>
               <p class="text-xs text-zinc-500 mt-0.5">清除目前畫面中的所有資產與收支紀錄；執行前會先自動下載一份 JSON 備份，並需輸入「清空」兩字確認</p>
             </div>
-            <button id="btn-clear-blank" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-medium transition-colors duration-150">清空全部資料</button>
+            <button id="btn-clear-blank" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-medium transition-colors duration-150">清空全部資料</button>
           </div>
         </section>
 
@@ -1986,15 +1984,15 @@
               </div>
 
               <div class="pointer-events-auto flex flex-wrap items-center justify-end gap-1.5">
-                <button id="xmas-btn-music" type="button" class="h-8 px-3 rounded-lg bg-slate-950/50 hover:bg-slate-900/70 backdrop-blur-md border border-white/15 text-xs text-slate-100 font-medium transition-colors" aria-pressed="false">八音盒：關</button>
-                <button id="xmas-btn-meteor" type="button" class="h-8 px-3 rounded-lg bg-slate-950/50 hover:bg-slate-900/70 backdrop-blur-md border border-white/15 text-xs text-slate-100 font-medium transition-colors">許願流星</button>
-                <button id="xmas-btn-zen" type="button" class="h-8 px-3 rounded-lg bg-slate-950/50 hover:bg-slate-900/70 backdrop-blur-md border border-white/15 text-xs text-slate-100 font-medium transition-colors">隱藏介面</button>
-                <button id="xmas-btn-fullscreen" type="button" class="h-8 px-3 rounded-lg bg-slate-950/50 hover:bg-slate-900/70 backdrop-blur-md border border-white/15 text-xs text-slate-100 font-medium transition-colors">全螢幕</button>
+                <button id="xmas-btn-music" type="button" class="h-8 px-3 rounded-full bg-slate-950/50 hover:bg-slate-900/70 backdrop-blur-md border border-white/15 text-xs text-slate-100 font-medium transition-colors" aria-pressed="false">八音盒：關</button>
+                <button id="xmas-btn-meteor" type="button" class="h-8 px-3 rounded-full bg-slate-950/50 hover:bg-slate-900/70 backdrop-blur-md border border-white/15 text-xs text-slate-100 font-medium transition-colors">許願流星</button>
+                <button id="xmas-btn-zen" type="button" class="h-8 px-3 rounded-full bg-slate-950/50 hover:bg-slate-900/70 backdrop-blur-md border border-white/15 text-xs text-slate-100 font-medium transition-colors">隱藏介面</button>
+                <button id="xmas-btn-fullscreen" type="button" class="h-8 px-3 rounded-full bg-slate-950/50 hover:bg-slate-900/70 backdrop-blur-md border border-white/15 text-xs text-slate-100 font-medium transition-colors">全螢幕</button>
               </div>
             </div>
 
             <!-- Restore HUD Button (shown only in Zen mode) -->
-            <button id="xmas-btn-restore-hud" type="button" class="hidden absolute top-4 right-4 h-8 px-3 rounded-lg bg-slate-950/45 hover:bg-slate-900/70 backdrop-blur-md border border-white/15 text-xs text-slate-200 transition-colors">顯示介面</button>
+            <button id="xmas-btn-restore-hud" type="button" class="hidden absolute top-4 right-4 h-8 px-3 rounded-full bg-slate-950/45 hover:bg-slate-900/70 backdrop-blur-md border border-white/15 text-xs text-slate-200 transition-colors">顯示介面</button>
 
             <!-- Bottom Overlay: Camera Presets & Atmosphere Controls -->
             <div id="xmas-hud-bottom" class="pointer-events-none absolute bottom-4 inset-x-4 flex flex-wrap items-end justify-between gap-2.5 transition-opacity duration-300">
@@ -2086,8 +2084,8 @@
       <form id="modal-form" class="p-5 space-y-4 overflow-y-auto">
         <div id="modal-fields" class="space-y-3"></div>
         <div class="pt-2 flex items-center justify-end gap-2">
-          <button id="btn-modal-cancel" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-[#F1F5F9] hover:bg-zinc-200/70 text-zinc-700 text-xs font-medium">取消</button>
-          <button type="submit" class="btn-focus h-8 px-4 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium disabled:opacity-40 disabled:cursor-not-allowed">儲存</button>
+          <button id="btn-modal-cancel" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-[#F1F5F9] hover:bg-zinc-200/70 text-zinc-700 text-xs font-medium">取消</button>
+          <button type="submit" class="btn-focus h-8 px-4 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium disabled:opacity-40 disabled:cursor-not-allowed">儲存</button>
         </div>
       </form>
     </div>
@@ -2099,8 +2097,8 @@
       <h3 id="confirm-title" class="text-sm font-semibold text-zinc-900">確認操作</h3>
       <p id="confirm-message" class="text-xs text-zinc-600 leading-relaxed"></p>
       <div class="flex items-center justify-end gap-2">
-        <button id="btn-confirm-cancel" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-[#F1F5F9] hover:bg-zinc-200/70 text-zinc-700 text-xs font-medium">取消</button>
-        <button id="btn-confirm-ok" type="button" class="btn-focus h-8 px-4 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-medium">確認</button>
+        <button id="btn-confirm-cancel" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-[#F1F5F9] hover:bg-zinc-200/70 text-zinc-700 text-xs font-medium">取消</button>
+        <button id="btn-confirm-ok" type="button" class="btn-focus h-8 px-4 rounded-full bg-rose-700 hover:bg-rose-800 text-white text-xs font-medium">確認</button>
       </div>
     </div>
   </div>
@@ -5188,7 +5186,7 @@
                 </div>
                 ${inv.note ? `<p class="mt-3 text-xs text-zinc-500 hairline-t pt-2.5">${escapeHtml(inv.note)}</p>` : ''}
               </div>
-              <button type="button" data-action="record-payout" data-id="${escapeHtml(inv.id)}" data-default-amt="${avgPer}" class="btn-focus w-full h-8 rounded-lg bg-[#F1F5F9] hover:bg-zinc-200/70 hairline text-zinc-800 text-xs font-medium transition-colors duration-150">
+              <button type="button" data-action="record-payout" data-id="${escapeHtml(inv.id)}" data-default-amt="${avgPer}" class="btn-focus w-full h-8 rounded-full bg-[#F1F5F9] hover:bg-zinc-200/70 hairline text-zinc-800 text-xs font-medium transition-colors duration-150">
                 記錄投入／撤資／結算
               </button>
             </div>
@@ -7757,7 +7755,7 @@
                 <span>建議買進價 <span id="stock-munger-suggest-buy" class="font-mono-num font-semibold text-zinc-900">—</span></span>
                 <span class="text-zinc-400">·</span>
                 <span>建議停利價 <span id="stock-munger-suggest-tp" class="font-mono-num font-semibold text-zinc-900">—</span></span>
-                <button type="button" id="btn-apply-munger-suggest" class="btn-focus h-7 px-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-[11px] font-medium">套用建議價</button>
+                <button type="button" id="btn-apply-munger-suggest" class="btn-focus h-7 px-3 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-[11px] font-medium">套用建議價</button>
               </div>
               <p class="text-[11px] text-zinc-500 leading-relaxed">建議買進價 ＝ 內在價值 ×（1 − 安全邊際）；建議停利價 ＝ 內在價值（漲到內在價值就不便宜了）。套用後會填入下方買進價與停利價。</p>
               <div>
@@ -8362,7 +8360,7 @@
             <div id="inv-tag-chips" class="flex flex-wrap gap-1.5"></div>
             <div class="flex items-center gap-1.5">
               <input id="inv-tag-custom-input" type="text" placeholder="輸入自訂標籤（如：朋友合夥、餐飲）" class="flex-1 h-8 px-2.5 rounded-lg hairline text-xs bg-white" />
-              <button id="inv-tag-custom-add" type="button" class="h-8 px-3 rounded-lg bg-[#F1F5F9] hover:bg-zinc-200/70 hairline text-xs font-medium text-zinc-700 whitespace-nowrap">＋ 新增標籤</button>
+              <button id="inv-tag-custom-add" type="button" class="h-8 px-3 rounded-full bg-[#F1F5F9] hover:bg-zinc-200/70 hairline text-xs font-medium text-zinc-700 whitespace-nowrap">＋ 新增標籤</button>
             </div>
           </div>
           <div><label class="block text-xs font-medium text-zinc-600 mb-1">備註</label><input name="note" value="${escapeHtml(inv.note)}" class="w-full h-9 px-3 rounded-lg hairline text-sm" /></div>
@@ -9718,7 +9716,7 @@
               <input id="batch-day" type="number" min="1" max="28" value="${isInc ? 5 : 1}" class="w-16 h-8 px-2 rounded-lg hairline bg-white text-xs font-mono-num" title="每月幾號" />
               <span class="text-xs text-zinc-500">號</span>
               <input id="batch-gen-amt" type="number" step="0.01" min="0" value="${initAmt > 0 ? initAmt : ''}" placeholder="帶入金額" title="展開月份時預設帶入的單期金額（可依歷史調價前／後修改）" class="w-28 h-8 px-2 rounded-lg hairline bg-white text-xs font-mono-num" />
-              <button id="btn-batch-gen-months" type="button" class="btn-focus h-8 px-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium">展開月份</button>
+              <button id="btn-batch-gen-months" type="button" class="btn-focus h-8 px-3 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium">展開月份</button>
             </div>
           </div>
           <div class="space-y-2">
@@ -12030,34 +12028,34 @@
           el.className = 'rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-3 text-xs text-amber-900';
           el.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2">
             <span>🔓 偵測到 <strong>${plain} 組未加密 API Key</strong>（明文存在本機瀏覽器，雲端同步副本亦為明文）。建議設定加密密碼，遷移為 AES-GCM 加密存放。</span>
-            <button type="button" data-vault-act="setup" class="h-7 px-3 rounded-lg bg-zinc-900 text-white text-xs font-medium shrink-0">設定加密密碼並遷移</button>
+            <button type="button" data-vault-act="setup" class="h-7 px-3 rounded-full bg-zinc-900 text-white text-xs font-medium shrink-0">設定加密密碼並遷移</button>
           </div>`;
         } else if (enc > 0 && !aiVaultUnlocked) {
           el.className = 'rounded-lg border border-zinc-200 bg-[#F1F5F9] px-3.5 py-3 text-xs text-zinc-700';
           el.innerHTML = `<div class="flex flex-wrap items-center gap-2">
             <span>🔒 金鑰保險庫已上鎖（${enc} 組 Key 以 AES-GCM 加密存放，密碼僅在本次瀏覽有效）。</span>
             <input id="cfg-ai-vault-pw" type="password" autocomplete="current-password" placeholder="輸入加密密碼解鎖" class="h-7 px-2.5 rounded-lg hairline bg-white text-xs w-44" />
-            <button type="button" data-vault-act="unlock" class="h-7 px-3 rounded-lg bg-zinc-900 text-white text-xs font-medium">解鎖</button>
+            <button type="button" data-vault-act="unlock" class="h-7 px-3 rounded-full bg-zinc-900 text-white text-xs font-medium">解鎖</button>
           </div>`;
         } else if (enc > 0 && aiVaultUnlocked) {
           el.className = 'rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-xs text-emerald-900';
           el.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2">
             <span>🔓 保險庫已解鎖（僅保留於本次瀏覽，關閉分頁即失效）。</span>
-            <button type="button" data-vault-act="lock" class="h-7 px-3 rounded-lg bg-white hairline text-xs font-medium">上鎖</button>
+            <button type="button" data-vault-act="lock" class="h-7 px-3 rounded-full bg-white hairline text-xs font-medium">上鎖</button>
           </div>`;
         } else if (aiVaultUnlocked && aiVaultPassphrase) {
           // 已設定加密密碼、尚無加密 Key：保險庫就緒，之後新增的 Key 會自動加密
           el.className = 'rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-xs text-emerald-900';
           el.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2">
             <span>🔒 保險庫已就緒（已設定加密密碼，之後新增的 Key 會自動以 AES-GCM 加密存放；密碼僅保留於本次瀏覽）。</span>
-            <button type="button" data-vault-act="lock" class="h-7 px-3 rounded-lg bg-white hairline text-xs font-medium">上鎖</button>
+            <button type="button" data-vault-act="lock" class="h-7 px-3 rounded-full bg-white hairline text-xs font-medium">上鎖</button>
           </div>`;
         } else {
           // 0 組 Key 且尚未設定密碼：加密存放是選用功能，加入 Key 不需要密碼
           el.className = 'rounded-lg border border-zinc-200 bg-[#F1F5F9] px-3.5 py-3 text-xs text-zinc-700';
           el.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2">
             <span>🔒 金鑰保險庫尚未設定加密密碼（目前 0 組 Key）。新增 API Key 不需要密碼，可直接在下方貼上加入；加密存放是選用功能，想加密存放再設定密碼。</span>
-            <button type="button" data-vault-act="setup" class="h-7 px-3 rounded-lg bg-zinc-900 text-white text-xs font-medium shrink-0">設定加密密碼（選用）</button>
+            <button type="button" data-vault-act="setup" class="h-7 px-3 rounded-full bg-zinc-900 text-white text-xs font-medium shrink-0">設定加密密碼（選用）</button>
           </div>`;
         }
         el.classList.remove('hidden');
@@ -12381,10 +12379,10 @@
                 : '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-medium">待審核</span>');
             const timeStr = r.requestedAt ? new Date(r.requestedAt).toLocaleString('zh-TW', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
             const approveBtn = r.status !== 'approved'
-              ? `<button type="button" data-cf-decide="approved" data-cf-uid="${escapeHtml(r.uid)}" class="btn-focus h-7 px-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-medium">✅ 同意</button>`
+              ? `<button type="button" data-cf-decide="approved" data-cf-uid="${escapeHtml(r.uid)}" class="btn-focus h-7 px-2.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-medium">✅ 同意</button>`
               : '';
             const rejectBtn = r.status !== 'rejected'
-              ? `<button type="button" data-cf-decide="rejected" data-cf-uid="${escapeHtml(r.uid)}" class="btn-focus h-7 px-2.5 rounded-lg bg-white hover:bg-rose-50 text-rose-700 hairline text-[11px] font-medium">${r.status === 'approved' ? '撤銷權限' : '❌ 拒絕'}</button>`
+              ? `<button type="button" data-cf-decide="rejected" data-cf-uid="${escapeHtml(r.uid)}" class="btn-focus h-7 px-2.5 rounded-full bg-white hover:bg-rose-50 text-rose-700 hairline text-[11px] font-medium">${r.status === 'approved' ? '撤銷權限' : '❌ 拒絕'}</button>`
               : '';
             return `
               <div class="rounded-lg bg-[#F1F5F9] hairline px-3 py-2 flex flex-wrap items-center justify-between gap-2">
@@ -12422,7 +12420,7 @@
             <p class="text-zinc-600">${st.status === 'rejected' ? '先前的申請未獲同意，你可以補充說明後重新申請，或點上方「⚡ 一鍵連結 OpenRouter」使用自己的免費額度。' : 'Cloudflare Workers AI 使用站長帳號額度，需先送出申請並由站長同意後方可使用。'}</p>
             <div class="flex flex-wrap items-center gap-2">
               <input id="cf-ai-req-note" type="text" maxlength="120" placeholder="給站長的備註（選填，例如：我是誰／用途）" class="flex-1 min-w-[200px] h-8 px-3 rounded-lg hairline bg-white text-xs" />
-              <button id="btn-cf-access-apply" type="button" class="btn-focus h-8 px-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium shrink-0">📨 申請使用 Cloudflare AI</button>
+              <button id="btn-cf-access-apply" type="button" class="btn-focus h-8 px-3 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium shrink-0">📨 申請使用 Cloudflare AI</button>
             </div>
           </div>
         `;
@@ -14694,7 +14692,7 @@
               <div id="modal-photo-ai-status" class="text-[11px] text-zinc-500">支援拍發票、收據、帳單或貼上截圖，自動填入下方欄位</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button id="btn-modal-photo-paste" type="button" class="btn-focus h-7 px-2.5 rounded-lg bg-white hover:bg-zinc-50 hairline text-zinc-800 text-[11px] font-medium" title="直接貼上剪貼簿截圖">📋 貼上截圖</button>
+              <button id="btn-modal-photo-paste" type="button" class="btn-focus h-7 px-2.5 rounded-full bg-white hover:bg-zinc-50 hairline text-zinc-800 text-[11px] font-medium" title="直接貼上剪貼簿截圖">📋 貼上截圖</button>
               <label class="btn-focus inline-flex items-center h-7 px-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-[11px] font-medium cursor-pointer">
                 <span>拍照／選圖</span>
                 <input id="modal-photo-ai-input" type="file" accept="image/*" class="sr-only" />
@@ -14908,7 +14906,7 @@
               <label class="block text-[11px] font-medium text-zinc-600 mb-1">預設日期（可一鍵套用）</label>
               <div class="flex gap-1">
                 <input id="qpb-default-date" type="date" value="${todayISO()}" class="flex-1 min-w-0 h-8 px-2 rounded-lg hairline bg-white text-xs font-mono-num" />
-                <button id="btn-qpb-apply-date" type="button" class="h-8 px-2 rounded-lg bg-white hover:bg-zinc-100 hairline text-[11px] font-medium text-zinc-700 shrink-0">套用全部</button>
+                <button id="btn-qpb-apply-date" type="button" class="h-8 px-2 rounded-full bg-white hover:bg-zinc-100 hairline text-[11px] font-medium text-zinc-700 shrink-0">套用全部</button>
               </div>
             </div>
             <div>
@@ -14933,7 +14931,7 @@
               <label class="block text-[11px] font-medium text-zinc-600 mb-1">預設日期（批次套用）</label>
               <div class="flex gap-1">
                 <input id="qpb-default-date" type="date" value="${todayISO()}" class="flex-1 min-w-0 h-8 px-2 rounded-lg hairline bg-white text-xs font-mono-num" />
-                <button id="btn-qpb-apply-date" type="button" class="h-8 px-2 rounded-lg bg-white hover:bg-zinc-100 hairline text-[11px] font-medium text-zinc-700 shrink-0">套用</button>
+                <button id="btn-qpb-apply-date" type="button" class="h-8 px-2 rounded-full bg-white hover:bg-zinc-100 hairline text-[11px] font-medium text-zinc-700 shrink-0">套用</button>
               </div>
             </div>
             <div>
@@ -14942,7 +14940,7 @@
                 <select id="qpb-default-account" class="flex-1 min-w-0 h-8 px-2 rounded-lg hairline bg-white text-xs">
                   ${defaultAccountOptionsHtml}
                 </select>
-                <button id="btn-qpb-apply-account" type="button" class="h-8 px-2 rounded-lg bg-white hover:bg-zinc-100 hairline text-[11px] font-medium text-zinc-700 shrink-0">套用</button>
+                <button id="btn-qpb-apply-account" type="button" class="h-8 px-2 rounded-full bg-white hover:bg-zinc-100 hairline text-[11px] font-medium text-zinc-700 shrink-0">套用</button>
               </div>
             </div>
             <div>
@@ -14969,9 +14967,9 @@
                     <span>選擇／拍攝照片</span>
                     <input id="qpb-file-input" type="file" accept="image/*" multiple class="sr-only" />
                   </label>
-                  <button id="btn-qpb-paste-img" type="button" class="btn-focus h-8 px-2.5 rounded-lg bg-white hover:bg-zinc-50 hairline text-zinc-800 text-xs font-medium" title="貼上剪貼簿截圖或文字">📋 貼上</button>
-                  <button id="btn-qpb-voice" type="button" class="btn-focus h-8 px-2.5 rounded-lg bg-white hover:bg-zinc-50 hairline text-zinc-800 text-xs font-medium" title="語音口述補充說明">🎙️ 語音</button>
-                  <button id="btn-qpb-run-ai" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium">開始 AI 辨識</button>
+                  <button id="btn-qpb-paste-img" type="button" class="btn-focus h-8 px-2.5 rounded-full bg-white hover:bg-zinc-50 hairline text-zinc-800 text-xs font-medium" title="貼上剪貼簿截圖或文字">📋 貼上</button>
+                  <button id="btn-qpb-voice" type="button" class="btn-focus h-8 px-2.5 rounded-full bg-white hover:bg-zinc-50 hairline text-zinc-800 text-xs font-medium" title="語音口述補充說明">🎙️ 語音</button>
+                  <button id="btn-qpb-run-ai" type="button" class="btn-focus h-8 px-3.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium">開始 AI 辨識</button>
                 </div>
               </div>
               <div id="qpb-thumbs" class="flex flex-wrap items-center gap-1.5 empty:hidden"></div>
@@ -17337,8 +17335,8 @@
               }).join('')}
               ${(hasDoneExpense || hasDoneIncome) ? `
                 <div class="flex flex-wrap items-center justify-end gap-1.5 pt-1">
-                  ${hasDoneExpense ? '<button type="button" data-copilot-jump="expenses" class="btn-focus h-7 px-2.5 rounded-lg bg-white hover:bg-zinc-50 text-zinc-800 hairline text-[11px] font-medium">📋 前往查看支出明細</button>' : ''}
-                  ${hasDoneIncome ? '<button type="button" data-copilot-jump="income" class="btn-focus h-7 px-2.5 rounded-lg bg-white hover:bg-zinc-50 text-zinc-800 hairline text-[11px] font-medium">📋 前往查看收入明細</button>' : ''}
+                  ${hasDoneExpense ? '<button type="button" data-copilot-jump="expenses" class="btn-focus h-7 px-2.5 rounded-full bg-white hover:bg-zinc-50 text-zinc-800 hairline text-[11px] font-medium">📋 前往查看支出明細</button>' : ''}
+                  ${hasDoneIncome ? '<button type="button" data-copilot-jump="income" class="btn-focus h-7 px-2.5 rounded-full bg-white hover:bg-zinc-50 text-zinc-800 hairline text-[11px] font-medium">📋 前往查看收入明細</button>' : ''}
                 </div>
               ` : ''}
             </div>
