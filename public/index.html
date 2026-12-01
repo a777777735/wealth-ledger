@@ -12009,11 +12009,11 @@
             <button type="button" data-vault-act="lock" class="h-7 px-3 rounded-lg bg-white hairline text-xs font-medium">上鎖</button>
           </div>`;
         } else {
-          // 0 組 Key 且尚未設定密碼：常駐顯示設定入口，先設密碼再輸 Key
+          // 0 組 Key 且尚未設定密碼：加密存放是選用功能，加入 Key 不需要密碼
           el.className = 'rounded-lg border border-zinc-200 bg-[#f7f7f5] px-3.5 py-3 text-xs text-zinc-700';
           el.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2">
-            <span>🔒 金鑰保險庫尚未設定加密密碼（目前 0 組 Key）。先設定密碼，之後新增的 Key 會自動以 AES-GCM 加密存放。</span>
-            <button type="button" data-vault-act="setup" class="h-7 px-3 rounded-lg bg-zinc-900 text-white text-xs font-medium shrink-0">設定加密密碼</button>
+            <span>🔒 金鑰保險庫尚未設定加密密碼（目前 0 組 Key）。新增 API Key 不需要密碼，可直接在下方貼上加入；加密存放是選用功能，想加密存放再設定密碼。</span>
+            <button type="button" data-vault-act="setup" class="h-7 px-3 rounded-lg bg-zinc-900 text-white text-xs font-medium shrink-0">設定加密密碼（選用）</button>
           </div>`;
         }
         el.classList.remove('hidden');
@@ -13407,20 +13407,15 @@
             showToast('自訂模式請填寫 API Base URL');
             return;
           }
-          // 保險庫已建立但未解鎖時，先解鎖再新增；已解鎖時新 Key 自動加密存放
+          // 加入 Key 永遠不需要密碼：保險庫已解鎖時新 Key 自動加密存放；
+          // 未解鎖或尚未設定保險庫時，新 Key 直接照輸入存放（明文），不阻擋、不提示輸入密碼
           let storedKey = apiKey;
-          if (apiKey) {
-            if (countEncryptedKeys() > 0 && !aiVaultUnlocked) {
-              showToast('保險庫已上鎖，請先在上方輸入加密密碼解鎖後再新增 Key');
+          if (apiKey && aiVaultUnlocked && aiVaultPassphrase) {
+            try {
+              storedKey = await encryptVaultText(apiKey, aiVaultPassphrase);
+            } catch (err) {
+              showToast('加密新 Key 失敗：' + (err.message || err));
               return;
-            }
-            if (aiVaultUnlocked && aiVaultPassphrase) {
-              try {
-                storedKey = await encryptVaultText(apiKey, aiVaultPassphrase);
-              } catch (err) {
-                showToast('加密新 Key 失敗：' + (err.message || err));
-                return;
-              }
             }
           }
           const keys = ensureAiKeysPool();
@@ -13498,7 +13493,7 @@
           // 保險庫已解鎖時自動加密存放；已上鎖時先以明文暫存並提醒遷移（橫幅會持續提示）
           let storedKey = data.key;
           if (countEncryptedKeys() > 0 && !aiVaultUnlocked) {
-            showToast('保險庫已上鎖：OpenRouter Key 將以明文暫存，請解鎖保險庫後重新設定加密密碼遷移');
+            showToast('保險庫上鎖中，OpenRouter Key 先以明文暫存；想加密存放時，解鎖保險庫後再遷移即可');
           } else if (aiVaultUnlocked && aiVaultPassphrase) {
             try { storedKey = await encryptVaultText(data.key, aiVaultPassphrase); } catch (err) { /* 加密失敗時退回明文暫存 */ }
           }
