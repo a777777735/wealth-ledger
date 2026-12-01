@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#18181b" />
+  <meta name="theme-color" content="#EDF2F7" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
@@ -15,6 +15,32 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    /* LedgerFun 換皮（2026-12-01）：低飽和粉彩設計變數 —— 覆寫 Tailwind 調色盤、圓角與陰影；不動任何 class 名稱與 JS 邏輯 */
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            zinc: { 50: '#F8FAFC', 100: '#F1F5F9', 200: '#E2E8F0', 300: '#CBD5E1', 400: '#94A3B8', 500: '#64748B', 600: '#475569', 700: '#334155', 800: '#1E293B', 900: '#0F172A', 950: '#020617' },
+            rose: { 50: '#FDF3EE', 100: '#F9E4D8', 200: '#F2C9B4', 300: '#E9AC8A', 400: '#DA8F68', 500: '#C97A5E', 600: '#B4634A', 700: '#9C5340', 800: '#7E4536', 900: '#66382D', 950: '#3A1F19' },
+            emerald: { 50: '#EAF5EE', 100: '#D6EEE0', 200: '#BCE2CC', 300: '#9CD0B4', 400: '#7FB894', 500: '#63A07E', 600: '#4C8A6B', 700: '#3D7A5C', 800: '#33634B', 900: '#2A4F3D', 950: '#152E21' },
+            red: { 50: '#FDF3EE', 100: '#F9E3D8', 200: '#F2C9B4', 300: '#E8A988', 400: '#D98A67', 500: '#C97A5E', 600: '#B4634A', 700: '#9C5340', 800: '#7E4536', 900: '#66382D', 950: '#3A1F19' },
+            sky: { 50: '#EFF6FB', 100: '#E1EEF7', 200: '#C6DCEF', 300: '#A5C6E2', 400: '#8FB4D4', 500: '#7FA8D0', 600: '#6B93BC', 700: '#5B84A6', 800: '#4A6B87', 900: '#3D566D', 950: '#27384A' },
+            blue: { 50: '#EFF6FB', 100: '#E1EEF7', 200: '#C6DCEF', 300: '#A5C6E2', 400: '#8FB4D4', 500: '#7FA8D0', 600: '#6B93BC', 700: '#5B84A6', 800: '#4A6B87', 900: '#3D566D', 950: '#27384A' },
+            violet: { 50: '#F2F4FB', 100: '#E6EAF7', 200: '#D3D9EF', 300: '#B9C2E2', 400: '#A5B4D6', 500: '#93A5CC', 600: '#7C8CC0', 700: '#66749F', 800: '#525E80', 900: '#424C66', 950: '#262C3D' }
+          },
+          borderRadius: { DEFAULT: '0.5rem', md: '0.75rem', lg: '1rem', xl: '1.25rem', '2xl': '1.5rem', '3xl': '1.75rem' },
+          boxShadow: {
+            sm: '0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.05)',
+            DEFAULT: '0 1px 3px rgba(15, 23, 42, 0.05), 0 8px 24px rgba(15, 23, 42, 0.07)',
+            md: '0 2px 4px rgba(15, 23, 42, 0.05), 0 12px 32px rgba(15, 23, 42, 0.08)',
+            lg: '0 4px 8px rgba(15, 23, 42, 0.05), 0 18px 44px rgba(15, 23, 42, 0.10)',
+            xl: '0 8px 16px rgba(15, 23, 42, 0.06), 0 24px 56px rgba(15, 23, 42, 0.12)'
+          }
+        }
+      }
+    };
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -25,18 +51,29 @@
     :root {
       color-scheme: light;
       scrollbar-gutter: stable;
-      --bg-canvas: #f7f7f5;
+      --bg-canvas: #EDF2F7;
       --bg-surface: #ffffff;
-      --bg-subtle: #f1f1ee;
-      --border-hairline: rgba(24, 24, 27, 0.09);
-      --ink-primary: #18181b;
-      --ink-secondary: #52525b;
-      --ink-muted: #71717a;
-      --accent-ink: #18181b;
+      --bg-subtle: #F1F5F9;
+      --border-hairline: rgba(100, 116, 139, 0.16);
+      --ink-primary: #1E293B;
+      --ink-secondary: #64748B;
+      --ink-muted: #94A3B8;
+      --accent-ink: #0F172A;
+      /* LedgerFun 設計變數（2026-12-01 換皮）：低飽和粉彩 */
+      --lf-mint: #A8D5BA;
+      --lf-mint-soft: #D6EEE0;
+      --lf-mint-deep: #3D7A5C;
+      --lf-peach: #F2B8A0;
+      --lf-peach-deep: #B4634A;
+      --lf-lavender: #A5B4D6;
+      --lf-sky: #7FA8D0;
+      --lf-slate-text: #64748B;
+      --lf-radius-card: 20px;
+      --lf-shadow-soft: 0 1px 3px rgba(15, 23, 42, 0.05), 0 8px 24px rgba(15, 23, 42, 0.07);
     }
     * {
       scrollbar-width: thin;
-      scrollbar-color: rgba(24, 24, 27, 0.22) transparent;
+      scrollbar-color: rgba(100, 116, 139, 0.30) transparent;
     }
     html {
       -webkit-text-size-adjust: 100%;
@@ -57,8 +94,8 @@
       text-wrap: balance;
     }
     :is(input, select, textarea):user-invalid {
-      border-color: #be123c;
-      box-shadow: 0 0 0 2px rgba(190, 18, 60, 0.12);
+      border-color: #B4634A;
+      box-shadow: 0 0 0 2px rgba(180, 99, 74, 0.12);
     }
     .font-mono-num {
       font-family: 'JetBrains Mono', 'Inter', monospace;
@@ -67,6 +104,13 @@
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
+    /* LedgerFun 換皮：漲跌／損益語意色（上漲薄荷綠、下挫石板灰＋↓；收支流向用無箭頭灰） */
+    .lf-gain { color: #3D7A5C; }
+    .lf-loss { color: #64748B; }
+    .lf-loss::before { content: '\2193 '; }
+    .lf-flow { color: #64748B; }
+    /* LedgerFun 換皮：按鈕全膠囊 */
+    button[class*="rounded"] { border-radius: 9999px; }
     .hairline {
       border: 1px solid var(--border-hairline);
     }
@@ -83,23 +127,23 @@
       color: var(--ink-secondary);
     }
     .tab-btn:hover {
-      background-color: rgba(24, 24, 27, 0.04);
+      background-color: rgba(15, 23, 42, 0.04);
       color: var(--ink-primary);
     }
     .tab-btn.active {
       background-color: #ffffff;
       color: var(--ink-primary);
-      box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 18px rgba(15, 23, 42, 0.06);
       border: 1px solid var(--border-hairline);
     }
     .modal-backdrop {
-      background-color: rgba(24, 24, 27, 0.42);
+      background-color: rgba(15, 23, 42, 0.45);
       backdrop-filter: blur(2px);
       overscroll-behavior: contain;
     }
     .btn-focus:focus-visible {
       outline: none;
-      box-shadow: 0 0 0 2px rgba(24, 24, 27, 0.18);
+      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.20);
     }
     @media (max-width: 1023px) {
       /* Prevent iOS Safari / mobile browsers from auto-zooming on input focus (requires >= 16px) */
@@ -119,10 +163,10 @@
       padding-bottom: max(0.45rem, env(safe-area-inset-bottom, 0px));
     }
     .mobile-tab-btn {
-      color: #71717a;
+      color: #94A3B8;
     }
     .mobile-tab-btn.active {
-      color: #18181b;
+      color: #0F172A;
       font-weight: 600;
     }
     @media (prefers-reduced-motion: reduce) {
@@ -138,7 +182,7 @@
 <body class="min-h-screen antialiased">
   <div class="min-h-screen flex flex-col lg:flex-row">
     <!-- Left App Sidebar (248px on desktop, top bar on mobile) -->
-    <aside class="lg:w-64 lg:shrink-0 bg-[#f2f2ef] hairline-b lg:border-b-0 lg:hairline-r flex flex-col justify-between lg:sticky lg:top-0 lg:h-screen">
+    <aside class="lg:w-64 lg:shrink-0 bg-[#E9EFF4] hairline-b lg:border-b-0 lg:hairline-r flex flex-col justify-between lg:sticky lg:top-0 lg:h-screen">
       <div class="p-4 lg:p-5 space-y-5">
         <!-- Brand & Live Signature Dot -->
         <div class="flex items-center justify-between gap-3">
@@ -238,7 +282,7 @@
     <!-- Main Workspace Shell -->
     <div class="flex-1 min-w-0 flex flex-col">
       <!-- Quiet Top Action Bar -->
-      <header class="bg-[#f7f7f5]/95 backdrop-blur-sm hairline-b sticky top-0 z-20">
+      <header class="bg-[#EDF2F7]/95 backdrop-blur-sm hairline-b sticky top-0 z-20">
         <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
           <div class="min-w-0">
             <p id="header-sync-status" class="text-xs text-zinc-500 truncate">本機暫存模式 · 台美港股、現金、實體投資與收支總帳</p>
@@ -260,10 +304,10 @@
       </header>
 
       <!-- Main Content Container -->
-      <main class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8 space-y-6 flex-1">
+      <main class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10 space-y-8 flex-1">
 
         <!-- TAB 0: WELCOME HUB (User-Centered Intent Entry) -->
-        <section id="tab-welcome" class="tab-panel space-y-6 max-w-4xl mx-auto">
+        <section id="tab-welcome" class="tab-panel space-y-8 max-w-4xl mx-auto">
           <div class="bg-white rounded-2xl p-6 sm:p-8 hairline space-y-6">
             <div class="flex flex-wrap items-start justify-between gap-4">
               <div>
@@ -271,7 +315,7 @@
                 <h2 class="mt-1 text-xl sm:text-2xl font-semibold text-zinc-900 tracking-tight">這次打開想先處理哪件事？</h2>
                 <p class="mt-1 text-xs sm:text-sm text-zinc-500">點選下方的情境卡片，直接帶你進到對應功能，不必一層層找選單</p>
               </div>
-              <button type="button" data-welcome-action="overview" class="text-left p-3.5 rounded-xl bg-[#f7f7f5] hover:bg-zinc-200/60 hairline transition-colors min-w-[190px]">
+              <button type="button" data-welcome-action="overview" class="text-left p-3.5 rounded-xl bg-[#F1F5F9] hover:bg-zinc-200/60 hairline transition-colors min-w-[190px]">
                 <div class="text-[11px] text-zinc-500">目前總資產淨值</div>
                 <div id="welcome-networth" class="mt-0.5 text-lg font-semibold text-zinc-900 font-mono-num">NT$ 0</div>
                 <div id="welcome-delta" class="mt-0.5 text-[11px] font-mono-num text-zinc-500">點擊查看詳細總覽 →</div>
@@ -279,7 +323,7 @@
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-              <button type="button" data-welcome-action="quick-expense" class="group text-left p-5 rounded-xl bg-[#f7f7f5]/70 hover:bg-white hover:shadow-sm hairline transition-all duration-150 space-y-2">
+              <button type="button" data-welcome-action="quick-expense" class="group text-left p-5 rounded-xl bg-[#F1F5F9]/70 hover:bg-white hover:shadow-sm hairline transition-all duration-150 space-y-2">
                 <div class="w-9 h-9 rounded-lg bg-white hairline flex items-center justify-center text-zinc-800 group-hover:bg-zinc-900 group-hover:text-white transition-colors">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/></svg>
                 </div>
@@ -287,7 +331,7 @@
                 <p class="text-xs text-zinc-500 leading-relaxed">餐飲、加油、購物等日常消費，支援搜尋項目快選與扣款狀態</p>
               </button>
 
-              <button type="button" data-welcome-action="quick-income" class="group text-left p-5 rounded-xl bg-[#f7f7f5]/70 hover:bg-white hover:shadow-sm hairline transition-all duration-150 space-y-2">
+              <button type="button" data-welcome-action="quick-income" class="group text-left p-5 rounded-xl bg-[#F1F5F9]/70 hover:bg-white hover:shadow-sm hairline transition-all duration-150 space-y-2">
                 <div class="w-9 h-9 rounded-lg bg-white hairline flex items-center justify-center text-emerald-700 group-hover:bg-emerald-700 group-hover:text-white transition-colors">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
                 </div>
@@ -295,7 +339,7 @@
                 <p class="text-xs text-zinc-500 leading-relaxed">發薪或租金入帳時微調本月實領金額，可選是否累加銀行餘額</p>
               </button>
 
-              <button type="button" data-welcome-action="quick-inv-log" class="group text-left p-5 rounded-xl bg-[#f7f7f5]/70 hover:bg-white hover:shadow-sm hairline transition-all duration-150 space-y-2">
+              <button type="button" data-welcome-action="quick-inv-log" class="group text-left p-5 rounded-xl bg-[#F1F5F9]/70 hover:bg-white hover:shadow-sm hairline transition-all duration-150 space-y-2">
                 <div class="w-9 h-9 rounded-lg bg-white hairline flex items-center justify-center text-amber-700 group-hover:bg-amber-700 group-hover:text-white transition-colors">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
                 </div>
@@ -303,7 +347,7 @@
                 <p class="text-xs text-zinc-500 leading-relaxed">實體專案追加投入、部分撤資、分紅結算或全額出場</p>
               </button>
 
-              <button type="button" data-welcome-action="quick-stock-trade" class="group text-left p-5 rounded-xl bg-[#f7f7f5]/70 hover:bg-white hover:shadow-sm hairline transition-all duration-150 space-y-2">
+              <button type="button" data-welcome-action="quick-stock-trade" class="group text-left p-5 rounded-xl bg-[#F1F5F9]/70 hover:bg-white hover:shadow-sm hairline transition-all duration-150 space-y-2">
                 <div class="w-9 h-9 rounded-lg bg-white hairline flex items-center justify-center text-rose-700 group-hover:bg-rose-700 group-hover:text-white transition-colors">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
                 </div>
@@ -311,7 +355,7 @@
                 <p class="text-xs text-zinc-500 leading-relaxed">買入自動算均價、賣出結算已實現損益，支援台股費稅試算</p>
               </button>
 
-              <button type="button" data-welcome-action="quick-cash" class="group text-left p-5 rounded-xl bg-[#f7f7f5]/70 hover:bg-white hover:shadow-sm hairline transition-all duration-150 space-y-2">
+              <button type="button" data-welcome-action="quick-cash" class="group text-left p-5 rounded-xl bg-[#F1F5F9]/70 hover:bg-white hover:shadow-sm hairline transition-all duration-150 space-y-2">
                 <div class="w-9 h-9 rounded-lg bg-white hairline flex items-center justify-center text-zinc-800 group-hover:bg-zinc-900 group-hover:text-white transition-colors">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
                 </div>
@@ -319,7 +363,7 @@
                 <p class="text-xs text-zinc-500 leading-relaxed">核對各幣別銀行現金帳戶餘額，或記錄外幣買賣與匯差</p>
               </button>
 
-              <button type="button" data-welcome-action="quick-trend" class="group text-left p-5 rounded-xl bg-[#f7f7f5]/70 hover:bg-white hover:shadow-sm hairline transition-all duration-150 space-y-2">
+              <button type="button" data-welcome-action="quick-trend" class="group text-left p-5 rounded-xl bg-[#F1F5F9]/70 hover:bg-white hover:shadow-sm hairline transition-all duration-150 space-y-2">
                 <div class="w-9 h-9 rounded-lg bg-white hairline flex items-center justify-center text-zinc-800 group-hover:bg-zinc-900 group-hover:text-white transition-colors">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>
                 </div>
@@ -352,7 +396,7 @@
         </section>
 
         <!-- TAB 1: OVERVIEW -->
-        <section id="tab-overview" class="tab-panel hidden space-y-6">
+        <section id="tab-overview" class="tab-panel hidden space-y-8">
           <!-- Row 1: Asset Hierarchy (Net Worth with Sub-items vs Separate Physical Investments) -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <!-- Parent Card: Net Worth = Cash + Stocks -->
@@ -396,7 +440,7 @@
             </div>
 
             <!-- Separate Card: Physical & Project Investments (Excluded from Net Worth) -->
-            <div class="lg:col-span-5 bg-[#fafaf9] rounded-xl p-5 hairline flex flex-col justify-between gap-4">
+            <div class="lg:col-span-5 bg-[#F8FAFC] rounded-xl p-5 hairline flex flex-col justify-between gap-4">
               <div>
                 <div class="flex items-baseline justify-between gap-2">
                   <span class="text-xs font-semibold text-zinc-700">實體與專案投資</span>
@@ -452,7 +496,7 @@
                 </div>
                 <button id="btn-go-expenses" type="button" class="btn-focus text-xs font-medium text-zinc-600 hover:text-zinc-900 transition-colors">支出紀錄 →</button>
               </div>
-              <div id="kpi-expense-summary" class="text-xl font-semibold text-rose-700 font-mono-num">NT$ 0</div>
+              <div id="kpi-expense-summary" class="text-xl font-semibold lf-flow font-mono-num">NT$ 0</div>
               <div class="pt-2.5 hairline-t space-y-1.5 text-xs">
                 <div class="flex items-baseline justify-between gap-2 pl-3 border-l-2 border-rose-500/70">
                   <span class="text-zinc-600">固定支出（名目月均）</span>
@@ -492,7 +536,7 @@
               </div>
               <div>
                 <div class="text-zinc-500">本月現金支出</div>
-                <div id="cashcard-spent" class="mt-1 text-lg font-semibold text-rose-700 font-mono-num">--</div>
+                <div id="cashcard-spent" class="mt-1 text-lg font-semibold lf-flow font-mono-num">--</div>
               </div>
               <div>
                 <div class="text-zinc-500">剩餘現金</div>
@@ -511,14 +555,14 @@
                   <p id="ov-trend-delta-bar" class="text-xs text-zinc-500 mt-0.5 font-mono-num">自動從最早歷史紀錄延伸至今，可切換淨值與收支檢視</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <div class="trend-range-group inline-flex rounded-lg bg-[#f7f7f5] p-0.5 hairline">
+                  <div class="trend-range-group inline-flex rounded-lg bg-[#F1F5F9] p-0.5 hairline">
                     <button type="button" data-trend-range="day" class="trend-range-btn h-6 px-2 rounded-md text-[11px] font-medium text-zinc-600">日</button>
                     <button type="button" data-trend-range="week" class="trend-range-btn h-6 px-2 rounded-md text-[11px] font-medium text-zinc-600">週</button>
                     <button type="button" data-trend-range="month" class="trend-range-btn h-6 px-2 rounded-md text-[11px] font-medium bg-zinc-900 text-white">月</button>
                     <button type="button" data-trend-range="year" class="trend-range-btn h-6 px-2 rounded-md text-[11px] font-medium text-zinc-600">年</button>
                     <button type="button" data-trend-range="all" class="trend-range-btn h-6 px-2 rounded-md text-[11px] font-medium text-zinc-600">全部</button>
                   </div>
-                  <div class="trend-mode-group inline-flex rounded-lg bg-[#f7f7f5] p-0.5 hairline">
+                  <div class="trend-mode-group inline-flex rounded-lg bg-[#F1F5F9] p-0.5 hairline">
                     <button type="button" data-trend-mode="overview" class="trend-mode-btn h-6 px-2 rounded-md text-[11px] font-medium bg-zinc-900 text-white">收支＋淨值</button>
                     <button type="button" data-trend-mode="cashflow" class="trend-mode-btn h-6 px-2 rounded-md text-[11px] font-medium text-zinc-600">收支流</button>
                     <button type="button" data-trend-mode="total" class="trend-mode-btn h-6 px-2 rounded-md text-[11px] font-medium text-zinc-600">總淨值</button>
@@ -569,7 +613,7 @@
         </section>
 
         <!-- TAB 2: STOCKS & ETF -->
-        <section id="tab-stocks" class="tab-panel hidden space-y-4">
+        <section id="tab-stocks" class="tab-panel hidden space-y-6">
           <div class="bg-white rounded-xl p-6 hairline space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -582,7 +626,7 @@
                   <span>複製 AI 持股複檢 Prompt</span>
                 </button>
                 <button id="btn-batch-price" type="button" class="btn-focus h-8 px-3 rounded-lg bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">批次更新現價</button>
-                <button id="btn-add-stock-trade-top" type="button" class="btn-focus h-8 px-3 rounded-lg bg-[#f7f7f5] hover:bg-zinc-200/70 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">記錄買賣／配息</button>
+                <button id="btn-add-stock-trade-top" type="button" class="btn-focus h-8 px-3 rounded-lg bg-[#F1F5F9] hover:bg-zinc-200/70 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">記錄買賣／配息</button>
                 <button id="btn-add-stock" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">新增持倉</button>
               </div>
             </div>
@@ -592,9 +636,9 @@
             <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
               <div id="stock-market-filters" class="flex items-center gap-1.5 flex-wrap">
                 <button type="button" data-market="ALL" class="stock-filter-btn h-7 px-3 rounded-md text-xs font-medium bg-zinc-900 text-white transition-colors duration-150">全部</button>
-                <button type="button" data-market="TW" class="stock-filter-btn h-7 px-3 rounded-md text-xs font-medium bg-[#f7f7f5] text-zinc-600 hover:text-zinc-900 transition-colors duration-150">台股</button>
-                <button type="button" data-market="US" class="stock-filter-btn h-7 px-3 rounded-md text-xs font-medium bg-[#f7f7f5] text-zinc-600 hover:text-zinc-900 transition-colors duration-150">美股</button>
-                <button type="button" data-market="HK" class="stock-filter-btn h-7 px-3 rounded-md text-xs font-medium bg-[#f7f7f5] text-zinc-600 hover:text-zinc-900 transition-colors duration-150">港股</button>
+                <button type="button" data-market="TW" class="stock-filter-btn h-7 px-3 rounded-md text-xs font-medium bg-[#F1F5F9] text-zinc-600 hover:text-zinc-900 transition-colors duration-150">台股</button>
+                <button type="button" data-market="US" class="stock-filter-btn h-7 px-3 rounded-md text-xs font-medium bg-[#F1F5F9] text-zinc-600 hover:text-zinc-900 transition-colors duration-150">美股</button>
+                <button type="button" data-market="HK" class="stock-filter-btn h-7 px-3 rounded-md text-xs font-medium bg-[#F1F5F9] text-zinc-600 hover:text-zinc-900 transition-colors duration-150">港股</button>
               </div>
               <div id="stock-summary-bar" class="text-xs text-zinc-600 font-mono-num"></div>
             </div>
@@ -647,7 +691,7 @@
                   <option value="DIVIDEND">現金股利</option>
                   <option value="BONUS">股票股利／配股</option>
                 </select>
-                <button id="btn-batch-stock-trade" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-[#f7f7f5] hover:bg-zinc-200/70 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">批次補登多筆歷史</button>
+                <button id="btn-batch-stock-trade" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-[#F1F5F9] hover:bg-zinc-200/70 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">批次補登多筆歷史</button>
                 <button id="btn-add-stock-trade" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">＋ 單筆買賣／配息</button>
               </div>
             </div>
@@ -673,7 +717,7 @@
         </section>
 
         <!-- TAB 3: CASH -->
-        <section id="tab-cash" class="tab-panel hidden space-y-4">
+        <section id="tab-cash" class="tab-panel hidden space-y-6">
           <div class="bg-white rounded-xl p-6 hairline space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -687,7 +731,7 @@
               </div>
             </div>
 
-            <div id="cash-fx-bar" class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#f7f7f5] hairline px-3.5 py-2 text-[11px] font-mono-num text-zinc-600"></div>
+            <div id="cash-fx-bar" class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#F1F5F9] hairline px-3.5 py-2 text-[11px] font-mono-num text-zinc-600"></div>
 
             <div id="cash-currency-pills" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
 
@@ -711,7 +755,7 @@
         </section>
 
         <!-- TAB 4: PRIVATE INVESTMENTS -->
-        <section id="tab-investments" class="tab-panel hidden space-y-4">
+        <section id="tab-investments" class="tab-panel hidden space-y-6">
           <div class="bg-white rounded-xl p-6 hairline space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -737,7 +781,7 @@
                 <select id="filter-inv-log" class="h-8 px-2.5 rounded-lg hairline bg-white text-xs text-zinc-700">
                   <option value="ALL">全部投資專案</option>
                 </select>
-                <button id="btn-batch-inv-log" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-[#f7f7f5] hover:bg-zinc-200/70 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">批次補登多筆歷史</button>
+                <button id="btn-batch-inv-log" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-[#F1F5F9] hover:bg-zinc-200/70 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">批次補登多筆歷史</button>
                 <button id="btn-add-inv-log" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">＋ 單筆投入／撤資／結算</button>
               </div>
             </div>
@@ -762,7 +806,7 @@
         </section>
 
         <!-- TAB 5: FIXED INCOME -->
-        <section id="tab-income" class="tab-panel hidden space-y-4">
+        <section id="tab-income" class="tab-panel hidden space-y-6">
           <div class="bg-white rounded-xl p-6 hairline space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -799,7 +843,7 @@
                 <p class="text-xs text-zinc-500 mt-0.5">可針對每月實際實領金額微調，並區分「新匯入（自動累加銀行餘額）」或「已存在目前銀行內（僅補登紀錄不重複加總）」</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <button id="btn-batch-income-history" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-[#f7f7f5] hover:bg-zinc-200/70 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">批次補登多筆歷史</button>
+                <button id="btn-batch-income-history" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-[#F1F5F9] hover:bg-zinc-200/70 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">批次補登多筆歷史</button>
                 <button id="btn-photo-batch-income" type="button" class="btn-focus h-8 px-3 rounded-lg bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">📷 截圖批次辨識</button>
                 <button id="btn-add-income-receipt" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">＋ 單筆實際入帳</button>
               </div>
@@ -825,7 +869,7 @@
         </section>
 
         <!-- TAB 6: EXPENSES (FIXED + RANDOM) -->
-        <section id="tab-expenses" class="tab-panel hidden space-y-6">
+        <section id="tab-expenses" class="tab-panel hidden space-y-8">
           <div id="expense-summary-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
 
           <!-- Monthly Budget Management -->
@@ -878,9 +922,9 @@
                 <p id="exp-cal-summary" class="text-xs text-zinc-500 mt-0.5 font-mono-num">點擊任一日期可立即篩選當日明細</p>
               </div>
               <div class="flex items-center gap-1.5">
-                <button id="btn-exp-cal-prev" type="button" class="btn-focus h-7 px-2.5 rounded-lg bg-[#f7f7f5] hover:bg-zinc-200/70 text-xs text-zinc-700">← 上月</button>
+                <button id="btn-exp-cal-prev" type="button" class="btn-focus h-7 px-2.5 rounded-lg bg-[#F1F5F9] hover:bg-zinc-200/70 text-xs text-zinc-700">← 上月</button>
                 <span id="exp-cal-title" class="px-2 text-xs font-semibold font-mono-num text-zinc-900 min-w-[84px] text-center"></span>
-                <button id="btn-exp-cal-next" type="button" class="btn-focus h-7 px-2.5 rounded-lg bg-[#f7f7f5] hover:bg-zinc-200/70 text-xs text-zinc-700">下月 →</button>
+                <button id="btn-exp-cal-next" type="button" class="btn-focus h-7 px-2.5 rounded-lg bg-[#F1F5F9] hover:bg-zinc-200/70 text-xs text-zinc-700">下月 →</button>
                 <button id="btn-exp-cal-today" type="button" class="btn-focus h-7 px-2.5 rounded-lg bg-white hover:bg-zinc-50 hairline text-xs text-zinc-600 ml-1">本月</button>
               </div>
             </div>
@@ -888,7 +932,7 @@
               <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
             </div>
             <div id="expense-calendar-grid" class="grid grid-cols-7 gap-1"></div>
-            <div id="exp-cal-day-detail" class="hidden rounded-xl bg-[#f7f7f5] hairline p-4 space-y-3"></div>
+            <div id="exp-cal-day-detail" class="hidden rounded-xl bg-[#F1F5F9] hairline p-4 space-y-3"></div>
           </div>
 
           <div class="bg-white rounded-xl p-6 hairline space-y-4">
@@ -905,7 +949,7 @@
             </div>
 
             <!-- Multi-criteria Search Bar -->
-            <div class="flex flex-wrap items-center gap-2 p-3 rounded-lg bg-[#f7f7f5] hairline">
+            <div class="flex flex-wrap items-center gap-2 p-3 rounded-lg bg-[#F1F5F9] hairline">
               <input id="filter-exp-q" type="search" placeholder="關鍵字搜尋（品項、備註、帳戶...）" class="h-8 px-2.5 rounded-lg hairline text-xs bg-white text-zinc-800 flex-1 min-w-[170px]" />
               <input id="filter-exp-month" type="month" title="指定月份" class="h-8 px-2 rounded-lg hairline text-xs bg-white text-zinc-700" />
               <div class="inline-flex items-center gap-1 text-xs text-zinc-500">
@@ -956,7 +1000,7 @@
         </section>
 
         <!-- TAB: FX TRADING & SPREAD CALCULATOR -->
-        <section id="tab-fx" class="tab-panel hidden space-y-6">
+        <section id="tab-fx" class="tab-panel hidden space-y-8">
           <div id="fx-summary-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
 
           <!-- Instant FX Spread / Profit Simulator -->
@@ -966,7 +1010,7 @@
                 <h2 class="text-base font-semibold text-zinc-900">即時換匯與匯差試算器</h2>
                 <p class="text-xs text-zinc-500 mt-0.5">輸入買入與預計賣出匯率，即時試算淨匯差損益、報酬率與損益兩平賣出價</p>
               </div>
-              <button id="btn-fx-calc-fill-avg" type="button" class="btn-focus h-7 px-3 rounded-lg bg-[#f7f7f5] hover:bg-zinc-200/70 text-zinc-700 text-xs font-medium transition-colors duration-150">帶入該幣別目前均價與現價</button>
+              <button id="btn-fx-calc-fill-avg" type="button" class="btn-focus h-7 px-3 rounded-lg bg-[#F1F5F9] hover:bg-zinc-200/70 text-zinc-700 text-xs font-medium transition-colors duration-150">帶入該幣別目前均價與現價</button>
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
@@ -1064,7 +1108,7 @@
         </section>
 
         <!-- TAB 7: HISTORY & SNAPSHOTS -->
-        <section id="tab-history" class="tab-panel hidden space-y-6">
+        <section id="tab-history" class="tab-panel hidden space-y-8">
           <div class="bg-white rounded-xl p-6 hairline space-y-5">
             <div class="flex flex-wrap items-start justify-between gap-3">
               <div>
@@ -1072,14 +1116,14 @@
                 <p id="hist-trend-subtitle" class="text-xs text-zinc-500 mt-0.5">整合歷史淨值快照、薪資獎金、投資分潤／股利與各項支出，時間軸自動從最早歷史紀錄延伸至今</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <div class="trend-range-group inline-flex rounded-lg bg-[#f7f7f5] p-0.5 hairline">
+                <div class="trend-range-group inline-flex rounded-lg bg-[#F1F5F9] p-0.5 hairline">
                   <button type="button" data-trend-range="day" class="trend-range-btn h-7 px-2.5 rounded-md text-xs font-medium text-zinc-600">日</button>
                   <button type="button" data-trend-range="week" class="trend-range-btn h-7 px-2.5 rounded-md text-xs font-medium text-zinc-600">週</button>
                   <button type="button" data-trend-range="month" class="trend-range-btn h-7 px-2.5 rounded-md text-xs font-medium bg-zinc-900 text-white">月</button>
                   <button type="button" data-trend-range="year" class="trend-range-btn h-7 px-2.5 rounded-md text-xs font-medium text-zinc-600">年</button>
                   <button type="button" data-trend-range="all" class="trend-range-btn h-7 px-2.5 rounded-md text-xs font-medium text-zinc-600">全部</button>
                 </div>
-                <div class="trend-mode-group inline-flex rounded-lg bg-[#f7f7f5] p-0.5 hairline">
+                <div class="trend-mode-group inline-flex rounded-lg bg-[#F1F5F9] p-0.5 hairline">
                   <button type="button" data-trend-mode="overview" class="trend-mode-btn h-7 px-2.5 rounded-md text-xs font-medium bg-zinc-900 text-white">收支＋淨值</button>
                   <button type="button" data-trend-mode="cashflow" class="trend-mode-btn h-7 px-2.5 rounded-md text-xs font-medium text-zinc-600">收支現金流</button>
                   <button type="button" data-trend-mode="total" class="trend-mode-btn h-7 px-2.5 rounded-md text-xs font-medium text-zinc-600">總淨值</button>
@@ -1101,7 +1145,7 @@
               </div>
               <div class="overflow-x-auto max-h-72 overflow-y-auto rounded-lg hairline">
                 <table class="w-full text-left border-collapse text-xs">
-                  <thead class="sticky top-0 bg-[#f7f7f5] z-10">
+                  <thead class="sticky top-0 bg-[#F1F5F9] z-10">
                     <tr class="hairline-b text-zinc-500">
                       <th class="py-2.5 px-2.5 font-medium">期別</th>
                       <th class="py-2.5 px-2.5 font-medium text-right">薪資／獎金</th>
@@ -1177,7 +1221,7 @@
         </section>
 
         <!-- TAB 7.5: FINANCIAL REPORTS & ANALYTICS -->
-        <section id="tab-reports" class="tab-panel hidden space-y-6">
+        <section id="tab-reports" class="tab-panel hidden space-y-8">
           <!-- Header & Controls -->
           <div class="bg-white rounded-xl p-6 hairline space-y-4">
             <div class="flex flex-wrap items-start justify-between gap-3">
@@ -1315,7 +1359,7 @@
         </section>
 
         <!-- TAB 7.8: AI SMART MIGRATION WIZARD -->
-        <section id="tab-migrate" class="tab-panel hidden space-y-6">
+        <section id="tab-migrate" class="tab-panel hidden space-y-8">
           <div class="bg-white rounded-xl p-6 hairline space-y-5">
             <div class="flex flex-wrap items-start justify-between gap-3">
               <div>
@@ -1329,7 +1373,7 @@
             </div>
 
             <!-- 4 Source Mode Tabs -->
-            <div class="inline-flex flex-wrap rounded-lg bg-[#f7f7f5] p-1 hairline gap-1">
+            <div class="inline-flex flex-wrap rounded-lg bg-[#F1F5F9] p-1 hairline gap-1">
               <button type="button" data-migrate-src="table" class="migrate-src-btn h-8 px-3 rounded-md text-xs font-medium bg-zinc-900 text-white">1. 表格檔 (CSV / Excel)</button>
               <button type="button" data-migrate-src="image" class="migrate-src-btn h-8 px-3 rounded-md text-xs font-medium text-zinc-600">2. 截圖／照片 (多張)</button>
               <button type="button" data-migrate-src="pdf" class="migrate-src-btn h-8 px-3 rounded-md text-xs font-medium text-zinc-600">3. PDF 電子對帳單</button>
@@ -1338,7 +1382,7 @@
 
             <!-- PANE 1: CSV / EXCEL -->
             <div id="migrate-pane-table" class="migrate-pane space-y-4">
-              <div class="rounded-xl bg-[#f7f7f5] hairline p-4 space-y-3">
+              <div class="rounded-xl bg-[#F1F5F9] hairline p-4 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                   <div class="space-y-1">
                     <div class="text-xs font-semibold text-zinc-900">上傳任何記帳 App 或銀行匯出的 CSV / Excel（.csv / .xlsx / .xls）</div>
@@ -1382,7 +1426,7 @@
 
             <!-- PANE 2: SCREENSHOTS / IMAGES -->
             <div id="migrate-pane-image" class="migrate-pane hidden space-y-4">
-              <div class="rounded-xl bg-[#f7f7f5] hairline p-4 space-y-3">
+              <div class="rounded-xl bg-[#F1F5F9] hairline p-4 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                   <div class="space-y-1">
                     <div class="text-xs font-semibold text-zinc-900">上傳 App 截圖、券商庫存畫面、銀行餘額或發票載具照片（一次最多 8 張）</div>
@@ -1412,7 +1456,7 @@
 
             <!-- PANE 3: PDF STATEMENT -->
             <div id="migrate-pane-pdf" class="migrate-pane hidden space-y-4">
-              <div class="rounded-xl bg-[#f7f7f5] hairline p-4 space-y-3">
+              <div class="rounded-xl bg-[#F1F5F9] hairline p-4 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                   <div class="space-y-1">
                     <div class="text-xs font-semibold text-zinc-900">上傳銀行或信用卡 PDF 電子對帳單（10 MB 以內）</div>
@@ -1441,7 +1485,7 @@
                   <option value="cash">僅解析銀行現金餘額</option>
                 </select>
               </div>
-              <textarea id="migrate-text-input" rows="5" placeholder="例如：&#10;2026-03-01 午餐 180 玉山&#10;2026-03-05 薪資入帳 85000 中信&#10;或貼上信用卡網銀複製的多行明細、或貼上外部 AI 回傳的 JSON..." class="w-full p-3 rounded-xl hairline bg-[#f7f7f5]/60 focus:bg-white text-xs font-mono-num text-zinc-800 leading-relaxed"></textarea>
+              <textarea id="migrate-text-input" rows="5" placeholder="例如：&#10;2026-03-01 午餐 180 玉山&#10;2026-03-05 薪資入帳 85000 中信&#10;或貼上信用卡網銀複製的多行明細、或貼上外部 AI 回傳的 JSON..." class="w-full p-3 rounded-xl hairline bg-[#F1F5F9]/60 focus:bg-white text-xs font-mono-num text-zinc-800 leading-relaxed"></textarea>
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <button id="btn-migrate-text-paste" type="button" class="btn-focus h-8 px-3 rounded-lg bg-white hover:bg-zinc-50 hairline text-xs font-medium text-zinc-700">📋 貼上剪貼簿文字</button>
@@ -1468,8 +1512,8 @@
                 <p class="text-xs text-zinc-500 mt-0.5">系統已自動比對現有帳本並取消勾選重複項目；確認無誤後即可一鍵安全寫入</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <button id="btn-migrate-sel-nondup" type="button" class="btn-focus h-7 px-2.5 rounded-lg bg-[#f7f7f5] hover:bg-zinc-200/70 text-xs text-zinc-700">全選非重複</button>
-                <button id="btn-migrate-sel-none" type="button" class="btn-focus h-7 px-2.5 rounded-lg bg-[#f7f7f5] hover:bg-zinc-200/70 text-xs text-zinc-700">取消全選</button>
+                <button id="btn-migrate-sel-nondup" type="button" class="btn-focus h-7 px-2.5 rounded-lg bg-[#F1F5F9] hover:bg-zinc-200/70 text-xs text-zinc-700">全選非重複</button>
+                <button id="btn-migrate-sel-none" type="button" class="btn-focus h-7 px-2.5 rounded-lg bg-[#F1F5F9] hover:bg-zinc-200/70 text-xs text-zinc-700">取消全選</button>
                 <button id="btn-migrate-clear" type="button" class="btn-focus h-7 px-2.5 rounded-lg bg-white hover:bg-zinc-50 hairline text-xs text-zinc-500">清除預覽</button>
               </div>
             </div>
@@ -1478,7 +1522,7 @@
 
             <div class="overflow-x-auto max-h-96 overflow-y-auto rounded-lg hairline">
               <table class="w-full text-left border-collapse text-xs">
-                <thead class="sticky top-0 bg-[#f7f7f5] z-10">
+                <thead class="sticky top-0 bg-[#F1F5F9] z-10">
                   <tr class="hairline-b text-zinc-500">
                     <th class="py-2.5 px-2 w-8 text-center">選</th>
                     <th class="py-2.5 px-2 font-medium">類型</th>
@@ -1504,7 +1548,7 @@
         </section>
 
         <!-- TAB 7.9: GROUP TRIP SPLITTER (揪團出遊公費與分帳) -->
-        <section id="tab-trips" class="tab-panel hidden space-y-6">
+        <section id="tab-trips" class="tab-panel hidden space-y-8">
           <!-- Guest Shared-Link Banner (shown only when opened via ?trip=CODE) -->
           <div id="trip-guest-banner" class="hidden rounded-xl bg-zinc-900 text-white p-4 flex flex-wrap items-center justify-between gap-3">
             <div class="space-y-0.5">
@@ -1531,7 +1575,7 @@
               </div>
             </div>
 
-            <div id="trip-empty-state" class="hidden rounded-xl bg-[#f7f7f5] hairline p-8 text-center space-y-3">
+            <div id="trip-empty-state" class="hidden rounded-xl bg-[#F1F5F9] hairline p-8 text-center space-y-3">
               <div class="text-sm font-semibold text-zinc-900">尚未建立任何揪團旅程</div>
               <p class="text-xs text-zinc-500 max-w-md mx-auto">建立旅程後可加入各家庭／好友（設定大人與小孩人數、預繳公費），每天記錄公費支出或成員代墊，並產生專屬連結丟到 LINE 群組即時互通！</p>
               <button type="button" onclick="document.getElementById('btn-trip-new').click()" class="btn-focus h-8 px-4 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium">立即建立第一趟旅程</button>
@@ -1557,7 +1601,7 @@
               <div id="trip-kpi-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
 
               <!-- "I am which family?" Quick Highlighter -->
-              <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg bg-[#f7f7f5] hairline text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg bg-[#F1F5F9] hairline text-xs">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="font-medium text-zinc-700">我是哪一家／成員：</span>
                   <select id="trip-my-group-select" class="h-7 px-2 rounded-md hairline bg-white text-xs text-zinc-800"></select>
@@ -1638,7 +1682,7 @@
         </section>
 
         <!-- TAB 8: SETTINGS, CLOUD SYNC & BACKUP -->
-        <section id="tab-settings" class="tab-panel hidden space-y-6">
+        <section id="tab-settings" class="tab-panel hidden space-y-8">
           <!-- Location & Cash Wallet -->
           <div class="bg-white rounded-xl p-6 hairline space-y-4">
             <div>
@@ -1715,7 +1759,7 @@
               <input id="cfg-ai-baseurl" type="url" placeholder="https://openrouter.ai/api/v1 或 https://api.deepseek.com/v1" class="w-full h-9 px-3 rounded-lg hairline bg-white text-xs font-mono-num" />
             </div>
             <!-- Dynamic Provider Signup Link & Tips -->
-            <div id="cfg-ai-provider-guide" class="rounded-lg bg-[#f7f7f5] hairline px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div id="cfg-ai-provider-guide" class="rounded-lg bg-[#F1F5F9] hairline px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
               <span id="cfg-ai-guide-text" class="text-zinc-600">Groq 免費額度高、速度最快（1～3 秒），支援收據照片辨識。</span>
               <a id="cfg-ai-guide-link" href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer" class="font-medium text-zinc-900 underline underline-offset-2 hover:text-emerald-700 shrink-0">前往申請 API Key ↗</a>
             </div>
@@ -1779,7 +1823,7 @@
               </div>
               <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700">內建後台報價已啟用</span>
             </div>
-            <details class="rounded-lg bg-[#f7f7f5] hairline px-4 py-3">
+            <details class="rounded-lg bg-[#F1F5F9] hairline px-4 py-3">
               <summary class="text-xs font-medium text-zinc-700 cursor-pointer select-none">進階備援報價來源（一般使用者免填）</summary>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3">
                 <div class="space-y-1.5">
@@ -1829,7 +1873,7 @@
               <button id="btn-cloud-pull" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">從雲端拉取資料</button>
             </div>
 
-            <details class="rounded-lg bg-[#f7f7f5] hairline px-4 py-3">
+            <details class="rounded-lg bg-[#F1F5F9] hairline px-4 py-3">
               <summary class="text-xs font-medium text-zinc-700 cursor-pointer select-none">進階開發者設定：自訂 Firebase 專案（一般使用者免填）</summary>
               <div class="space-y-2.5 pt-3">
                 <label for="cfg-firebase-json" class="block text-xs font-medium text-zinc-700">Firebase Config JSON</label>
@@ -1868,7 +1912,7 @@
                   <option value="IDR">印尼盾 IDR</option>
                 </select>
                 <input id="fx-add-custom" type="text" maxlength="3" placeholder="或輸入 3 碼代號" class="w-28 h-8 px-2.5 rounded-lg hairline bg-white text-xs font-mono-num uppercase" />
-                <button id="btn-add-currency" type="button" class="btn-focus h-8 px-3 rounded-lg bg-[#f7f7f5] hover:bg-zinc-200/70 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">＋ 新增幣別</button>
+                <button id="btn-add-currency" type="button" class="btn-focus h-8 px-3 rounded-lg bg-[#F1F5F9] hover:bg-zinc-200/70 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">＋ 新增幣別</button>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <button id="btn-fetch-fx" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-white hover:bg-zinc-50 text-zinc-800 hairline text-xs font-medium transition-colors duration-150">立即自動獲取匯率</button>
@@ -1920,7 +1964,7 @@
         </section>
 
         <!-- Tab: 3D Silent Christmas Night (Zero-Image Procedural WebGL) -->
-        <section id="tab-christmas" class="tab-panel hidden space-y-4">
+        <section id="tab-christmas" class="tab-panel hidden space-y-6">
           <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 class="text-xl font-semibold tracking-tight text-zinc-900">3D 靜謐聖誕夜</h2>
@@ -2023,10 +2067,10 @@
       </div>
       <div class="grid grid-cols-2 gap-2.5 text-xs">
         <button type="button" data-quick-sheet="photo" class="col-span-2 p-3.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-center font-medium">📷 拍照／選圖 AI 記帳（單筆或多筆收支）</button>
-        <button type="button" data-quick-sheet="expense" class="p-3.5 rounded-xl bg-[#f7f7f5] hover:bg-zinc-200/70 hairline text-left font-medium text-zinc-900">＋ 記一筆隨機支出</button>
-        <button type="button" data-quick-sheet="income" class="p-3.5 rounded-xl bg-[#f7f7f5] hover:bg-zinc-200/70 hairline text-left font-medium text-zinc-900">＋ 登記收入／獎金</button>
-        <button type="button" data-quick-sheet="transfer" class="p-3.5 rounded-xl bg-[#f7f7f5] hover:bg-zinc-200/70 hairline text-left font-medium text-zinc-900">⇄ 銀行帳戶轉帳</button>
-        <button type="button" data-quick-sheet="trips" class="p-3.5 rounded-xl bg-[#f7f7f5] hover:bg-zinc-200/70 hairline text-left font-medium text-zinc-900">👥 揪團出遊分帳</button>
+        <button type="button" data-quick-sheet="expense" class="p-3.5 rounded-xl bg-[#F1F5F9] hover:bg-zinc-200/70 hairline text-left font-medium text-zinc-900">＋ 記一筆隨機支出</button>
+        <button type="button" data-quick-sheet="income" class="p-3.5 rounded-xl bg-[#F1F5F9] hover:bg-zinc-200/70 hairline text-left font-medium text-zinc-900">＋ 登記收入／獎金</button>
+        <button type="button" data-quick-sheet="transfer" class="p-3.5 rounded-xl bg-[#F1F5F9] hover:bg-zinc-200/70 hairline text-left font-medium text-zinc-900">⇄ 銀行帳戶轉帳</button>
+        <button type="button" data-quick-sheet="trips" class="p-3.5 rounded-xl bg-[#F1F5F9] hover:bg-zinc-200/70 hairline text-left font-medium text-zinc-900">👥 揪團出遊分帳</button>
         <button type="button" data-quick-sheet="install" class="col-span-2 p-3 rounded-xl bg-white hover:bg-zinc-50 hairline text-center font-medium text-zinc-700">📲 安裝成手機 App（Android / iOS）</button>
       </div>
     </div>
@@ -2042,7 +2086,7 @@
       <form id="modal-form" class="p-5 space-y-4 overflow-y-auto">
         <div id="modal-fields" class="space-y-3"></div>
         <div class="pt-2 flex items-center justify-end gap-2">
-          <button id="btn-modal-cancel" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-[#f7f7f5] hover:bg-zinc-200/70 text-zinc-700 text-xs font-medium">取消</button>
+          <button id="btn-modal-cancel" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-[#F1F5F9] hover:bg-zinc-200/70 text-zinc-700 text-xs font-medium">取消</button>
           <button type="submit" class="btn-focus h-8 px-4 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium disabled:opacity-40 disabled:cursor-not-allowed">儲存</button>
         </div>
       </form>
@@ -2055,7 +2099,7 @@
       <h3 id="confirm-title" class="text-sm font-semibold text-zinc-900">確認操作</h3>
       <p id="confirm-message" class="text-xs text-zinc-600 leading-relaxed"></p>
       <div class="flex items-center justify-end gap-2">
-        <button id="btn-confirm-cancel" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-[#f7f7f5] hover:bg-zinc-200/70 text-zinc-700 text-xs font-medium">取消</button>
+        <button id="btn-confirm-cancel" type="button" class="btn-focus h-8 px-3.5 rounded-lg bg-[#F1F5F9] hover:bg-zinc-200/70 text-zinc-700 text-xs font-medium">取消</button>
         <button id="btn-confirm-ok" type="button" class="btn-focus h-8 px-4 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-medium">確認</button>
       </div>
     </div>
@@ -2077,7 +2121,7 @@
           <svg class="w-3.5 h-3.5 text-zinc-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
         </button>
 
-        <div class="inline-flex items-center gap-0.5 rounded-full bg-[#f7f7f5] hairline px-1 py-0.5 shrink-0">
+        <div class="inline-flex items-center gap-0.5 rounded-full bg-[#F1F5F9] hairline px-1 py-0.5 shrink-0">
           <button id="btn-ai-copilot-clear" type="button" title="開新對話" class="btn-focus w-8 h-8 rounded-full hover:bg-zinc-200/70 text-zinc-700 flex items-center justify-center transition-colors">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
           </button>
@@ -2089,21 +2133,21 @@
 
         <!-- Header More Popover Menu -->
         <div id="ai-copilot-header-menu" class="hidden absolute right-3.5 top-12 w-64 rounded-2xl bg-white shadow-xl hairline p-2 space-y-1 text-xs z-30">
-          <label class="flex items-start gap-2.5 px-2.5 py-2 rounded-xl hover:bg-[#f7f7f5] cursor-pointer select-none">
+          <label class="flex items-start gap-2.5 px-2.5 py-2 rounded-xl hover:bg-[#F1F5F9] cursor-pointer select-none">
             <input id="ai-copilot-auto-exec" type="checkbox" class="mt-0.5 rounded border-zinc-300 text-zinc-900" />
             <span class="leading-snug">
               <span class="block font-medium text-zinc-900">自動執行記帳與設定</span>
               <span class="block text-[10px] text-zinc-500 mt-0.5">辨識後自動入帳（刪除仍需手動確認）</span>
             </span>
           </label>
-          <label class="flex items-start gap-2.5 px-2.5 py-2 rounded-xl hover:bg-[#f7f7f5] cursor-pointer select-none">
+          <label class="flex items-start gap-2.5 px-2.5 py-2 rounded-xl hover:bg-[#F1F5F9] cursor-pointer select-none">
             <input id="ai-copilot-deduct-now" type="checkbox" checked class="mt-0.5 rounded border-zinc-300 text-zinc-900" />
             <span class="leading-snug">
               <span class="block font-medium text-zinc-900">記帳同步扣款／入帳餘額</span>
               <span class="block text-[10px] text-zinc-500 mt-0.5">日常拍照即時加減帳戶（補登舊帳可關閉）</span>
             </span>
           </label>
-          <button id="btn-ai-copilot-menu-models" type="button" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-[#f7f7f5] text-zinc-800 text-left">
+          <button id="btn-ai-copilot-menu-models" type="button" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-[#F1F5F9] text-zinc-800 text-left">
             <svg class="w-4 h-4 text-zinc-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             <span>切換 AI 模型 / API Key 設定</span>
           </button>
@@ -2115,7 +2159,7 @@
       </div>
 
       <!-- Chat Messages + Floating Scroll-to-Bottom Button -->
-      <div class="relative flex-1 min-h-0 flex flex-col bg-[#f7f7f5]">
+      <div class="relative flex-1 min-h-0 flex flex-col bg-[#F1F5F9]">
         <div id="ai-copilot-messages" class="flex-1 overflow-y-auto px-4 py-4 space-y-4 scroll-smooth"></div>
         <button id="btn-ai-copilot-scroll-bottom" type="button" title="捲動到最新訊息" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-10 w-8 h-8 rounded-full bg-white/95 hover:bg-white shadow-md hairline text-zinc-700 flex items-center justify-center transition-all active:scale-95">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/></svg>
@@ -2135,19 +2179,19 @@
 
         <!-- Floating + Attachment Menu -->
         <div id="ai-copilot-plus-menu" class="hidden absolute left-3 bottom-16 w-60 rounded-2xl bg-white shadow-xl hairline p-1.5 space-y-0.5 text-xs z-30">
-          <label class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-[#f7f7f5] text-zinc-800 cursor-pointer">
+          <label class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-[#F1F5F9] text-zinc-800 cursor-pointer">
             <svg class="w-4 h-4 text-zinc-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
             <span>選擇照片／截圖（最多 8 張）</span>
             <input id="ai-copilot-file" type="file" accept="image/*" multiple class="sr-only" />
           </label>
-          <button id="btn-ai-copilot-paste" type="button" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-[#f7f7f5] text-zinc-800 text-left">
+          <button id="btn-ai-copilot-paste" type="button" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-[#F1F5F9] text-zinc-800 text-left">
             <svg class="w-4 h-4 text-zinc-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
             <span>貼上剪貼簿截圖或刷卡簡訊</span>
           </button>
         </div>
 
         <!-- Pill Input Bar -->
-        <div class="flex items-end gap-1.5 rounded-[26px] bg-[#f7f7f5] hairline px-2 py-1.5 focus-within:bg-white focus-within:ring-2 focus-within:ring-zinc-900/10 transition-all">
+        <div class="flex items-end gap-1.5 rounded-[26px] bg-[#F1F5F9] hairline px-2 py-1.5 focus-within:bg-white focus-within:ring-2 focus-within:ring-zinc-900/10 transition-all">
           <button id="btn-ai-copilot-plus" type="button" title="附加圖片或貼上剪貼簿" class="btn-focus w-9 h-9 rounded-full hover:bg-zinc-200/70 text-zinc-700 flex items-center justify-center shrink-0 transition-colors">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           </button>
@@ -2622,9 +2666,9 @@
         return 'bg-sky-50 text-sky-700';
       }
       const FUNDING_SOURCE_META = {
-        fresh: { label: '新自備本金', short: '新自備', cls: 'bg-zinc-100 text-zinc-700', barColor: '#18181b' },
-        recycled_principal: { label: '舊本金轉投', short: '舊本金轉投', cls: 'bg-sky-50 text-sky-700', barColor: '#0284c7' },
-        reinvested_profit: { label: '分潤再投入', short: '分潤複投', cls: 'bg-emerald-50 text-emerald-700', barColor: '#059669' }
+        fresh: { label: '新自備本金', short: '新自備', cls: 'bg-zinc-100 text-zinc-700', barColor: '#334155' },
+        recycled_principal: { label: '舊本金轉投', short: '舊本金轉投', cls: 'bg-sky-50 text-sky-700', barColor: '#7FA8D0' },
+        reinvested_profit: { label: '分潤再投入', short: '分潤複投', cls: 'bg-emerald-50 text-emerald-700', barColor: '#4C8A6B' }
       };
       function getInvestmentRound(invId, investmentsList = state.investments) {
         const list = investmentsList || [];
@@ -4138,7 +4182,7 @@
         const pnl = totals.stocksPnlTWD;
         const pnlEl = document.getElementById('kpi-stocks-pnl');
         pnlEl.textContent = `未實現損益 ${pnl >= 0 ? '+' : ''}${fmtTWD(pnl)}`;
-        pnlEl.className = 'text-[11px] font-mono-num mt-0.5 ' + (pnl >= 0 ? 'text-rose-700' : 'text-emerald-700');
+        pnlEl.className = 'text-[11px] font-mono-num mt-0.5 ' + (pnl >= 0 ? 'lf-gain' : 'lf-loss');
 
         document.getElementById('kpi-total-inv').textContent = fmtTWD(totals.plannedInvestmentsTWD);
         document.getElementById('kpi-inv-pct').textContent = '另計 · 不計入總淨值';
@@ -4186,8 +4230,8 @@
 
         // Ranked Horizontal Bars for Allocation (Liquid Net Worth: Cash + Stocks)
         const allocItems = [
-          { label: '銀行與券商現金', val: totals.cashTWD, color: '#18181b' },
-          { label: '股票與黃金 ETF', val: totals.stocksTWD, color: '#71717a' }
+          { label: '銀行與券商現金', val: totals.cashTWD, color: '#3D7A5C' },
+          { label: '股票與黃金 ETF', val: totals.stocksTWD, color: '#94A3B8' }
         ].sort((a, b) => b.val - a.val);
 
         document.getElementById('allocation-bars').innerHTML = allocItems.map((item) => {
@@ -4207,7 +4251,7 @@
 
         if (activeTab !== 'overview' || typeof Chart === 'undefined') return;
 
-        const gridColor = 'rgba(24, 24, 27, 0.06)';
+        const gridColor = 'rgba(100, 116, 139, 0.08)';
         const tickFont = { family: "'JetBrains Mono', monospace", size: 11 };
 
         renderTrendChartOnCanvas('chart-trend', false);
@@ -4221,7 +4265,7 @@
             labels: ['銀行與券商現金', '股票與黃金 ETF'],
             datasets: [{
               data: [Math.round(totals.cashTWD), Math.round(totals.stocksTWD)],
-              backgroundColor: ['#18181b', '#a1a1aa'],
+              backgroundColor: ['#3D7A5C', '#A5B4D6'],
               borderWidth: 2,
               borderColor: '#ffffff'
             }]
@@ -4283,7 +4327,7 @@
             datasets: [{
               label: '折合台幣 (TWD)',
               data: curValues,
-              backgroundColor: curValues.map((v) => (v === maxCur ? '#18181b' : '#d4d4d8')),
+              backgroundColor: curValues.map((v) => (v === maxCur ? '#3D7A5C' : '#E2E8F0')),
               borderRadius: 6,
               maxBarThickness: 52
             }]
@@ -4296,8 +4340,8 @@
               tooltip: { callbacks: { label: (ctx) => fmtTWD(ctx.parsed.y) } }
             },
             scales: {
-              x: { grid: { display: false }, ticks: { color: '#52525b', font: { size: 12 } } },
-              y: { grid: { color: gridColor }, border: { display: false }, ticks: { color: '#71717a', font: tickFont, callback: (v) => (v / 10000).toFixed(0) + '萬' } }
+              x: { grid: { display: false }, ticks: { color: '#64748B', font: { size: 12 } } },
+              y: { grid: { color: gridColor }, border: { display: false }, ticks: { color: '#94A3B8', font: tickFont, callback: (v) => (v / 10000).toFixed(0) + '萬' } }
             }
           }
         });
@@ -4499,15 +4543,15 @@
         const yMax = hi + pad;
         const flatLine = (value) => labels.map(() => value);
         const datasets = [
-          { label: '收盤價', data: closes, borderColor: '#18181b', backgroundColor: 'rgba(24,24,27,0.06)', borderWidth: 2, pointRadius: 0, tension: 0.25, fill: true },
-          { label: 'MA10', data: sma10, borderColor: '#a1a1aa', borderWidth: 1.2, pointRadius: 0, spanGaps: true, tension: 0.2 },
-          { label: 'MA20', data: sma20, borderColor: '#f59e0b', borderWidth: 1.2, pointRadius: 0, spanGaps: true, tension: 0.2 },
-          { label: 'MA50', data: sma50, borderColor: '#7c3aed', borderWidth: 1.2, pointRadius: 0, spanGaps: true, tension: 0.2 },
-          { label: 'EMA21', data: ema21, borderColor: '#0ea5e9', borderWidth: 1.4, pointRadius: 0, spanGaps: true, tension: 0.2 }
+          { label: '收盤價', data: closes, borderColor: '#3D7A5C', backgroundColor: 'rgba(168,213,186,0.25)', borderWidth: 2, pointRadius: 0, tension: 0.25, fill: true },
+          { label: 'MA10', data: sma10, borderColor: '#CBD5E1', borderWidth: 1.2, pointRadius: 0, spanGaps: true, tension: 0.2 },
+          { label: 'MA20', data: sma20, borderColor: '#E8A88C', borderWidth: 1.2, pointRadius: 0, spanGaps: true, tension: 0.2 },
+          { label: 'MA50', data: sma50, borderColor: '#A5B4D6', borderWidth: 1.2, pointRadius: 0, spanGaps: true, tension: 0.2 },
+          { label: 'EMA21', data: ema21, borderColor: '#7FA8D0', borderWidth: 1.4, pointRadius: 0, spanGaps: true, tension: 0.2 }
         ];
-        if (safeNum(stock.buyPrice) > 0) datasets.push({ label: `買進 ${fmtNum(stock.buyPrice, 2)}`, data: flatLine(safeNum(stock.buyPrice)), borderColor: '#2563eb', borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0, fill: false });
-        if (safeNum(stock.stopPrice) > 0) datasets.push({ label: `停損 ${fmtNum(stock.stopPrice, 2)}`, data: flatLine(safeNum(stock.stopPrice)), borderColor: '#e11d48', borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0, fill: false });
-        if (safeNum(stock.takeProfitPrice) > 0) datasets.push({ label: `停利 ${fmtNum(stock.takeProfitPrice, 2)}`, data: flatLine(safeNum(stock.takeProfitPrice)), borderColor: '#047857', borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0, fill: false });
+        if (safeNum(stock.buyPrice) > 0) datasets.push({ label: `買進 ${fmtNum(stock.buyPrice, 2)}`, data: flatLine(safeNum(stock.buyPrice)), borderColor: '#2F6B4F', borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0, fill: false });
+        if (safeNum(stock.stopPrice) > 0) datasets.push({ label: `停損 ${fmtNum(stock.stopPrice, 2)}`, data: flatLine(safeNum(stock.stopPrice)), borderColor: '#C2705A', borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0, fill: false });
+        if (safeNum(stock.takeProfitPrice) > 0) datasets.push({ label: `停利 ${fmtNum(stock.takeProfitPrice, 2)}`, data: flatLine(safeNum(stock.takeProfitPrice)), borderColor: '#8A9CC0', borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0, fill: false });
 
         chartStockDetail = new Chart(canvas.getContext('2d'), {
           type: 'line',
@@ -4528,8 +4572,8 @@
               }
             },
             scales: {
-              x: { grid: { display: false }, ticks: { color: '#71717a', font: { size: 11, family: 'JetBrains Mono' }, maxRotation: 0, autoSkip: true, maxTicksLimit: 12 } },
-              y: { min: yMin, max: yMax, grid: { color: 'rgba(24,24,27,0.06)' }, ticks: { color: '#71717a', font: { size: 11, family: 'JetBrains Mono' } } }
+              x: { grid: { display: false }, ticks: { color: '#94A3B8', font: { size: 11, family: 'JetBrains Mono' }, maxRotation: 0, autoSkip: true, maxTicksLimit: 12 } },
+              y: { min: yMin, max: yMax, grid: { color: 'rgba(100,116,139,0.08)' }, ticks: { color: '#94A3B8', font: { size: 11, family: 'JetBrains Mono' } } }
             }
           }
         });
@@ -4573,26 +4617,26 @@
         const kpiEl = document.getElementById('stock-kpi-cards');
         if (kpiEl) {
           kpiEl.innerHTML = `
-            <div class="p-4 rounded-lg bg-[#f7f7f5] hairline">
+            <div class="p-4 rounded-lg bg-[#F1F5F9] hairline">
               <div class="text-xs text-zinc-500">持倉總市值</div>
               <div class="mt-1 text-lg font-semibold text-zinc-900 font-mono-num">${fmtTWD(sumTWD)}</div>
             </div>
-            <div class="p-4 rounded-lg bg-[#f7f7f5] hairline">
+            <div class="p-4 rounded-lg bg-[#F1F5F9] hairline">
               <div class="text-xs text-zinc-500">未實現損益</div>
-              <div class="mt-1 text-lg font-semibold ${sumPnlTWD >= 0 ? 'text-rose-700' : 'text-emerald-700'} font-mono-num">${sumPnlTWD >= 0 ? '+' : ''}${fmtTWD(sumPnlTWD)} <span class="text-xs font-normal">(${unrealPct >= 0 ? '+' : ''}${unrealPct.toFixed(1)}%)</span></div>
+              <div class="mt-1 text-lg font-semibold ${sumPnlTWD >= 0 ? 'lf-gain' : 'lf-loss'} font-mono-num">${sumPnlTWD >= 0 ? '+' : ''}${fmtTWD(sumPnlTWD)} <span class="text-xs font-normal">(${unrealPct >= 0 ? '+' : ''}${unrealPct.toFixed(1)}%)</span></div>
             </div>
-            <div class="p-4 rounded-lg bg-[#f7f7f5] hairline">
+            <div class="p-4 rounded-lg bg-[#F1F5F9] hairline">
               <div class="text-xs text-zinc-500">累計已實現損益</div>
-              <div class="mt-1 text-lg font-semibold ${realizedTWD >= 0 ? 'text-rose-700' : 'text-emerald-700'} font-mono-num">${realizedTWD >= 0 ? '+' : ''}${fmtTWD(realizedTWD)}</div>
+              <div class="mt-1 text-lg font-semibold ${realizedTWD >= 0 ? 'lf-gain' : 'lf-loss'} font-mono-num">${realizedTWD >= 0 ? '+' : ''}${fmtTWD(realizedTWD)}</div>
             </div>
-            <div class="p-4 rounded-lg bg-[#f7f7f5] hairline">
+            <div class="p-4 rounded-lg bg-[#F1F5F9] hairline">
               <div class="text-xs text-zinc-500">累計已領股利</div>
               <div class="mt-1 text-lg font-semibold text-emerald-700 font-mono-num">+${fmtTWD(dividendsTWD)}</div>
             </div>
           `;
         }
 
-        const pnlClass = sumPnlTWD >= 0 ? 'text-rose-700' : 'text-emerald-700';
+        const pnlClass = sumPnlTWD >= 0 ? 'lf-gain' : 'lf-loss';
         document.getElementById('stock-summary-bar').innerHTML =
           `篩選市值 <span class="text-zinc-900 font-medium">${fmtTWD(sumTWD)}</span> · 未實現損益 <span class="${pnlClass} font-medium">${sumPnlTWD >= 0 ? '+' : ''}${fmtTWD(sumPnlTWD)}</span>`;
 
@@ -4611,7 +4655,7 @@
           const pnlPct = costNative > 0 ? (pnlNative / costNative) * 100 : (mvNative > 0 ? 100 : 0);
           const mvTWD = mvNative * rateOf(s.currency);
           const isGain = pnlNative >= 0;
-          const colorCls = isGain ? 'text-rose-700' : 'text-emerald-700';
+          const colorCls = isGain ? 'lf-gain' : 'lf-loss';
           // 價格提醒徽章：已觸發顯示彩色徽章；已設定未觸發顯示提醒價摘要
           const alertSt = getAlertStatus(s);
           const alertBadges = ['buy', 'stop', 'tp']
@@ -4640,7 +4684,7 @@
             ? '<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 text-[10px] font-medium">舊資料</span>'
             : '';
           return `
-            <tr class="hover:bg-[#f7f7f5] transition-colors duration-150">
+            <tr class="hover:bg-[#F1F5F9] transition-colors duration-150">
               <td class="py-3 px-2 font-sans">
                 <div class="font-medium text-zinc-900">${escapeHtml(s.symbol)} ${strategyBadge}</div>
                 <div class="text-xs text-zinc-500">${escapeHtml(s.name)}</div>
@@ -4699,13 +4743,13 @@
               const netAmt = safeNum(t.netAmount);
               const realized = safeNum(t.realizedPnlTWD);
               const realizedHtml = t.tradeType === 'SELL'
-                ? `<span class="${realized >= 0 ? 'text-rose-700' : 'text-emerald-700'} font-medium">${realized >= 0 ? '+' : ''}${fmtTWD(realized)}</span>`
+                ? `<span class="${realized >= 0 ? 'lf-gain' : 'lf-loss'} font-medium">${realized >= 0 ? '+' : ''}${fmtTWD(realized)}</span>`
                 : '<span class="text-zinc-400">—</span>';
               const qtyPriceHtml = t.tradeType === 'DIVIDEND'
                 ? '<span class="text-zinc-500">現金入帳</span>'
                 : `${safeNum(t.shares).toLocaleString('zh-TW', { maximumFractionDigits: 4 })} 股 @ ${fmtNum(t.price, 2)}`;
               return `
-                <tr class="hover:bg-[#f7f7f5]/60">
+                <tr class="hover:bg-[#F1F5F9]/60">
                   <td class="py-3 px-2 text-zinc-600 whitespace-nowrap">${escapeHtml(t.date || '')}</td>
                   <td class="py-3 px-2 font-sans">
                     <div class="font-medium text-zinc-900">${escapeHtml(t.symbol)} <span class="text-xs font-normal text-zinc-500">${escapeHtml(t.name || '')}</span></div>
@@ -4765,7 +4809,7 @@
                 ? `<div class="mt-1.5 text-[11px] text-zinc-400 truncate" title="未指定，目前自動預設：${escapeHtml(autoDef.bank)}">預設扣款：${escapeHtml(autoDef.bank)}（自動）</div>`
                 : `<div class="mt-1.5 text-[11px] text-zinc-400">尚未設定預設扣款</div>`);
           return `
-            <div class="p-4 rounded-lg bg-[#f7f7f5] hairline">
+            <div class="p-4 rounded-lg bg-[#F1F5F9] hairline">
               <div class="text-xs text-zinc-500">${c.label} · ${c.code}</div>
               <div class="mt-1 text-base font-semibold text-zinc-900 font-mono-num">${nativeAmt.toLocaleString('zh-TW', { maximumFractionDigits: 2 })}</div>
               <div class="text-[11px] text-zinc-500 font-mono-num mt-0.5">≈ ${fmtTWD(twdAmt)}</div>
@@ -4797,7 +4841,7 @@
             ? `<div class="text-[10px] text-zinc-400 font-mono-num mt-0.5">上次對帳 ${escapeHtml(String(c.lastReconciledAt).slice(5))}</div>`
             : '';
           return `
-            <tr class="hover:bg-[#f7f7f5] transition-colors duration-150">
+            <tr class="hover:bg-[#F1F5F9] transition-colors duration-150">
               <td class="py-3 px-2 font-sans font-medium text-zinc-900">${escapeHtml(c.bank)}${defBadge}${kindBadge}</td>
               <td class="py-3 px-2 text-xs text-zinc-500">${escapeHtml(c.currency)}</td>
               <td class="py-3 px-2 text-right text-zinc-800">${amt.toLocaleString('zh-TW', { maximumFractionDigits: 2 })}</td>
@@ -4824,22 +4868,22 @@
           ? `另含一次性預估獲利 ${fmtCompactWan(totals.oneTimeExpectedMin)} ～ ${fmtCompactWan(totals.oneTimeExpectedMax)}`
           : '僅計「進行中＋持續性」專案';
         document.getElementById('inv-summary-cards').innerHTML = `
-          <div class="p-4 rounded-lg bg-[#f7f7f5] hairline">
+          <div class="p-4 rounded-lg bg-[#F1F5F9] hairline">
             <div class="text-xs text-zinc-500">進行中預計投入（不計淨值）</div>
             <div class="mt-1 text-lg font-semibold text-zinc-900 font-mono-num">${fmtTWD(totals.plannedInvestmentsTWD)}</div>
             <div class="mt-1 text-[11px] text-zinc-400">${closedSub}</div>
           </div>
-          <div class="p-4 rounded-lg bg-[#f7f7f5] hairline">
+          <div class="p-4 rounded-lg bg-[#F1F5F9] hairline">
             <div class="text-xs text-zinc-500">進行中已領回報</div>
             <div class="mt-1 text-lg font-semibold text-emerald-700 font-mono-num">${fmtTWD(totals.invReturnedActiveTWD)}</div>
             <div class="mt-1 text-[11px] text-zinc-400 font-mono-num">含已結案總累計 ${fmtTWD(totals.invReturnedAllTWD)}</div>
           </div>
-          <div class="p-4 rounded-lg bg-[#f7f7f5] hairline">
+          <div class="p-4 rounded-lg bg-[#F1F5F9] hairline">
             <div class="text-xs text-zinc-500">預估平均月現金流（持續性）</div>
             <div class="mt-1 text-lg font-semibold text-zinc-900 font-mono-num">${fmtTWD(monthlyMin)} ～ ${fmtTWD(monthlyMax)}</div>
             <div class="mt-1 text-[11px] text-zinc-400">不含已結案、暫停分紅與一次性</div>
           </div>
-          <div class="p-4 rounded-lg bg-[#f7f7f5] hairline">
+          <div class="p-4 rounded-lg bg-[#F1F5F9] hairline">
             <div class="text-xs text-zinc-500">預估年化總收益（持續性）</div>
             <div class="mt-1 text-lg font-semibold text-emerald-700 font-mono-num">${fmtCompactWan(totals.annualIncomeMin)} ～ ${fmtCompactWan(totals.annualIncomeMax)}</div>
             <div class="mt-1 text-[11px] text-zinc-400">${oneTimeSub}</div>
@@ -4858,9 +4902,9 @@
             const barHtml = rStats.hasExplicitSplit
               ? `
                 <div class="h-2 w-full rounded-full bg-zinc-200/70 overflow-hidden flex">
-                  ${rStats.freshPct > 0 ? `<div style="width:${rStats.freshPct.toFixed(1)}%;background-color:#18181b" title="新自備本金 ${rStats.freshPct.toFixed(1)}%"></div>` : ''}
-                  ${rStats.recycledPrincipalPct > 0 ? `<div style="width:${rStats.recycledPrincipalPct.toFixed(1)}%;background-color:#0284c7" title="舊本金轉投 ${rStats.recycledPrincipalPct.toFixed(1)}%"></div>` : ''}
-                  ${rStats.reinvestedProfitPct > 0 ? `<div style="width:${rStats.reinvestedProfitPct.toFixed(1)}%;background-color:#059669" title="分潤再投入 ${rStats.reinvestedProfitPct.toFixed(1)}%"></div>` : ''}
+                  ${rStats.freshPct > 0 ? `<div style="width:${rStats.freshPct.toFixed(1)}%;background-color:#334155" title="新自備本金 ${rStats.freshPct.toFixed(1)}%"></div>` : ''}
+                  ${rStats.recycledPrincipalPct > 0 ? `<div style="width:${rStats.recycledPrincipalPct.toFixed(1)}%;background-color:#7FA8D0" title="舊本金轉投 ${rStats.recycledPrincipalPct.toFixed(1)}%"></div>` : ''}
+                  ${rStats.reinvestedProfitPct > 0 ? `<div style="width:${rStats.reinvestedProfitPct.toFixed(1)}%;background-color:#4C8A6B" title="分潤再投入 ${rStats.reinvestedProfitPct.toFixed(1)}%"></div>` : ''}
                 </div>
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-zinc-600 font-mono-num">
                   <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-zinc-900"></span><span class="font-sans">新自備本金</span> ${fmtTWD(rStats.freshTotal)} (${rStats.freshPct.toFixed(1)}%)</span>
@@ -4870,8 +4914,8 @@
               `
               : `
                 <div class="h-2 w-full rounded-full bg-zinc-200/70 overflow-hidden flex">
-                  <div style="width:${(100 - rStats.recycledPct).toFixed(1)}%;background-color:#18181b" title="最大實質自備本金 ${(100 - rStats.recycledPct).toFixed(1)}%"></div>
-                  ${rStats.recycledPct > 0 ? `<div style="width:${rStats.recycledPct.toFixed(1)}%;background-color:#0284c7" title="時間軸推算滾動複投 ${rStats.recycledPct.toFixed(1)}%"></div>` : ''}
+                  <div style="width:${(100 - rStats.recycledPct).toFixed(1)}%;background-color:#334155" title="最大實質自備本金 ${(100 - rStats.recycledPct).toFixed(1)}%"></div>
+                  ${rStats.recycledPct > 0 ? `<div style="width:${rStats.recycledPct.toFixed(1)}%;background-color:#7FA8D0" title="時間軸推算滾動複投 ${rStats.recycledPct.toFixed(1)}%"></div>` : ''}
                 </div>
                 <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500">
                   <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono-num">
@@ -4882,7 +4926,7 @@
                 </div>
               `;
             recPanel.innerHTML = `
-              <div class="rounded-xl bg-[#f7f7f5] hairline p-4 space-y-3">
+              <div class="rounded-xl bg-[#F1F5F9] hairline p-4 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <div class="text-xs font-semibold text-zinc-900">全歷史資金滾動複投分析（含已結案專案）</div>
@@ -4945,7 +4989,7 @@
               const active = invTagFilter === val;
               const cls = active
                 ? 'bg-zinc-900 text-white'
-                : 'bg-[#f7f7f5] hover:bg-zinc-200/70 text-zinc-700 hairline';
+                : 'bg-[#F1F5F9] hover:bg-zinc-200/70 text-zinc-700 hairline';
               return `<button type="button" data-inv-tag-filter="${escapeHtml(val)}" class="h-7 px-2.5 rounded-lg text-xs font-medium transition-colors duration-150 ${cls}">${escapeHtml(label)}</button>`;
             };
             const orderedKeys = [
@@ -5038,7 +5082,7 @@
           if (status === 'closed') {
             const netPnl = totalRec - baseAmt;
             const roiPct = baseAmt > 0 ? (netPnl / baseAmt) * 100 : null;
-            const pnlCls = netPnl >= 0 ? 'text-emerald-700' : 'text-rose-700';
+            const pnlCls = netPnl >= 0 ? 'lf-gain' : 'lf-loss';
             metricsHtml = `
               <div class="flex justify-between"><span class="font-sans text-zinc-500">原預計投入</span><span class="text-zinc-600">${fmtTWD(p)}</span></div>
               <div class="flex justify-between"><span class="font-sans text-zinc-500">實際累計投入</span><span class="font-medium text-zinc-900">${fmtTWD(sumInv)}</span></div>
@@ -5086,15 +5130,15 @@
                   ${trendBadgeMap[ana.trendStatus] || ''}
                 </div>
                 <div class="grid grid-cols-3 gap-1.5 pt-0.5 font-mono-num text-[10px]">
-                  <div class="rounded bg-[#f7f7f5] px-1.5 py-1">
+                  <div class="rounded bg-[#F1F5F9] px-1.5 py-1">
                     <div class="font-sans text-zinc-400">全期月均</div>
                     <div class="font-medium text-zinc-800">${fmtTWD(ana.allTimeMonthlyAvgTWD)}</div>
                   </div>
-                  <div class="rounded bg-[#f7f7f5] px-1.5 py-1">
+                  <div class="rounded bg-[#F1F5F9] px-1.5 py-1">
                     <div class="font-sans text-zinc-400">近 6 月均</div>
                     <div class="font-medium ${ana.trendStatus === 'below_target' || ana.trendStatus === 'declining' ? 'text-rose-700' : 'text-zinc-800'}">${fmtTWD(ana.recent6mMonthlyAvgTWD)}</div>
                   </div>
-                  <div class="rounded bg-[#f7f7f5] px-1.5 py-1">
+                  <div class="rounded bg-[#F1F5F9] px-1.5 py-1">
                     <div class="font-sans text-zinc-400">近 3 月均</div>
                     <div class="font-medium text-zinc-800">${fmtTWD(ana.recent3mMonthlyAvgTWD)}</div>
                   </div>
@@ -5123,7 +5167,7 @@
                 : `${cycleLabel(cyc)}${status === 'paused' ? ' · 暫停分紅（暫不計現金流）' : ' · 不計入總資產淨值'}`);
 
           return `
-            <div class="rounded-xl hairline p-5 ${status === 'closed' ? 'bg-[#fafaf8] opacity-90' : 'bg-white'} flex flex-col justify-between gap-4">
+            <div class="rounded-xl hairline p-5 ${status === 'closed' ? 'bg-[#F8FAFC] opacity-90' : 'bg-white'} flex flex-col justify-between gap-4">
               <div>
                 <div class="flex items-start justify-between gap-2">
                   <div>
@@ -5144,7 +5188,7 @@
                 </div>
                 ${inv.note ? `<p class="mt-3 text-xs text-zinc-500 hairline-t pt-2.5">${escapeHtml(inv.note)}</p>` : ''}
               </div>
-              <button type="button" data-action="record-payout" data-id="${escapeHtml(inv.id)}" data-default-amt="${avgPer}" class="btn-focus w-full h-8 rounded-lg bg-[#f7f7f5] hover:bg-zinc-200/70 hairline text-zinc-800 text-xs font-medium transition-colors duration-150">
+              <button type="button" data-action="record-payout" data-id="${escapeHtml(inv.id)}" data-default-amt="${avgPer}" class="btn-focus w-full h-8 rounded-lg bg-[#F1F5F9] hover:bg-zinc-200/70 hairline text-zinc-800 text-xs font-medium transition-colors duration-150">
                 記錄投入／撤資／結算
               </button>
             </div>
@@ -5189,7 +5233,7 @@
                 ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium ${fMeta.cls}">${fMeta.short}${srcName ? ' ← ' + escapeHtml(srcName) : ''}</span>`
                 : '';
               return `
-                <tr class="hover:bg-[#f7f7f5]/60">
+                <tr class="hover:bg-[#F1F5F9]/60">
                   <td class="py-3 px-2 text-zinc-600 whitespace-nowrap">${escapeHtml(l.date || '')}</td>
                   <td class="py-3 px-2 font-sans font-medium text-zinc-900 whitespace-nowrap">${escapeHtml(l.investmentName || '')}</td>
                   <td class="py-3 px-2 font-sans">
@@ -5227,15 +5271,15 @@
         const combMax = totals.fixedIncomeMonthlyTWD + totals.annualIncomeMax / 12;
 
         document.getElementById('income-summary-cards').innerHTML = `
-          <div class="p-4 rounded-lg bg-[#f7f7f5] hairline">
+          <div class="p-4 rounded-lg bg-[#F1F5F9] hairline">
             <div class="text-xs text-zinc-500">固定收入月均總額</div>
             <div class="mt-1 text-lg font-semibold text-zinc-900 font-mono-num">${fmtTWD(totals.fixedIncomeMonthlyTWD)}</div>
           </div>
-          <div class="p-4 rounded-lg bg-[#f7f7f5] hairline">
+          <div class="p-4 rounded-lg bg-[#F1F5F9] hairline">
             <div class="text-xs text-zinc-500">固定收入年化總額</div>
             <div class="mt-1 text-lg font-semibold text-zinc-900 font-mono-num">${fmtTWD(totals.fixedIncomeAnnualTWD)}</div>
           </div>
-          <div class="p-4 rounded-lg bg-[#f7f7f5] hairline">
+          <div class="p-4 rounded-lg bg-[#F1F5F9] hairline">
             <div class="text-xs text-zinc-500">含實體投資預估月現金流</div>
             <div class="mt-1 text-lg font-semibold text-emerald-700 font-mono-num">${fmtTWD(combMin)} ～ ${fmtTWD(combMax)}</div>
           </div>
@@ -5267,7 +5311,7 @@
           const twdMonthly = twdAnnual / 12;
           const isInactive = inc.status === 'inactive';
           return `
-            <tr class="hover:bg-[#f7f7f5] transition-colors duration-150 ${isInactive ? 'opacity-60' : ''}">
+            <tr class="hover:bg-[#F1F5F9] transition-colors duration-150 ${isInactive ? 'opacity-60' : ''}">
               <td class="py-3 px-2 font-sans">
                 <div class="flex items-center gap-1.5">
                   <span class="font-medium text-zinc-900">${escapeHtml(inc.name)}</span>
@@ -5313,7 +5357,7 @@
                 ? '<span class="text-emerald-700 font-medium">額外／一次性</span>'
                 : (Math.abs(diff) < 0.005
                     ? '<span class="text-zinc-400">與預估相符</span>'
-                    : `<span class="${diff > 0 ? 'text-emerald-700' : 'text-rose-700'} font-medium">${diff > 0 ? '+' : ''}${cur} ${diff.toLocaleString('zh-TW', { maximumFractionDigits: 2 })}</span>`);
+                    : `<span class="${diff > 0 ? 'lf-gain' : 'lf-loss'} font-medium">${diff > 0 ? '+' : ''}${cur} ${diff.toLocaleString('zh-TW', { maximumFractionDigits: 2 })}</span>`);
               const badgeHtml = isNew
                 ? '<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-50 text-emerald-700">新匯入 · 已加餘額</span>'
                 : '<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-zinc-100 text-zinc-600">已存在銀行 · 僅記帳</span>';
@@ -5321,7 +5365,7 @@
                 ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-violet-50 text-violet-700">${escapeHtml(r.category)}</span>`
                 : '';
               return `
-                <tr class="hover:bg-[#f7f7f5]/60">
+                <tr class="hover:bg-[#F1F5F9]/60">
                   <td class="py-3 px-2 text-zinc-600 whitespace-nowrap">${escapeHtml(r.date || '')}</td>
                   <td class="py-3 px-2 font-sans">
                     <div class="flex flex-wrap items-center gap-1.5">
@@ -5361,7 +5405,7 @@
         document.getElementById('expense-summary-cards').innerHTML = `
           <div class="p-5 rounded-xl bg-white hairline">
             <div class="text-xs text-zinc-500">固定支出月均</div>
-            <div class="mt-1.5 text-xl font-semibold text-rose-700 font-mono-num">${fmtTWD(totals.fixedExpenseMonthlyTWD)}</div>
+            <div class="mt-1.5 text-xl font-semibold lf-flow font-mono-num">${fmtTWD(totals.fixedExpenseMonthlyTWD)}</div>
             <div class="text-[11px] font-mono-num text-zinc-400 mt-1">年化約 ${fmtCompactWan(totals.fixedExpenseAnnualTWD)}${fixedPaid > 0 ? ' · 本月已扣 ' + fmtTWD(fixedPaid) : ''}</div>
           </div>
           <div class="p-5 rounded-xl bg-white hairline">
@@ -5376,7 +5420,7 @@
           </div>
           <div class="p-5 rounded-xl bg-white hairline">
             <div class="text-xs text-zinc-500">本月預估淨結餘（低標）</div>
-            <div class="mt-1.5 text-xl font-semibold ${netSurplusMin >= 0 ? 'text-emerald-700' : 'text-rose-700'} font-mono-num">${netSurplusMin >= 0 ? '+' : ''}${fmtTWD(netSurplusMin)}</div>
+            <div class="mt-1.5 text-xl font-semibold ${netSurplusMin >= 0 ? 'lf-gain' : 'lf-loss'} font-mono-num">${netSurplusMin >= 0 ? '+' : ''}${fmtTWD(netSurplusMin)}</div>
             <div class="text-[11px] text-zinc-400 mt-1">收入＋投資收益－去重總支出</div>
           </div>
         `;
@@ -5405,7 +5449,7 @@
             const twdMonthly = twdAnnual / 12;
             const isInactive = e.status === 'inactive';
             return `
-              <tr class="hover:bg-[#f7f7f5] transition-colors duration-150 ${isInactive ? 'opacity-60' : ''}">
+              <tr class="hover:bg-[#F1F5F9] transition-colors duration-150 ${isInactive ? 'opacity-60' : ''}">
                 <td class="py-3 px-2 font-sans">
                   <div class="flex items-center gap-1.5">
                     <span class="font-medium text-zinc-900">${escapeHtml(e.name)}</span>
@@ -5418,7 +5462,7 @@
                   <div class="text-[11px] text-zinc-400">${e.payday ? '扣款日 ' + escapeHtml(e.payday) : ''}</div>
                 </td>
                 <td class="py-3 px-2 text-right text-zinc-700">${cur} ${amt.toLocaleString('zh-TW', { maximumFractionDigits: 2 })}</td>
-                <td class="py-3 px-2 text-right font-medium text-rose-700">${isInactive ? '—' : fmtTWD(twdMonthly)}</td>
+                <td class="py-3 px-2 text-right font-medium lf-flow">${isInactive ? '—' : fmtTWD(twdMonthly)}</td>
                 <td class="py-3 px-2 text-right text-zinc-600">${isInactive ? '—' : fmtTWD(twdAnnual)}</td>
                 <td class="py-3 px-2 font-sans">
                   <div class="text-zinc-700 text-xs">${escapeHtml(e.account || '')}</div>
@@ -5462,7 +5506,7 @@
         if (expFromFilter || expToFilter) activeFilterTags.push(`區間 ${escapeHtml(expFromFilter || '...')} ～ ${escapeHtml(expToFilter || '...')}`);
         if (expCatFilter !== 'ALL') activeFilterTags.push(`類別 ${escapeHtml(expCatFilter)}`);
         document.getElementById('random-exp-bar').innerHTML =
-          `符合條件 <span class="text-zinc-900 font-medium">${randList.length} 筆</span> · 合計 <span class="text-rose-700 font-medium">${fmtTWD(filteredSumTWD)}</span>` +
+          `符合條件 <span class="text-zinc-900 font-medium">${randList.length} 筆</span> · 合計 <span class="lf-flow font-medium">${fmtTWD(filteredSumTWD)}</span>` +
           (randList.length > 0 ? ` · 單筆均額 <span class="text-zinc-700">${fmtTWD(avgPerItem)}</span>` : '') +
           (activeFilterTags.length > 0 ? ` <span class="text-zinc-400 font-sans ml-1">(${activeFilterTags.join(' · ')})</span>` : '');
 
@@ -5475,7 +5519,7 @@
             const cur = r.currency || 'TWD';
             const twd = amt * rateOf(cur);
             return `
-              <tr class="hover:bg-[#f7f7f5] transition-colors duration-150">
+              <tr class="hover:bg-[#F1F5F9] transition-colors duration-150">
                 <td class="py-3 px-2 text-zinc-700">${escapeHtml(r.date)}</td>
                 <td class="py-3 px-2 font-sans text-xs text-zinc-500">${escapeHtml(r.category || '其他')}</td>
                 <td class="py-3 px-2 font-sans">
@@ -5485,7 +5529,7 @@
                   </div>
                 </td>
                 <td class="py-3 px-2 text-right text-zinc-600">${cur} ${amt.toLocaleString('zh-TW', { maximumFractionDigits: 2 })}</td>
-                <td class="py-3 px-2 text-right font-medium text-rose-700">${fmtTWD(twd)}</td>
+                <td class="py-3 px-2 text-right font-medium lf-flow">${fmtTWD(twd)}</td>
                 <td class="py-3 px-2 font-sans">
                   <div class="text-zinc-700 text-xs">${escapeHtml(r.account || '')}</div>
                   <div class="text-[11px] text-zinc-400">${escapeHtml(r.note || '')}</div>
@@ -5567,22 +5611,22 @@
         const netGainTWD = sellTWD - buyTWD - fee;
         const roiPct = buyTWD > 0 ? (netGainTWD / buyTWD) * 100 : 0;
         const breakEvenRate = amt > 0 ? (buyTWD + fee) / amt : buy;
-        const gainCls = netGainTWD >= 0 ? 'text-rose-700' : 'text-emerald-700';
+        const gainCls = netGainTWD >= 0 ? 'lf-gain' : 'lf-loss';
 
         document.getElementById('fx-calc-result').innerHTML = `
-          <div class="p-3.5 rounded-lg bg-[#f7f7f5] hairline">
+          <div class="p-3.5 rounded-lg bg-[#F1F5F9] hairline">
             <div class="text-[11px] text-zinc-500">買入成本 / 賣出可得</div>
             <div class="mt-1 text-xs font-medium text-zinc-900 font-mono-num">${fmtTWD(buyTWD)} → ${fmtTWD(sellTWD)}</div>
           </div>
-          <div class="p-3.5 rounded-lg bg-[#f7f7f5] hairline">
+          <div class="p-3.5 rounded-lg bg-[#F1F5F9] hairline">
             <div class="text-[11px] text-zinc-500">預估淨匯差損益</div>
             <div class="mt-1 text-base font-semibold ${gainCls} font-mono-num">${netGainTWD >= 0 ? '+' : ''}${fmtTWD(netGainTWD)}</div>
           </div>
-          <div class="p-3.5 rounded-lg bg-[#f7f7f5] hairline">
+          <div class="p-3.5 rounded-lg bg-[#F1F5F9] hairline">
             <div class="text-[11px] text-zinc-500">匯差報酬率</div>
             <div class="mt-1 text-base font-semibold ${gainCls} font-mono-num">${roiPct >= 0 ? '+' : ''}${roiPct.toFixed(2)}%</div>
           </div>
-          <div class="p-3.5 rounded-lg bg-[#f7f7f5] hairline">
+          <div class="p-3.5 rounded-lg bg-[#F1F5F9] hairline">
             <div class="text-[11px] text-zinc-500">損益兩平賣出匯率</div>
             <div class="mt-1 text-base font-semibold text-zinc-900 font-mono-num">${breakEvenRate.toFixed(4)}</div>
           </div>
@@ -5591,8 +5635,8 @@
 
       function renderFxTab() {
         const stats = computeFxStats(state.fxTrades, state.fx);
-        const realCls = stats.totalRealizedTWD >= 0 ? 'text-rose-700' : 'text-emerald-700';
-        const unrealCls = stats.totalUnrealizedTWD >= 0 ? 'text-rose-700' : 'text-emerald-700';
+        const realCls = stats.totalRealizedTWD >= 0 ? 'lf-gain' : 'lf-loss';
+        const unrealCls = stats.totalUnrealizedTWD >= 0 ? 'lf-gain' : 'lf-loss';
 
         document.getElementById('fx-summary-cards').innerHTML = `
           <div class="p-5 rounded-xl bg-white hairline">
@@ -5620,10 +5664,10 @@
         const posRows = Object.values(stats.pos);
         document.getElementById('fx-positions-tbody').innerHTML = posRows.map((p) => {
           const liveRate = safeNum(state.fx[p.currency], 0);
-          const uCls = p.unrealizedTWD >= 0 ? 'text-rose-700' : 'text-emerald-700';
-          const rCls = p.realizedTWD >= 0 ? 'text-rose-700' : 'text-emerald-700';
+          const uCls = p.unrealizedTWD >= 0 ? 'lf-gain' : 'lf-loss';
+          const rCls = p.realizedTWD >= 0 ? 'lf-gain' : 'lf-loss';
           return `
-            <tr class="hover:bg-[#f7f7f5] transition-colors duration-150">
+            <tr class="hover:bg-[#F1F5F9] transition-colors duration-150">
               <td class="py-3 px-2 font-sans font-medium text-zinc-900">${escapeHtml(p.currency)}</td>
               <td class="py-3 px-2 text-right text-zinc-800">${p.qty.toLocaleString('zh-TW', { maximumFractionDigits: 2 })}</td>
               <td class="py-3 px-2 text-right text-zinc-600">${p.avgRate > 0 ? p.avgRate.toFixed(4) : '--'}</td>
@@ -5651,9 +5695,9 @@
             const realized = stats.realizedByTradeId[t.id];
             const realizedHtml = realized === null || realized === undefined
               ? '<span class="text-zinc-400">--</span>'
-              : `<span class="${realized >= 0 ? 'text-rose-700' : 'text-emerald-700'} font-medium">${realized >= 0 ? '+' : ''}${fmtTWD(realized)}</span>`;
+              : `<span class="${realized >= 0 ? 'lf-gain' : 'lf-loss'} font-medium">${realized >= 0 ? '+' : ''}${fmtTWD(realized)}</span>`;
             return `
-              <tr class="hover:bg-[#f7f7f5] transition-colors duration-150">
+              <tr class="hover:bg-[#F1F5F9] transition-colors duration-150">
                 <td class="py-3 px-2 text-zinc-700">${escapeHtml(t.date)}</td>
                 <td class="py-3 px-2 font-sans">
                   <span class="font-medium ${isBuy ? 'text-zinc-900' : 'text-amber-700'}">${isBuy ? '買入' : '賣出'} ${escapeHtml(t.currency)}</span>
@@ -5926,8 +5970,8 @@
 
         const fmtDelta = (val, invertColor = false) => {
           const s = val >= 0 ? '+' : '';
-          const posCls = invertColor ? 'text-emerald-700' : 'text-rose-700';
-          const negCls = invertColor ? 'text-rose-700' : 'text-emerald-700';
+          const posCls = invertColor ? 'lf-loss' : 'lf-gain';
+          const negCls = invertColor ? 'lf-gain' : 'lf-loss';
           const c = val > 0 ? posCls : val < 0 ? negCls : 'text-zinc-500';
           return `<span class="${c}">${s}${fmtTWD(val)}</span>`;
         };
@@ -5940,13 +5984,13 @@
             } else if (trendMode === 'cashflow' || trendMode === 'overview') {
               const curNet = latestPt ? latestPt.netCashflowTWD : 0;
               const sign = curNet >= 0 ? '+' : '';
-              const cls = curNet >= 0 ? 'text-rose-700' : 'text-emerald-700';
+              const cls = curNet >= 0 ? 'lf-gain' : 'lf-loss';
               bar.innerHTML = `${escapeHtml(firstLabel)} ～ ${escapeHtml(lastLabel)}（共 ${points.length} 期）· 本期結餘 <span class="${cls} font-medium">${sign}${fmtTWD(curNet)}</span> · 累計結餘 ${cumNet >= 0 ? '+' : ''}${fmtTWD(cumNet)}`;
             } else if (snapPoints.length <= 1) {
               bar.textContent = `${escapeHtml(firstLabel)} ～ ${escapeHtml(lastLabel)} · 目前累計 ${snapPoints.length} 筆淨值快照`;
             } else {
               const sign = deltaTotal >= 0 ? '+' : '';
-              const cls = deltaTotal >= 0 ? 'text-rose-700' : 'text-emerald-700';
+              const cls = deltaTotal >= 0 ? 'lf-gain' : 'lf-loss';
               bar.innerHTML = `${escapeHtml(firstLabel)} ～ ${escapeHtml(lastLabel)} · 較前期（${escapeHtml(prevSnap.label)} → ${escapeHtml(latestSnap.label)}）：<span class="${cls} font-medium">${sign}${fmtTWD(deltaTotal)} (${sign}${deltaPct.toFixed(2)}%)</span>`;
             }
           }
@@ -5966,22 +6010,22 @@
               const diffExp = prevPt ? curExp - prevPt.expenseTWD : null;
               const curPeriodTag = latestPt ? latestPt.label : '-';
               cardsEl.innerHTML = `
-                <div class="p-4 rounded-lg bg-[#f7f7f5] hairline">
+                <div class="p-4 rounded-lg bg-[#F1F5F9] hairline">
                   <div class="text-xs text-zinc-500">本期總收入（${escapeHtml(curPeriodTag)}）</div>
-                  <div class="mt-1 text-base font-semibold font-mono-num text-rose-700">${fmtTWD(curInc)}</div>
+                  <div class="mt-1 text-base font-semibold font-mono-num lf-gain">${fmtTWD(curInc)}</div>
                   <div class="mt-1 text-[11px] text-zinc-500 font-mono-num">${diffInc !== null ? `較前期 ${fmtDelta(diffInc)}` : `薪資 ${fmtTWD(latestPt ? latestPt.salaryIncomeTWD : 0)} · 分潤 ${fmtTWD(latestPt ? latestPt.passiveIncomeTWD : 0)}`}</div>
                 </div>
-                <div class="p-4 rounded-lg bg-[#f7f7f5] hairline">
+                <div class="p-4 rounded-lg bg-[#F1F5F9] hairline">
                   <div class="text-xs text-zinc-500">本期總支出（${escapeHtml(curPeriodTag)}）</div>
-                  <div class="mt-1 text-base font-semibold font-mono-num text-emerald-700">${fmtTWD(curExp)}</div>
+                  <div class="mt-1 text-base font-semibold font-mono-num lf-flow">${fmtTWD(curExp)}</div>
                   <div class="mt-1 text-[11px] text-zinc-500 font-mono-num">${diffExp !== null ? `較前期 ${fmtDelta(diffExp, true)}` : '含固定扣款與單筆支出'}</div>
                 </div>
-                <div class="p-4 rounded-lg bg-[#f7f7f5] hairline">
+                <div class="p-4 rounded-lg bg-[#F1F5F9] hairline">
                   <div class="text-xs text-zinc-500">本期淨結餘與儲蓄率</div>
                   <div class="mt-1 text-base font-semibold font-mono-num">${fmtDelta(curNet)} <span class="text-xs font-normal text-zinc-500">${curRate !== null ? `(${curRate.toFixed(1)}%)` : ''}</span></div>
                   <div class="mt-1 text-[11px] text-zinc-500 font-mono-num">${latestSnap ? `最新淨值 ${fmtTWD(latestSnap.totalTWD)}` : '尚無淨值快照'}</div>
                 </div>
-                <div class="p-4 rounded-lg bg-[#f7f7f5] hairline">
+                <div class="p-4 rounded-lg bg-[#F1F5F9] hairline">
                   <div class="text-xs text-zinc-500">全期間累計淨結餘（${points.length} 期）</div>
                   <div class="mt-1 text-base font-semibold font-mono-num">${fmtDelta(cumNet)} <span class="text-xs font-normal text-zinc-500">${cumSavingsRate !== null ? `(${cumSavingsRate.toFixed(1)}%)` : ''}</span></div>
                   <div class="mt-1 text-[11px] text-zinc-500 font-mono-num">收 ${fmtTWD(cumIncome)} / 支 ${fmtTWD(cumExpense)}</div>
@@ -5990,19 +6034,19 @@
             } else {
               const compareLabel = snapPoints.length > 1 ? `${prevSnap.label} → ${latestSnap.label}` : '尚待累積第 2 期快照對比';
               cardsEl.innerHTML = `
-                <div class="p-4 rounded-lg bg-[#f7f7f5] hairline">
+                <div class="p-4 rounded-lg bg-[#F1F5F9] hairline">
                   <div class="text-xs text-zinc-500">區間淨值變化（${escapeHtml(compareLabel)}）</div>
                   <div class="mt-1 text-base font-semibold font-mono-num">${fmtDelta(deltaTotal)} <span class="text-xs font-normal text-zinc-500">(${deltaTotal >= 0 ? '+' : ''}${deltaPct.toFixed(1)}%)</span></div>
                 </div>
-                <div class="p-4 rounded-lg bg-[#f7f7f5] hairline">
+                <div class="p-4 rounded-lg bg-[#F1F5F9] hairline">
                   <div class="text-xs text-zinc-500">銀行現金增減</div>
                   <div class="mt-1 text-base font-semibold font-mono-num">${fmtDelta(deltaCash)}</div>
                 </div>
-                <div class="p-4 rounded-lg bg-[#f7f7f5] hairline">
+                <div class="p-4 rounded-lg bg-[#F1F5F9] hairline">
                   <div class="text-xs text-zinc-500">股票市值增減</div>
                   <div class="mt-1 text-base font-semibold font-mono-num">${fmtDelta(deltaStocks)}</div>
                 </div>
-                <div class="p-4 rounded-lg bg-[#f7f7f5] hairline">
+                <div class="p-4 rounded-lg bg-[#F1F5F9] hairline">
                   <div class="text-xs text-zinc-500">實體投資本金增減</div>
                   <div class="mt-1 text-base font-semibold font-mono-num">${fmtDelta(deltaInv)}</div>
                 </div>
@@ -6021,31 +6065,31 @@
               periodTbody.innerHTML = '<tr><td colspan="8" class="py-5 text-center text-zinc-400 font-sans">尚無歷史資料</td></tr>';
             } else {
               const rowsHtml = points.toReversed().map((p) => {
-                const netCls = p.netCashflowTWD > 0 ? 'text-rose-700' : p.netCashflowTWD < 0 ? 'text-emerald-700' : 'text-zinc-500';
+                const netCls = p.netCashflowTWD > 0 ? 'lf-gain' : p.netCashflowTWD < 0 ? 'lf-loss' : 'text-zinc-500';
                 const netSign = p.netCashflowTWD > 0 ? '+' : '';
                 const rateTxt = p.savingsRate !== null ? `${p.savingsRate.toFixed(1)}%` : '—';
                 const nwTxt = p.totalTWD !== null ? fmtTWD(p.totalTWD) : '—';
                 return `
-                  <tr class="hover:bg-[#f7f7f5] transition-colors">
+                  <tr class="hover:bg-[#F1F5F9] transition-colors">
                     <td class="py-2 px-2.5 font-medium text-zinc-900 whitespace-nowrap">${escapeHtml(p.label)}</td>
                     <td class="py-2 px-2.5 text-right text-zinc-700">${p.salaryIncomeTWD > 0 ? fmtTWD(p.salaryIncomeTWD) : '<span class="text-zinc-300">0</span>'}</td>
                     <td class="py-2 px-2.5 text-right text-zinc-700">${p.passiveIncomeTWD > 0 ? fmtTWD(p.passiveIncomeTWD) : '<span class="text-zinc-300">0</span>'}</td>
-                    <td class="py-2 px-2.5 text-right font-medium text-rose-700">${fmtTWD(p.incomeTWD)}</td>
-                    <td class="py-2 px-2.5 text-right font-medium text-emerald-700">${fmtTWD(p.expenseTWD)}</td>
+                    <td class="py-2 px-2.5 text-right font-medium lf-gain">${fmtTWD(p.incomeTWD)}</td>
+                    <td class="py-2 px-2.5 text-right font-medium lf-flow">${fmtTWD(p.expenseTWD)}</td>
                     <td class="py-2 px-2.5 text-right font-semibold ${netCls}">${netSign}${fmtTWD(p.netCashflowTWD)}</td>
                     <td class="py-2 px-2.5 text-right text-zinc-600">${rateTxt}</td>
                     <td class="py-2 px-2.5 text-right font-medium text-zinc-900">${nwTxt}</td>
                   </tr>
                 `;
               }).join('');
-              const sumNetCls = cumNet >= 0 ? 'text-rose-700' : 'text-emerald-700';
+              const sumNetCls = cumNet >= 0 ? 'lf-gain' : 'lf-loss';
               const summaryRow = `
-                <tr class="bg-[#f7f7f5] font-semibold border-t border-zinc-900/15">
+                <tr class="bg-[#F1F5F9] font-semibold border-t border-zinc-900/15">
                   <td class="py-2.5 px-2.5 font-sans text-zinc-900">全期間合計</td>
                   <td class="py-2.5 px-2.5 text-right text-zinc-800">${fmtTWD(cumSalary)}</td>
                   <td class="py-2.5 px-2.5 text-right text-zinc-800">${fmtTWD(cumPassive)}</td>
-                  <td class="py-2.5 px-2.5 text-right text-rose-700">${fmtTWD(cumIncome)}</td>
-                  <td class="py-2.5 px-2.5 text-right text-emerald-700">${fmtTWD(cumExpense)}</td>
+                  <td class="py-2.5 px-2.5 text-right lf-gain">${fmtTWD(cumIncome)}</td>
+                  <td class="py-2.5 px-2.5 text-right lf-flow">${fmtTWD(cumExpense)}</td>
                   <td class="py-2.5 px-2.5 text-right ${sumNetCls}">${cumNet >= 0 ? '+' : ''}${fmtTWD(cumNet)}</td>
                   <td class="py-2.5 px-2.5 text-right text-zinc-700">${cumSavingsRate !== null ? `${cumSavingsRate.toFixed(1)}%` : '—'}</td>
                   <td class="py-2.5 px-2.5 text-right text-zinc-900">${latestSnap ? fmtTWD(latestSnap.totalTWD) : '—'}</td>
@@ -6080,11 +6124,11 @@
           datasets = [{
             label: '總資產淨值（最近快照）',
             data: forwardFillNw(points.map((s) => s.totalTWD)),
-            borderColor: '#18181b',
-            backgroundColor: 'rgba(24, 24, 27, 0.07)',
+            borderColor: '#3D7A5C',
+            backgroundColor: 'rgba(168, 213, 186, 0.28)',
             borderWidth: 3,
             pointRadius: 4,
-            pointBackgroundColor: '#18181b',
+            pointBackgroundColor: '#3D7A5C',
             fill: true,
             spanGaps: true,
             tension: 0.3
@@ -6094,7 +6138,7 @@
             {
               label: '銀行現金',
               data: points.map((s) => s.cashTWD),
-              borderColor: '#18181b',
+              borderColor: '#64748B',
               backgroundColor: 'transparent',
               borderWidth: 2,
               pointRadius: 2.5,
@@ -6104,7 +6148,7 @@
             {
               label: '股票與 ETF',
               data: points.map((s) => s.stocksTWD),
-              borderColor: '#b91c1c',
+              borderColor: '#C2705A',
               backgroundColor: 'transparent',
               borderWidth: 2,
               pointRadius: 2.5,
@@ -6114,7 +6158,7 @@
             {
               label: '實體投資',
               data: points.map((s) => s.investmentsTWD),
-              borderColor: '#047857',
+              borderColor: '#8A9CC0',
               backgroundColor: 'transparent',
               borderWidth: 2,
               pointRadius: 2.5,
@@ -6129,7 +6173,7 @@
               type: 'bar',
               label: '總收入 (薪資+分潤/股利)',
               data: points.map((s) => Math.round(s.incomeTWD)),
-              backgroundColor: 'rgba(190, 18, 60, 0.72)',
+              backgroundColor: 'rgba(61, 122, 92, 0.75)',
               borderRadius: 4,
               maxBarThickness: 28,
               order: 2
@@ -6138,7 +6182,7 @@
               type: 'bar',
               label: '總支出 (固定+單筆)',
               data: points.map((s) => Math.round(s.expenseTWD)),
-              backgroundColor: 'rgba(4, 120, 87, 0.68)',
+              backgroundColor: 'rgba(100, 116, 139, 0.65)',
               borderRadius: 4,
               maxBarThickness: 28,
               order: 2
@@ -6147,8 +6191,8 @@
               type: 'line',
               label: '淨結餘 (收入−支出)',
               data: points.map((s) => Math.round(s.netCashflowTWD)),
-              borderColor: '#18181b',
-              backgroundColor: '#18181b',
+              borderColor: '#3D7A5C',
+              backgroundColor: '#3D7A5C',
               borderWidth: 2,
               pointRadius: ptRadius,
               tension: 0.25,
@@ -6164,7 +6208,7 @@
               type: 'bar',
               label: '總收入',
               data: points.map((s) => Math.round(s.incomeTWD)),
-              backgroundColor: 'rgba(190, 18, 60, 0.65)',
+              backgroundColor: 'rgba(61, 122, 92, 0.72)',
               borderRadius: 4,
               maxBarThickness: 26,
               yAxisID: 'y',
@@ -6174,7 +6218,7 @@
               type: 'bar',
               label: '總支出',
               data: points.map((s) => Math.round(s.expenseTWD)),
-              backgroundColor: 'rgba(4, 120, 87, 0.6)',
+              backgroundColor: 'rgba(100, 116, 139, 0.6)',
               borderRadius: 4,
               maxBarThickness: 26,
               yAxisID: 'y',
@@ -6184,11 +6228,11 @@
               type: 'line',
               label: '總資產淨值（最近快照）',
               data: forwardFillNw(points.map((s) => s.totalTWD)),
-              borderColor: '#18181b',
-              backgroundColor: 'rgba(24, 24, 27, 0.06)',
+              borderColor: '#3D7A5C',
+              backgroundColor: 'rgba(168, 213, 186, 0.25)',
               borderWidth: 3,
               pointRadius: 4,
-              pointBackgroundColor: '#18181b',
+              pointBackgroundColor: '#3D7A5C',
               spanGaps: true,
               tension: 0.3,
               yAxisID: 'y1',
@@ -6207,13 +6251,13 @@
         const scales = {
           x: {
             grid: { display: false },
-            ticks: { color: '#71717a', font: { size: 11, family: 'JetBrains Mono' }, maxRotation: 0, autoSkip: true, maxTicksLimit: 12 }
+            ticks: { color: '#94A3B8', font: { size: 11, family: 'JetBrains Mono' }, maxRotation: 0, autoSkip: true, maxTicksLimit: 12 }
           },
           y: {
             position: 'left',
-            grid: { color: 'rgba(24,24,27,0.06)' },
+            grid: { color: 'rgba(100,116,139,0.08)' },
             ticks: {
-              color: '#71717a',
+              color: '#94A3B8',
               font: { size: 11, family: 'JetBrains Mono' },
               callback: fmtAxisTWD
             }
@@ -6221,13 +6265,13 @@
         };
         if (useDualAxis) {
           // 雙軸對照：左軸為收支流量、右軸為淨值存量，軸標題寫明以免誤讀
-          scales.y.title = { display: true, text: '收支', color: '#71717a', font: { size: 11, family: 'JetBrains Mono' } };
+          scales.y.title = { display: true, text: '收支', color: '#94A3B8', font: { size: 11, family: 'JetBrains Mono' } };
           scales.y1 = {
             position: 'right',
             grid: { drawOnChartArea: false },
-            title: { display: true, text: '淨值', color: '#18181b', font: { size: 11, family: 'JetBrains Mono' } },
+            title: { display: true, text: '淨值', color: '#334155', font: { size: 11, family: 'JetBrains Mono' } },
             ticks: {
-              color: '#18181b',
+              color: '#334155',
               font: { size: 11, family: 'JetBrains Mono' },
               callback: fmtAxisTWD
             }
@@ -6324,7 +6368,7 @@
           snapsTbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-zinc-400 font-sans">尚無歷史快照</td></tr>';
         } else {
           snapsTbody.innerHTML = sortedSnaps.map((s) => `
-            <tr class="hover:bg-[#f7f7f5] transition-colors duration-150">
+            <tr class="hover:bg-[#F1F5F9] transition-colors duration-150">
               <td class="py-3 px-2 font-medium text-zinc-900">${escapeHtml(s.date)}</td>
               <td class="py-3 px-2 text-right text-zinc-700">${fmtTWD(s.cashTWD)}</td>
               <td class="py-3 px-2 text-right text-zinc-700">${fmtTWD(s.stocksTWD)}</td>
@@ -6348,11 +6392,11 @@
             const amt = safeNum(l.amountTWD);
             const isIncome = amt >= 0;
             return `
-              <tr class="hover:bg-[#f7f7f5] transition-colors duration-150">
+              <tr class="hover:bg-[#F1F5F9] transition-colors duration-150">
                 <td class="py-3 px-2 text-zinc-700">${escapeHtml(l.date)}</td>
                 <td class="py-3 px-2 font-sans text-xs text-zinc-500">${escapeHtml(l.type)}</td>
                 <td class="py-3 px-2 font-sans font-medium text-zinc-900">${escapeHtml(l.title)}</td>
-                <td class="py-3 px-2 text-right font-medium ${isIncome ? 'text-rose-700' : 'text-emerald-700'}">${isIncome ? '+' : ''}${fmtTWD(amt)}</td>
+                <td class="py-3 px-2 text-right font-medium ${isIncome ? 'lf-gain' : 'lf-flow'}">${isIncome ? '+' : ''}${fmtTWD(amt)}</td>
                 <td class="py-3 px-2 font-sans text-xs text-zinc-500">${escapeHtml(l.note || '')}</td>
                 <td class="py-3 px-2 text-right whitespace-nowrap font-sans">
                   <button type="button" data-action="del-ledger" data-id="${escapeHtml(l.id)}" class="text-zinc-400 hover:text-rose-700 text-xs font-medium">刪除</button>
@@ -6371,7 +6415,7 @@
             const isDefault = DEFAULT_FOREIGN_CURRENCIES.includes(code);
             const val = safeNum(state.fx[code], 1);
             return `
-              <div class="p-4 rounded-lg bg-[#f7f7f5] hairline">
+              <div class="p-4 rounded-lg bg-[#F1F5F9] hairline">
                 <div class="flex items-center justify-between gap-2 mb-1.5">
                   <label for="fx-input-${code}" class="block text-xs font-medium text-zinc-600">${escapeHtml(currencyName(code))} ${code} → 台幣 TWD</label>
                   ${!isDefault ? `<button type="button" data-del-fx="${code}" class="text-[11px] text-zinc-400 hover:text-red-600 transition-colors" title="移除幣別">移除</button>` : ''}
@@ -6723,7 +6767,7 @@
           const saveCls = r.savingsRate === null ? 'text-zinc-900' : r.savingsRate >= 30 ? 'text-rose-700' : r.savingsRate >= 0 ? 'text-zinc-900' : 'text-emerald-700';
 
           healthEl.innerHTML = `
-            <div class="p-4 rounded-lg bg-[#f7f7f5] hairline">
+            <div class="p-4 rounded-lg bg-[#F1F5F9] hairline">
               <div class="flex items-center justify-between gap-1">
                 <span class="text-xs text-zinc-500">緊急預備金安全墊</span>
                 ${runwayBadge}
@@ -6731,17 +6775,17 @@
               <div class="mt-1 text-lg font-semibold font-mono-num text-zinc-900">${r.runwayTotalMonths !== null ? `${r.runwayTotalMonths.toFixed(1)} 個月` : '—'}</div>
               <div class="mt-1 text-[11px] text-zinc-500 font-mono-num">台幣可撐 ${r.runwayTwdMonths !== null ? `${r.runwayTwdMonths.toFixed(1)} 月` : '—'} · 基準月支 ${fmtTWD(r.refMonthlySpend)}</div>
             </div>
-            <div class="p-4 rounded-lg bg-[#f7f7f5] hairline">
+            <div class="p-4 rounded-lg bg-[#F1F5F9] hairline">
               <div class="text-xs text-zinc-500">被動收入覆蓋率 (FI Ratio)</div>
               <div class="mt-1 text-lg font-semibold font-mono-num text-rose-700">${r.fiRatioTotal !== null ? `${r.fiRatioTotal.toFixed(1)}%` : '—'}</div>
               <div class="mt-1 text-[11px] text-zinc-500 font-mono-num">覆蓋固定支出 ${r.fiRatioFixed !== null ? `${r.fiRatioFixed.toFixed(1)}%` : '—'} · 被動月均 ${fmtTWD(r.avgMonthlyPassive)}</div>
             </div>
-            <div class="p-4 rounded-lg bg-[#f7f7f5] hairline">
+            <div class="p-4 rounded-lg bg-[#F1F5F9] hairline">
               <div class="text-xs text-zinc-500">固定支出剛性比</div>
               <div class="mt-1 text-lg font-semibold font-mono-num ${rigidCls}">${r.fixedRigidRatio !== null ? `${r.fixedRigidRatio.toFixed(1)}%` : '—'}</div>
               <div class="mt-1 text-[11px] text-zinc-500 font-mono-num">固定月支 ${fmtTWD(totals.fixedExpenseMonthlyTWD)} / 月均總收 ${fmtTWD(r.avgMonthlyIncome)}</div>
             </div>
-            <div class="p-4 rounded-lg bg-[#f7f7f5] hairline">
+            <div class="p-4 rounded-lg bg-[#F1F5F9] hairline">
               <div class="text-xs text-zinc-500">區間儲蓄率與月均結餘</div>
               <div class="mt-1 text-lg font-semibold font-mono-num ${saveCls}">${r.savingsRate !== null ? `${r.savingsRate.toFixed(1)}%` : '—'}</div>
               <div class="mt-1 text-[11px] text-zinc-500 font-mono-num">月均結餘 ${r.avgMonthlyNet >= 0 ? '+' : ''}${fmtTWD(r.avgMonthlyNet)}（${r.monthCount} 個月）</div>
@@ -6788,12 +6832,12 @@
                     <p class="text-xs text-zinc-500 mt-0.5">避免尚未入帳的房租、保險或定期帳單導致本月支出看起來偏低</p>
                   </div>
                   <div class="text-xs font-mono-num text-zinc-600">
-                    純記帳 <strong class="text-zinc-900">${fmtTWD(actualTWD)}</strong> ／ 含未記固定支出預估 <strong class="text-rose-700">${fmtTWD(projectedTWD)}</strong>
+                    純記帳 <strong class="text-zinc-900">${fmtTWD(actualTWD)}</strong> ／ 含未記固定支出預估 <strong class="lf-flow">${fmtTWD(projectedTWD)}</strong>
                   </div>
                 </div>
                 <div class="h-2.5 w-full rounded-full bg-zinc-100 overflow-hidden flex">
-                  <div style="width:${actualPct.toFixed(1)}%;background-color:#18181b" title="本月已記帳支出 ${fmtTWD(actualTWD)}"></div>
-                  ${unpaidPct > 0 ? `<div style="width:${unpaidPct.toFixed(1)}%;background-color:#f59e0b" title="本月尚未登記之固定支出 ${fmtTWD(unpaidTWD)}"></div>` : ''}
+                  <div style="width:${actualPct.toFixed(1)}%;background-color:#334155" title="本月已記帳支出 ${fmtTWD(actualTWD)}"></div>
+                  ${unpaidPct > 0 ? `<div style="width:${unpaidPct.toFixed(1)}%;background-color:#F2B8A0" title="本月尚未登記之固定支出 ${fmtTWD(unpaidTWD)}"></div>` : ''}
                 </div>
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-zinc-500 font-mono-num">
                   <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-zinc-900"></span><span class="font-sans">已記帳支出</span> ${fmtTWD(actualTWD)} (${actualPct.toFixed(0)}%)</span>
@@ -6821,7 +6865,7 @@
             catListEl.innerHTML = r.categories.map((c, idx) => {
               const selected = c.category === reportSelectedCat;
               return `
-                <button type="button" data-report-cat="${escapeHtml(c.category)}" class="w-full text-left p-2.5 rounded-lg transition-colors ${selected ? 'bg-zinc-900/[0.05] hairline' : 'hover:bg-[#f7f7f5]'}">
+                <button type="button" data-report-cat="${escapeHtml(c.category)}" class="w-full text-left p-2.5 rounded-lg transition-colors ${selected ? 'bg-zinc-900/[0.05] hairline' : 'hover:bg-[#F1F5F9]'}">
                   <div class="flex items-center justify-between gap-2 text-xs">
                     <div class="flex items-center gap-2 min-w-0">
                       <span class="w-4 text-[11px] font-mono-num text-zinc-400">${idx + 1}</span>
@@ -6876,7 +6920,7 @@
               datasets: [{
                 label: reportSelectedCat || '支出',
                 data: catSeries,
-                backgroundColor: 'rgba(24, 24, 27, 0.78)',
+                backgroundColor: 'rgba(61, 122, 92, 0.78)',
                 borderRadius: 4,
                 maxBarThickness: 28
               }]
@@ -6889,8 +6933,8 @@
                 tooltip: { callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ${fmtTWD(ctx.parsed.y)}` } }
               },
               scales: {
-                x: { grid: { display: false }, ticks: { color: '#71717a', font: { size: 10, family: 'JetBrains Mono' }, maxRotation: 0, autoSkip: true, maxTicksLimit: 8 } },
-                y: { grid: { color: 'rgba(24,24,27,0.06)' }, ticks: { color: '#71717a', font: { size: 10, family: 'JetBrains Mono' }, callback: fmtAxisTWD } }
+                x: { grid: { display: false }, ticks: { color: '#94A3B8', font: { size: 10, family: 'JetBrains Mono' }, maxRotation: 0, autoSkip: true, maxTicksLimit: 8 } },
+                y: { grid: { color: 'rgba(100,116,139,0.08)' }, ticks: { color: '#94A3B8', font: { size: 10, family: 'JetBrains Mono' }, callback: fmtAxisTWD } }
               }
             }
           });
@@ -6914,7 +6958,7 @@
                   type: 'bar',
                   label: '主動收入 (薪資/獎金)',
                   data: r.filteredMonths.map((m) => Math.round(m.salaryIncomeTWD)),
-                  backgroundColor: 'rgba(24, 24, 27, 0.72)',
+                  backgroundColor: 'rgba(51, 65, 85, 0.72)',
                   borderRadius: 3,
                   stack: 'inc',
                   maxBarThickness: 28,
@@ -6924,7 +6968,7 @@
                   type: 'bar',
                   label: '被動收入 (分潤/股利)',
                   data: r.filteredMonths.map((m) => Math.round(m.passiveIncomeTWD)),
-                  backgroundColor: 'rgba(190, 18, 60, 0.78)',
+                  backgroundColor: 'rgba(61, 122, 92, 0.78)',
                   borderRadius: 3,
                   stack: 'inc',
                   maxBarThickness: 28,
@@ -6934,8 +6978,8 @@
                   type: 'line',
                   label: '當月總支出',
                   data: r.filteredMonths.map((m) => Math.round(m.expenseTWD)),
-                  borderColor: '#047857',
-                  backgroundColor: '#047857',
+                  borderColor: '#64748B',
+                  backgroundColor: '#64748B',
                   borderWidth: 2,
                   borderDash: [4, 3],
                   pointRadius: r.filteredMonths.length > 18 ? 1.5 : 3,
@@ -6953,8 +6997,8 @@
                 tooltip: { callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ${fmtTWD(ctx.parsed.y)}` } }
               },
               scales: {
-                x: { stacked: true, grid: { display: false }, ticks: { color: '#71717a', font: { size: 10, family: 'JetBrains Mono' }, maxRotation: 0, autoSkip: true, maxTicksLimit: 10 } },
-                y: { stacked: true, grid: { color: 'rgba(24,24,27,0.06)' }, ticks: { color: '#71717a', font: { size: 10, family: 'JetBrains Mono' }, callback: fmtAxisTWD } }
+                x: { stacked: true, grid: { display: false }, ticks: { color: '#94A3B8', font: { size: 10, family: 'JetBrains Mono' }, maxRotation: 0, autoSkip: true, maxTicksLimit: 10 } },
+                y: { stacked: true, grid: { color: 'rgba(100,116,139,0.08)' }, ticks: { color: '#94A3B8', font: { size: 10, family: 'JetBrains Mono' }, callback: fmtAxisTWD } }
               }
             }
           });
@@ -6964,7 +7008,7 @@
         const attrEl = document.getElementById('report-attribution-panel');
         if (attrEl) {
           const fmtSigned = (v) => {
-            const cls = v > 0 ? 'text-rose-700' : v < 0 ? 'text-emerald-700' : 'text-zinc-500';
+            const cls = v > 0 ? 'lf-gain' : v < 0 ? 'lf-loss' : 'text-zinc-500';
             return `<span class="${cls} font-semibold">${v > 0 ? '+' : ''}${fmtTWD(v)}</span>`;
           };
           const maxAbs = Math.max(1, Math.abs(r.activeSavingsContrib), Math.abs(r.investCashflowContrib), Math.abs(r.marketFxContrib));
@@ -6987,7 +7031,7 @@
           }
 
           attrEl.innerHTML = `
-            <div class="p-3.5 rounded-lg bg-[#f7f7f5] hairline flex items-center justify-between gap-2">
+            <div class="p-3.5 rounded-lg bg-[#F1F5F9] hairline flex items-center justify-between gap-2">
               <div class="text-xs text-zinc-600">${r.hasAttribution ? `區間淨值變化（${escapeHtml(r.startSnap.label)} → ${escapeHtml(r.endSnap.label)}）` : '區間淨值變化（待累積 2 期快照）'}</div>
               <div class="text-sm font-mono-num">${r.hasAttribution ? fmtSigned(r.totalNwChange) : '<span class="text-zinc-400">—</span>'}</div>
             </div>
@@ -7027,18 +7071,18 @@
             annualTbody.innerHTML = '<tr><td colspan="10" class="py-6 text-center text-zinc-400 font-sans">尚無年度歷史資料</td></tr>';
           } else {
             annualTbody.innerHTML = r.annualRows.map((a) => {
-              const netCls = a.netTWD > 0 ? 'text-rose-700' : a.netTWD < 0 ? 'text-emerald-700' : 'text-zinc-500';
-              const yoyTxt = a.yoyGrowthPct !== null ? ` <span class="text-[10px] ${a.yoyGrowthPct >= 0 ? 'text-rose-700' : 'text-emerald-700'}">(${a.yoyGrowthPct >= 0 ? '+' : ''}${a.yoyGrowthPct.toFixed(1)}%)</span>` : '';
+              const netCls = a.netTWD > 0 ? 'lf-gain' : a.netTWD < 0 ? 'lf-loss' : 'text-zinc-500';
+              const yoyTxt = a.yoyGrowthPct !== null ? ` <span class="text-[10px] ${a.yoyGrowthPct >= 0 ? 'lf-gain' : 'lf-loss'}">(${a.yoyGrowthPct >= 0 ? '+' : ''}${a.yoyGrowthPct.toFixed(1)}%)</span>` : '';
               const topCatsHtml = a.topCats.length > 0
-                ? a.topCats.map((c) => `<span class="inline-block px-1.5 py-0.5 rounded bg-[#f7f7f5] hairline text-[10px] text-zinc-700 mr-1 mb-0.5">${escapeHtml(c.category)} ${fmtTWD(c.totalTWD)}</span>`).join('')
+                ? a.topCats.map((c) => `<span class="inline-block px-1.5 py-0.5 rounded bg-[#F1F5F9] hairline text-[10px] text-zinc-700 mr-1 mb-0.5">${escapeHtml(c.category)} ${fmtTWD(c.totalTWD)}</span>`).join('')
                 : '<span class="text-zinc-300">—</span>';
               return `
-                <tr class="hover:bg-[#f7f7f5] transition-colors">
+                <tr class="hover:bg-[#F1F5F9] transition-colors">
                   <td class="py-2.5 px-2 font-semibold text-zinc-900">${escapeHtml(a.year)}</td>
                   <td class="py-2.5 px-2 text-right text-zinc-700">${fmtTWD(a.salaryTWD)}</td>
                   <td class="py-2.5 px-2 text-right text-zinc-700">${fmtTWD(a.passiveTWD)}</td>
-                  <td class="py-2.5 px-2 text-right font-medium text-rose-700">${fmtTWD(a.incomeTWD)}</td>
-                  <td class="py-2.5 px-2 text-right font-medium text-emerald-700">${fmtTWD(a.expenseTWD)}</td>
+                  <td class="py-2.5 px-2 text-right font-medium lf-gain">${fmtTWD(a.incomeTWD)}</td>
+                  <td class="py-2.5 px-2 text-right font-medium lf-flow">${fmtTWD(a.expenseTWD)}</td>
                   <td class="py-2.5 px-2 text-right font-semibold ${netCls}">${a.netTWD >= 0 ? '+' : ''}${fmtTWD(a.netTWD)}</td>
                   <td class="py-2.5 px-2 text-right text-zinc-700">${a.savingsRate !== null ? `${a.savingsRate.toFixed(1)}%` : '—'}</td>
                   <td class="py-2.5 px-2 text-right text-zinc-700">${a.fiRatio !== null ? `${a.fiRatio.toFixed(1)}%` : '—'}</td>
@@ -7054,10 +7098,10 @@
         const compareTbody = document.getElementById('report-asset-compare-tbody');
         if (compareTbody) {
           const nw = totals.netWorthTWD || 1;
-          const stockRetCls = r.stocksTotalReturnTWD >= 0 ? 'text-rose-700' : 'text-emerald-700';
-          const invNetCls = r.recycling.netCashflow >= 0 ? 'text-rose-700' : 'text-emerald-700';
+          const stockRetCls = r.stocksTotalReturnTWD >= 0 ? 'lf-gain' : 'lf-loss';
+          const invNetCls = r.recycling.netCashflow >= 0 ? 'lf-gain' : 'lf-loss';
           compareTbody.innerHTML = `
-            <tr class="hover:bg-[#f7f7f5]">
+            <tr class="hover:bg-[#F1F5F9]">
               <td class="py-3 px-2 font-sans font-semibold text-zinc-900">股票與 ETF</td>
               <td class="py-3 px-2 text-right text-zinc-700">${fmtTWD(r.stocksCostTWD)}</td>
               <td class="py-3 px-2 text-right font-semibold text-zinc-900">${fmtTWD(totals.stocksTWD)}</td>
@@ -7065,15 +7109,15 @@
               <td class="py-3 px-2 text-right font-semibold ${stockRetCls}">${r.stocksTotalReturnTWD >= 0 ? '+' : ''}${fmtTWD(r.stocksTotalReturnTWD)}${r.stocksTotalReturnPct !== null ? ` (${r.stocksTotalReturnPct >= 0 ? '+' : ''}${r.stocksTotalReturnPct.toFixed(1)}%)` : ''}</td>
               <td class="py-3 px-2 font-sans text-xs text-zinc-500">含未實現 ${totals.stocksPnlTWD >= 0 ? '+' : ''}${fmtTWD(totals.stocksPnlTWD)} · 佔淨值 ${((totals.stocksTWD / nw) * 100).toFixed(1)}%</td>
             </tr>
-            <tr class="hover:bg-[#f7f7f5]">
+            <tr class="hover:bg-[#F1F5F9]">
               <td class="py-3 px-2 font-sans font-semibold text-zinc-900">實體與專案投資</td>
               <td class="py-3 px-2 text-right text-zinc-700">${fmtTWD(r.recycling.hasLogs ? r.recycling.trueCapitalBase : totals.plannedInvestmentsTWD)}</td>
               <td class="py-3 px-2 text-right text-zinc-500 font-sans text-xs">保守制不計入淨值</td>
-              <td class="py-3 px-2 text-right font-semibold text-rose-700">${fmtTWD(r.recycling.totalReturned)}</td>
+              <td class="py-3 px-2 text-right font-semibold lf-gain">${fmtTWD(r.recycling.totalReturned)}</td>
               <td class="py-3 px-2 text-right font-semibold ${invNetCls}">${r.recycling.moic !== null ? `${r.recycling.moic.toFixed(2)}x MOIC` : '—'}</td>
               <td class="py-3 px-2 font-sans text-xs text-zinc-500">${r.recycling.hasLogs ? `峰值淨投入 ${fmtTWD(r.recycling.trueCapitalBase)} · 淨現金流 ${r.recycling.netCashflow >= 0 ? '+' : ''}${fmtTWD(r.recycling.netCashflow)}` : `進行中預計投入 ${fmtTWD(totals.plannedInvestmentsTWD)}`}</td>
             </tr>
-            <tr class="hover:bg-[#f7f7f5]">
+            <tr class="hover:bg-[#F1F5F9]">
               <td class="py-3 px-2 font-sans font-semibold text-zinc-900">銀行與券商現金</td>
               <td class="py-3 px-2 text-right text-zinc-500">—</td>
               <td class="py-3 px-2 text-right font-semibold text-zinc-900">${fmtTWD(totals.cashTWD)}</td>
@@ -7191,7 +7235,7 @@
         const ovNet = overallRec ? overallRec.netCashflow : (ovReturned - ovInvested);
         const ovUnrecovered = Math.max(0, Math.round(-ovNet));
         const ovMoic = overallRec && overallRec.moic !== null ? overallRec.moic : (ovInvested > 0 ? ovReturned / ovInvested : null);
-        const ovNetCls = ovNet >= 0 ? 'text-rose-700' : 'text-emerald-700';
+        const ovNetCls = ovNet >= 0 ? 'lf-gain' : 'lf-loss';
 
         // Helper for per-item health badge & deterministic takeaway
         const evaluateItemHealth = (it) => {
@@ -7265,9 +7309,9 @@
 
         const tagRowsHtml = tagSummaries.map((t) => {
           const isSelected = reportInvTagFilter === t.tag;
-          const netCls = t.netCashflow >= 0 ? 'text-rose-700' : 'text-emerald-700';
+          const netCls = t.netCashflow >= 0 ? 'lf-gain' : 'lf-loss';
           return `
-            <tr data-report-inv-tag="${escapeHtml(t.tag)}" class="cursor-pointer transition-colors ${isSelected ? 'bg-zinc-900/[0.04]' : 'hover:bg-[#f7f7f5]'}">
+            <tr data-report-inv-tag="${escapeHtml(t.tag)}" class="cursor-pointer transition-colors ${isSelected ? 'bg-zinc-900/[0.04]' : 'hover:bg-[#F1F5F9]'}">
               <td class="py-2.5 px-2 font-sans font-semibold text-zinc-900 whitespace-nowrap">
                 <span class="inline-flex items-center gap-1.5">
                   <span class="px-2 py-0.5 rounded-md text-[11px] ${isSelected ? 'bg-zinc-900 text-white' : 'bg-zinc-100 text-zinc-800'}">${escapeHtml(t.tag)}</span>
@@ -7291,7 +7335,7 @@
             const health = evaluateItemHealth(it);
             const invested = ana.actualInvestedTWD || it.plannedP;
             const paybackPct = invested > 0 ? Math.min(100, (ana.totalReturnedTWD / invested) * 100) : 0;
-            const netCls = ana.netProfitTWD >= 0 ? 'text-rose-700' : 'text-emerald-700';
+            const netCls = ana.netProfitTWD >= 0 ? 'lf-gain' : 'lf-loss';
             const modeTag = ana.principalRecoverable
               ? '<span class="px-1.5 py-0.5 rounded text-[10px] bg-indigo-50 text-indigo-700">本金可回收</span>'
               : '<span class="px-1.5 py-0.5 rounded text-[10px] bg-amber-50 text-amber-800">沉沒本金·持續分潤</span>';
@@ -7302,7 +7346,7 @@
 
             const momentumBlock = (!ana.principalRecoverable || ana.payoutMonthsCount > 0)
               ? `
-                <div class="p-3 rounded-lg bg-[#f7f7f5] hairline space-y-1">
+                <div class="p-3 rounded-lg bg-[#F1F5F9] hairline space-y-1">
                   <div class="text-[11px] text-zinc-500">分潤動能與預期對比</div>
                   <div class="text-xs font-mono-num text-zinc-800">全期月均 <strong>${ana.allTimeMonthlyAvgTWD ? fmtTWD(ana.allTimeMonthlyAvgTWD) : '—'}</strong> → 近6月 <strong>${ana.recent6mMonthlyAvgTWD ? fmtTWD(ana.recent6mMonthlyAvgTWD) : '—'}</strong>${deltaHtml}</div>
                   <div class="text-[11px] font-mono-num text-zinc-500">近3月均 ${ana.recent3mMonthlyAvgTWD ? fmtTWD(ana.recent3mMonthlyAvgTWD) : '—'} · 預期下限 ${ana.expectedMinMonthlyTWD ? fmtTWD(ana.expectedMinMonthlyTWD) : '—'}</div>
@@ -7310,7 +7354,7 @@
                 </div>
               `
               : `
-                <div class="p-3 rounded-lg bg-[#f7f7f5] hairline space-y-1">
+                <div class="p-3 rounded-lg bg-[#F1F5F9] hairline space-y-1">
                   <div class="text-[11px] text-zinc-500">週期結算與預估區間</div>
                   <div class="text-xs font-mono-num text-zinc-800">設定報酬率 <strong>${minR}% ～ ${maxR}%</strong>（每 ${it.cyc} 月結）</div>
                   <div class="text-[11px] font-mono-num text-zinc-500">${estMaturity ? `預計結算：${estMaturity}` : (st === 'closed' ? '已完成結算' : '尚未有投入日期紀錄')}</div>
@@ -7330,20 +7374,20 @@
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-                  <div class="p-3 rounded-lg bg-[#f7f7f5] hairline space-y-1">
+                  <div class="p-3 rounded-lg bg-[#F1F5F9] hairline space-y-1">
                     <div class="text-[11px] text-zinc-500">投入與回收</div>
                     <div class="text-xs font-mono-num text-zinc-700">投入 <strong class="text-zinc-900">${fmtTWD(invested)}</strong></div>
                     <div class="text-xs font-mono-num text-zinc-700">回收 <strong class="text-zinc-900">${fmtTWD(ana.totalReturnedTWD)}</strong></div>
                     <div class="text-[11px] font-mono-num">淨損益 <strong class="${netCls}">${ana.netProfitTWD >= 0 ? '+' : ''}${fmtTWD(ana.netProfitTWD)}</strong>${ana.totalReturnMultiple !== null ? ` · ${ana.totalReturnMultiple}x` : ''}</div>
                   </div>
 
-                  <div class="p-3 rounded-lg bg-[#f7f7f5] hairline space-y-1.5">
+                  <div class="p-3 rounded-lg bg-[#F1F5F9] hairline space-y-1.5">
                     <div class="flex items-center justify-between text-[11px] text-zinc-500">
                       <span>回本進度</span>
                       <span class="font-mono-num font-semibold ${ana.isPaidBack ? 'text-emerald-700' : 'text-zinc-800'}">${paybackPct.toFixed(1)}%</span>
                     </div>
                     <div class="h-2 w-full rounded-full bg-zinc-200/80 overflow-hidden">
-                      <div class="h-full rounded-full transition-all" style="width:${paybackPct.toFixed(1)}%;background-color:${ana.isPaidBack ? '#059669' : '#18181b'}"></div>
+                      <div class="h-full rounded-full transition-all" style="width:${paybackPct.toFixed(1)}%;background-color:${ana.isPaidBack ? '#4C8A6B' : '#334155'}"></div>
                     </div>
                     <div class="text-[11px] font-mono-num text-zinc-600">
                       ${ana.isPaidBack
@@ -7356,7 +7400,7 @@
 
                   ${momentumBlock}
 
-                  <div class="p-3 rounded-lg bg-[#f7f7f5] hairline space-y-1">
+                  <div class="p-3 rounded-lg bg-[#F1F5F9] hairline space-y-1">
                     <div class="text-[11px] text-zinc-500">營運時長與年化效率</div>
                     <div class="text-xs font-mono-num text-zinc-800">營運 <strong>${ana.operatingMonths > 0 ? `${ana.operatingMonths} 個月（${ana.operatingYears} 年）` : '—'}</strong></div>
                     <div class="text-[11px] font-mono-num text-zinc-600">全期年化淨報酬 <strong class="${ana.annualizedNetRoiPct !== null && ana.annualizedNetRoiPct >= 0 ? 'text-rose-700' : 'text-zinc-700'}">${ana.annualizedNetRoiPct !== null ? `${ana.annualizedNetRoiPct}%` : '—'}</strong></div>
@@ -7394,28 +7438,28 @@
 
             <!-- Layer 1: Overall KPIs -->
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-              <div class="p-3 rounded-lg bg-[#f7f7f5] hairline">
+              <div class="p-3 rounded-lg bg-[#F1F5F9] hairline">
                 <div class="text-[11px] text-zinc-500">累計投入總額</div>
                 <div class="mt-1 text-sm font-semibold font-mono-num text-zinc-900">${fmtTWD(ovInvested)}</div>
               </div>
-              <div class="p-3 rounded-lg bg-[#f7f7f5] hairline">
+              <div class="p-3 rounded-lg bg-[#F1F5F9] hairline">
                 <div class="text-[11px] text-zinc-500">實質自備峰值</div>
                 <div class="mt-1 text-sm font-semibold font-mono-num text-zinc-900">${fmtTWD(ovPeak)}</div>
                 <div class="text-[10px] font-mono-num text-zinc-500">複投佔比 ${ovRecycledPct.toFixed(1)}%</div>
               </div>
-              <div class="p-3 rounded-lg bg-[#f7f7f5] hairline">
+              <div class="p-3 rounded-lg bg-[#F1F5F9] hairline">
                 <div class="text-[11px] text-zinc-500">累計回收總額</div>
                 <div class="mt-1 text-sm font-semibold font-mono-num text-zinc-900">${fmtTWD(ovReturned)}</div>
               </div>
-              <div class="p-3 rounded-lg bg-[#f7f7f5] hairline">
+              <div class="p-3 rounded-lg bg-[#F1F5F9] hairline">
                 <div class="text-[11px] text-zinc-500">整體淨現金流</div>
                 <div class="mt-1 text-sm font-semibold font-mono-num ${ovNetCls}">${ovNet >= 0 ? '+' : ''}${fmtTWD(ovNet)}</div>
               </div>
-              <div class="p-3 rounded-lg bg-[#f7f7f5] hairline">
+              <div class="p-3 rounded-lg bg-[#F1F5F9] hairline">
                 <div class="text-[11px] text-zinc-500">場內淨未回收本金</div>
                 <div class="mt-1 text-sm font-semibold font-mono-num ${ovUnrecovered > 0 ? 'text-amber-700' : 'text-emerald-700'}">${ovUnrecovered > 0 ? fmtTWD(ovUnrecovered) : '0（已全回本）'}</div>
               </div>
-              <div class="p-3 rounded-lg bg-[#f7f7f5] hairline">
+              <div class="p-3 rounded-lg bg-[#F1F5F9] hairline">
                 <div class="text-[11px] text-zinc-500">整體真實倍數</div>
                 <div class="mt-1 text-sm font-semibold font-mono-num text-zinc-900">${ovMoic !== null ? `${ovMoic.toFixed(2)}x MOIC` : '—'}</div>
               </div>
@@ -7704,7 +7748,7 @@
               </select></div>
               <div><label class="block text-xs font-medium text-zinc-600 mb-1">策略說明</label><div id="stock-strategy-hint" class="h-9 flex items-center text-[11px] text-zinc-500 leading-snug">芒格式：低於內在價值買進，基本面變壞才賣出</div></div>
             </div>
-            <div id="stock-munger-panel" class="mt-3 rounded-lg bg-[#f7f7f5] hairline p-3 space-y-3">
+            <div id="stock-munger-panel" class="mt-3 rounded-lg bg-[#F1F5F9] hairline p-3 space-y-3">
               <div class="grid grid-cols-2 gap-3">
                 <div><label class="block text-xs font-medium text-zinc-600 mb-1">內在價值估計（每股，${escapeHtml(s.currency || 'TWD')}）</label><input name="intrinsicValue" type="number" step="0.0001" min="0" value="${safeNum(s.intrinsicValue) > 0 ? safeNum(s.intrinsicValue) : ''}" placeholder="例如 100" class="w-full h-9 px-3 rounded-lg hairline text-sm font-mono-num bg-white" /></div>
                 <div><label class="block text-xs font-medium text-zinc-600 mb-1">安全邊際（%）</label><input name="marginOfSafety" type="number" step="1" min="0" max="90" value="${(s.marginOfSafety === undefined || s.marginOfSafety === null || s.marginOfSafety === '') ? 30 : safeNum(s.marginOfSafety, 30)}" class="w-full h-9 px-3 rounded-lg hairline text-sm font-mono-num bg-white" /></div>
@@ -8008,7 +8052,7 @@
             <label class="block text-xs font-medium text-zinc-600 mb-1">現金股利總額 (原幣)</label>
             <input id="st-div-amt" name="dividendAmount" type="number" step="0.01" min="0" value="${safeNum(p.dividendAmount || p.netAmount)}" class="w-full h-9 px-3 rounded-lg hairline text-sm font-mono-num" />
           </div>
-          <div class="p-3 rounded-lg bg-[#f7f7f5] hairline space-y-2">
+          <div class="p-3 rounded-lg bg-[#F1F5F9] hairline space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs font-medium text-zinc-700">手續費與證交稅（可手動填，或台股一鍵試算）</span>
               <div class="flex items-center gap-1.5">
@@ -8222,7 +8266,7 @@
             <option value="bank" ${getCashKind(c) === 'bank' ? 'selected' : ''}>銀行帳戶（銀行／券商存款）</option>
             <option value="cash" ${getCashKind(c) === 'cash' ? 'selected' : ''}>手頭現金（皮夾／家中現金，例：台灣現金）</option>
           </select></div>
-          <label class="flex items-start gap-2 rounded-lg bg-[#f7f7f5] hairline px-3 py-2.5 text-xs text-zinc-700 cursor-pointer select-none">
+          <label class="flex items-start gap-2 rounded-lg bg-[#F1F5F9] hairline px-3 py-2.5 text-xs text-zinc-700 cursor-pointer select-none">
             <input name="isDefaultDebit" type="checkbox" value="1" ${c.isDefaultDebit ? 'checked' : ''} class="mt-0.5 rounded border-zinc-300 text-zinc-900" />
             <span>
               <span class="font-medium text-zinc-900">設為此幣別的預設扣款帳戶</span>
@@ -8318,7 +8362,7 @@
             <div id="inv-tag-chips" class="flex flex-wrap gap-1.5"></div>
             <div class="flex items-center gap-1.5">
               <input id="inv-tag-custom-input" type="text" placeholder="輸入自訂標籤（如：朋友合夥、餐飲）" class="flex-1 h-8 px-2.5 rounded-lg hairline text-xs bg-white" />
-              <button id="inv-tag-custom-add" type="button" class="h-8 px-3 rounded-lg bg-[#f7f7f5] hover:bg-zinc-200/70 hairline text-xs font-medium text-zinc-700 whitespace-nowrap">＋ 新增標籤</button>
+              <button id="inv-tag-custom-add" type="button" class="h-8 px-3 rounded-lg bg-[#F1F5F9] hover:bg-zinc-200/70 hairline text-xs font-medium text-zinc-700 whitespace-nowrap">＋ 新增標籤</button>
             </div>
           </div>
           <div><label class="block text-xs font-medium text-zinc-600 mb-1">備註</label><input name="note" value="${escapeHtml(inv.note)}" class="w-full h-9 px-3 rounded-lg hairline text-sm" /></div>
@@ -8373,7 +8417,7 @@
             const active = selectedTags.has(t);
             const cls = active
               ? 'bg-zinc-900 text-white'
-              : 'bg-[#f7f7f5] hover:bg-zinc-200/70 text-zinc-700 hairline';
+              : 'bg-[#F1F5F9] hover:bg-zinc-200/70 text-zinc-700 hairline';
             return `<button type="button" data-tag-chip="${escapeHtml(t)}" class="h-7 px-2.5 rounded-lg text-xs font-medium transition-colors duration-150 ${cls}">${active ? '✓ ' : ''}${escapeHtml(t)}</button>`;
           }).join('');
           chipsWrap.querySelectorAll('[data-tag-chip]').forEach((btn) => {
@@ -8698,7 +8742,7 @@
               </select>
             </div>
           </div>
-          <div id="invlog-estimate-bar" class="hidden rounded-lg bg-[#f7f7f5] hairline px-3 py-2 text-[11px] text-zinc-600 flex flex-wrap items-center justify-between gap-2"></div>
+          <div id="invlog-estimate-bar" class="hidden rounded-lg bg-[#F1F5F9] hairline px-3 py-2 text-[11px] text-zinc-600 flex flex-wrap items-center justify-between gap-2"></div>
           <div id="invlog-funding-row" class="${initType === 'invest' ? '' : 'hidden '}grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-medium text-zinc-600 mb-1">資金來源（用於區分自備 vs 滾動複投）</label>
@@ -8932,7 +8976,7 @@
               <input name="accountCustom" placeholder="輸入自訂帳戶名稱" class="hidden mt-2 w-full h-9 px-3 rounded-lg hairline text-sm" />
             </div>
           </div>
-          <div id="batch-inv-estimate-bar" class="rounded-lg bg-[#f7f7f5] hairline px-3 py-2 text-[11px] text-zinc-600"></div>
+          <div id="batch-inv-estimate-bar" class="rounded-lg bg-[#F1F5F9] hairline px-3 py-2 text-[11px] text-zinc-600"></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-medium text-zinc-600 mb-1">本金與銀行餘額處理方式</label>
@@ -9155,7 +9199,7 @@
         const inc = item || { name: '', category: '薪資收入', currency: 'TWD', amount: 0, cycleMonths: 1, payday: '每月 5 號', account: '現金（TWD）', status: 'active', note: '' };
         const initStatus = inc.status === 'inactive' ? 'inactive' : 'active';
         const html = `
-          <p class="text-[11px] text-zinc-500 bg-[#f7f7f5] hairline rounded-lg px-3 py-2">此處僅建立固定收入名目與月均／年化預估（不會立即入帳）；實際領薪請點「登記入帳」，補登過去月份請點「批次補登多筆歷史」。</p>
+          <p class="text-[11px] text-zinc-500 bg-[#F1F5F9] hairline rounded-lg px-3 py-2">此處僅建立固定收入名目與月均／年化預估（不會立即入帳）；實際領薪請點「登記入帳」，補登過去月份請點「批次補登多筆歷史」。</p>
           <div class="grid grid-cols-2 gap-3">
             <div><label class="block text-xs font-medium text-zinc-600 mb-1">收入名稱</label><input name="name" required value="${escapeHtml(inc.name)}" class="w-full h-9 px-3 rounded-lg hairline text-sm" /></div>
             <div><label class="block text-xs font-medium text-zinc-600 mb-1">類別</label><select name="category" class="w-full h-9 px-2.5 rounded-lg hairline text-sm bg-white"><option value="薪資收入" ${inc.category === '薪資收入' ? 'selected' : ''}>薪資收入</option><option value="租金收入" ${inc.category === '租金收入' ? 'selected' : ''}>租金收入</option><option value="定存與債息" ${inc.category === '定存與債息' ? 'selected' : ''}>定存與債息</option><option value="副業與顧問" ${inc.category === '副業與顧問' ? 'selected' : ''}>副業與顧問</option><option value="其他固定收入" ${inc.category === '其他固定收入' ? 'selected' : ''}>其他固定收入</option></select></div>
@@ -9222,10 +9266,10 @@
         const quickBonusBar = (!isEdit && !template)
           ? `<div class="flex flex-wrap items-center gap-1.5 text-[11px]">
               <span class="text-zinc-500">快速套用非固定獎金：</span>
-              <button type="button" data-inc-preset="三節獎金|三節／年終獎金" class="px-2 py-0.5 rounded bg-[#f7f7f5] hover:bg-zinc-200/70 hairline text-zinc-700 font-medium">三節獎金</button>
-              <button type="button" data-inc-preset="年終獎金|三節／年終獎金" class="px-2 py-0.5 rounded bg-[#f7f7f5] hover:bg-zinc-200/70 hairline text-zinc-700 font-medium">年終獎金</button>
-              <button type="button" data-inc-preset="未休假轉薪|未休假轉薪" class="px-2 py-0.5 rounded bg-[#f7f7f5] hover:bg-zinc-200/70 hairline text-zinc-700 font-medium">未休假轉薪</button>
-              <button type="button" data-inc-preset="績效獎金|績效／專案獎金" class="px-2 py-0.5 rounded bg-[#f7f7f5] hover:bg-zinc-200/70 hairline text-zinc-700 font-medium">績效獎金</button>
+              <button type="button" data-inc-preset="三節獎金|三節／年終獎金" class="px-2 py-0.5 rounded bg-[#F1F5F9] hover:bg-zinc-200/70 hairline text-zinc-700 font-medium">三節獎金</button>
+              <button type="button" data-inc-preset="年終獎金|三節／年終獎金" class="px-2 py-0.5 rounded bg-[#F1F5F9] hover:bg-zinc-200/70 hairline text-zinc-700 font-medium">年終獎金</button>
+              <button type="button" data-inc-preset="未休假轉薪|未休假轉薪" class="px-2 py-0.5 rounded bg-[#F1F5F9] hover:bg-zinc-200/70 hairline text-zinc-700 font-medium">未休假轉薪</button>
+              <button type="button" data-inc-preset="績效獎金|績效／專案獎金" class="px-2 py-0.5 rounded bg-[#F1F5F9] hover:bg-zinc-200/70 hairline text-zinc-700 font-medium">績效獎金</button>
             </div>`
           : '';
         const html = `
@@ -9238,7 +9282,7 @@
           </div>
           <div class="grid grid-cols-3 gap-3">
             <div><label class="block text-xs font-medium text-zinc-600 mb-1">幣別（連動帳戶）</label><select name="currency" class="w-full h-9 px-2.5 rounded-lg hairline text-sm bg-white">${buildCurrencyOptionsHtml(curDefault, true)}</select></div>
-            <div><label class="block text-xs font-medium text-zinc-600 mb-1">預估金額（獎金填 0）</label><input id="irec-expected" name="expectedAmount" type="number" step="0.01" min="0" value="${expectedAmt}" class="w-full h-9 px-3 rounded-lg hairline text-sm font-mono-num bg-[#f7f7f5]" /></div>
+            <div><label class="block text-xs font-medium text-zinc-600 mb-1">預估金額（獎金填 0）</label><input id="irec-expected" name="expectedAmount" type="number" step="0.01" min="0" value="${expectedAmt}" class="w-full h-9 px-3 rounded-lg hairline text-sm font-mono-num bg-[#F1F5F9]" /></div>
             <div><label class="block text-xs font-medium text-zinc-600 mb-1">本次實際入帳金額</label><input name="actualAmount" type="number" step="0.01" min="0.01" required value="${actualDefault}" placeholder="輸入實領金額" class="w-full h-9 px-3 rounded-lg hairline text-sm font-mono-num" /></div>
           </div>
           <div class="grid grid-cols-1 gap-3">
@@ -9369,7 +9413,7 @@
         const e = item || { name: '', category: '居住與房貸', currency: getLocationCurrency(), amount: 0, cycleMonths: 1, payday: '每月 1 號', account: '', status: 'active', note: '' };
         const initStatus = e.status === 'inactive' ? 'inactive' : 'active';
         const html = `
-          <p class="text-[11px] text-zinc-500 bg-[#f7f7f5] hairline rounded-lg px-3 py-2">此處僅建立固定支出名目與月均／年化預估（不會立即扣款）；實際扣款請點「登記扣款」，補登過去月份請點「批次補登多筆歷史」。</p>
+          <p class="text-[11px] text-zinc-500 bg-[#F1F5F9] hairline rounded-lg px-3 py-2">此處僅建立固定支出名目與月均／年化預估（不會立即扣款）；實際扣款請點「登記扣款」，補登過去月份請點「批次補登多筆歷史」。</p>
           <div class="grid grid-cols-2 gap-3">
             <div><label class="block text-xs font-medium text-zinc-600 mb-1">固定支出名稱</label><input name="name" required value="${escapeHtml(e.name)}" class="w-full h-9 px-3 rounded-lg hairline text-sm" /></div>
             <div><label class="block text-xs font-medium text-zinc-600 mb-1">類別</label><select name="category" class="w-full h-9 px-2.5 rounded-lg hairline text-sm bg-white">${buildExpenseCategoryOptionsHtml(e.category)}</select></div>
@@ -9548,7 +9592,7 @@
             box.innerHTML = `<div class="px-3 py-2.5 text-xs text-zinc-400">查無相符項目，可直接建立「${escapeHtml(query.trim())}」</div>`;
           } else {
             box.innerHTML = top.map((o, idx) => `
-              <button type="button" data-suggest-idx="${idx}" class="w-full text-left px-3 py-2 hover:bg-[#f7f7f5] flex items-center justify-between gap-2 text-xs transition-colors">
+              <button type="button" data-suggest-idx="${idx}" class="w-full text-left px-3 py-2 hover:bg-[#F1F5F9] flex items-center justify-between gap-2 text-xs transition-colors">
                 <div class="min-w-0 flex items-center gap-2">
                   <span class="font-medium text-zinc-900 truncate">${escapeHtml(o.title)}</span>
                   <span class="shrink-0 px-1.5 py-0.5 rounded text-[10px] ${o.isHistory ? 'bg-zinc-900 text-white' : 'bg-zinc-100 text-zinc-600'}">${o.isHistory ? '歷史' : '常用'}</span>
@@ -9665,7 +9709,7 @@
             <label class="block text-xs font-medium text-zinc-600 mb-1">銀行餘額處理方式</label>
             <select name="balanceMode" class="w-full h-9 px-2.5 rounded-lg hairline text-sm bg-white">${modeOptions}</select>
           </div>
-          <div class="p-3 rounded-lg bg-[#f7f7f5] hairline space-y-2">
+          <div class="p-3 rounded-lg bg-[#F1F5F9] hairline space-y-2">
             <div class="text-xs font-medium text-zinc-700">一鍵產生月份清單（展開後可逐月修改實際金額）</div>
             <div class="flex flex-wrap items-center gap-2">
               <input id="batch-ym-start" type="month" value="${defaultStartYm}" class="h-8 px-2 rounded-lg hairline bg-white text-xs font-mono-num" />
@@ -10051,7 +10095,7 @@
           <p class="text-xs text-zinc-600">${escapeHtml(intro)}</p>
           <div class="rounded-lg overflow-hidden hairline">
             <table class="w-full text-left text-xs">
-              <thead><tr class="bg-[#f7f7f5] text-zinc-500">
+              <thead><tr class="bg-[#F1F5F9] text-zinc-500">
                 <th class="py-2 px-3 font-medium">項目</th>
                 <th class="py-2 px-3 font-medium text-right">筆數</th>
                 <th class="py-2 px-3 font-medium">說明</th>
@@ -10365,7 +10409,7 @@
         document.querySelectorAll('.stock-filter-btn').forEach((b) => {
           const active = b.dataset.market === stockMarketFilter;
           b.className = 'stock-filter-btn h-7 px-3 rounded-md text-xs font-medium transition-colors duration-150 ' +
-            (active ? 'bg-zinc-900 text-white' : 'bg-[#f7f7f5] text-zinc-600 hover:text-zinc-900');
+            (active ? 'bg-zinc-900 text-white' : 'bg-[#F1F5F9] text-zinc-600 hover:text-zinc-900');
         });
         renderStocks();
       });
@@ -10427,7 +10471,7 @@
             <label class="block text-xs font-medium text-zinc-600 mb-1">統一改為新類別</label>
             <select id="be-target-cat" name="targetCat" class="w-full h-9 px-2.5 rounded-lg hairline text-sm bg-white">${targetCatOpts}</select>
           </div>
-          <div id="be-preview-box" class="rounded-lg bg-[#f7f7f5] hairline px-3 py-2.5 text-xs text-zinc-600 space-y-1"></div>
+          <div id="be-preview-box" class="rounded-lg bg-[#F1F5F9] hairline px-3 py-2.5 text-xs text-zinc-600 space-y-1"></div>
         `;
 
         openFormModal('批次修改支出類別', html, (fd) => {
@@ -10556,7 +10600,7 @@
         }
 
         if (totalBudget <= 0 && catBudgets.length === 0) {
-          body.innerHTML = `<div class="rounded-lg bg-[#f7f7f5] hairline px-4 py-3 text-xs text-zinc-500">尚未設定月度預算。點擊右上角「<strong>設定月預算</strong>」，即可設定每月總花費上限與各分類預算，即時追蹤剩餘額度與超支警告。</div>`;
+          body.innerHTML = `<div class="rounded-lg bg-[#F1F5F9] hairline px-4 py-3 text-xs text-zinc-500">尚未設定月度預算。點擊右上角「<strong>設定月預算</strong>」，即可設定每月總花費上限與各分類預算，即時追蹤剩餘額度與超支警告。</div>`;
           return;
         }
 
@@ -10570,7 +10614,7 @@
             ? `<span class="text-rose-700 font-semibold">超支 ${fmtTWD(Math.abs(rem))}</span>`
             : `<span class="text-emerald-700 font-medium">剩餘 ${fmtTWD(rem)}</span>`;
           return `
-            <div class="${isMain ? 'p-3.5 rounded-lg bg-[#f7f7f5] hairline' : 'p-2.5 rounded-lg bg-white hairline'}">
+            <div class="${isMain ? 'p-3.5 rounded-lg bg-[#F1F5F9] hairline' : 'p-2.5 rounded-lg bg-white hairline'}">
               <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span class="${isMain ? 'font-semibold text-zinc-900' : 'font-medium text-zinc-800'}">${escapeHtml(label)}</span>
                 <div class="font-mono-num flex items-center gap-2">
@@ -10716,7 +10760,7 @@
 
         if (sumEl) {
           const net = monthInc - monthExp;
-          sumEl.innerHTML = `${ym} 收入 <span class="text-rose-700 font-medium">${fmtTWD(monthInc)}</span>（薪資＋分潤＋股利）· 支出 <span class="text-emerald-700 font-medium">${fmtTWD(monthExp)}</span> · 結餘 <span class="${net >= 0 ? 'text-rose-700' : 'text-emerald-700'} font-semibold">${net >= 0 ? '+' : ''}${fmtTWD(net)}</span>（點日期查看當日收入與支出明細）`;
+          sumEl.innerHTML = `${ym} 收入 <span class="lf-gain font-medium">${fmtTWD(monthInc)}</span>（薪資＋分潤＋股利）· 支出 <span class="lf-flow font-medium">${fmtTWD(monthExp)}</span> · 結餘 <span class="${net >= 0 ? 'lf-gain' : 'lf-loss'} font-semibold">${net >= 0 ? '+' : ''}${fmtTWD(net)}</span>（點日期查看當日收入與支出明細）`;
         }
 
         const firstWeekday = new Date(y, m - 1, 1).getDay();
@@ -10724,7 +10768,7 @@
         const today = todayISO();
         let cells = '';
         for (let i = 0; i < firstWeekday; i++) {
-          cells += `<div class="min-h-[58px] rounded-lg bg-[#f7f7f5]/40"></div>`;
+          cells += `<div class="min-h-[58px] rounded-lg bg-[#F1F5F9]/40"></div>`;
         }
         for (let d = 1; d <= daysInMonth; d++) {
           const iso = `${ym}-${String(d).padStart(2, '0')}`;
@@ -10738,7 +10782,7 @@
           (dayExpItems[iso] || []).forEach((x) => tipLines.push(`-${fmtTWD(x.amountTWD)} [${x.category}] ${x.title}`));
           const tipAttr = tipLines.length ? ` title="${escapeHtml(tipLines.join('\n'))}"` : '';
           cells += `
-            <button type="button" data-cal-day="${iso}"${tipAttr} class="min-h-[58px] p-1.5 rounded-lg text-left transition-colors flex flex-col justify-between ${isSelected ? 'bg-zinc-900 text-white' : isToday ? 'bg-[#f7f7f5] ring-1 ring-zinc-900/40' : 'bg-white hover:bg-[#f7f7f5] hairline'}">
+            <button type="button" data-cal-day="${iso}"${tipAttr} class="min-h-[58px] p-1.5 rounded-lg text-left transition-colors flex flex-col justify-between ${isSelected ? 'bg-zinc-900 text-white' : isToday ? 'bg-[#F1F5F9] ring-1 ring-zinc-900/40' : 'bg-white hover:bg-[#F1F5F9] hairline'}">
               <div class="text-[11px] font-mono-num font-medium ${isSelected ? 'text-white' : isToday ? 'text-zinc-900 font-bold' : 'text-zinc-600'}">${d}</div>
               <div class="space-y-0.5 font-mono-num text-[10px] leading-tight">
                 ${iAmt > 0 ? `<div class="truncate ${isSelected ? 'text-rose-300' : 'text-rose-700'}">+${fmtShort(iAmt)}</div>` : ''}
@@ -10799,7 +10843,7 @@
                   <span class="font-semibold font-mono-num text-zinc-900">${escapeHtml(selDate)} 當日收支來源明細</span>
                   <span class="font-mono-num text-rose-700">收入 +${fmtTWD(dIncSum)}</span>
                   <span class="font-mono-num text-emerald-700">支出 -${fmtTWD(dExpSum)}</span>
-                  <span class="font-mono-num font-semibold ${dNet >= 0 ? 'text-rose-700' : 'text-emerald-700'}">淨額 ${dNet >= 0 ? '+' : ''}${fmtTWD(dNet)}</span>
+                  <span class="font-mono-num font-semibold ${dNet >= 0 ? 'lf-gain' : 'lf-loss'}">淨額 ${dNet >= 0 ? '+' : ''}${fmtTWD(dNet)}</span>
                 </div>
                 <button type="button" id="btn-exp-cal-close-detail" class="text-xs text-zinc-500 hover:text-zinc-900 font-medium">關閉當日篩選 ✕</button>
               </div>
@@ -10901,7 +10945,7 @@
 
         const candListHtml = candidates.length > 0
           ? candidates.map((e) => `
-              <label class="flex items-center justify-between gap-2 px-2.5 py-2 hover:bg-[#f7f7f5] cursor-pointer text-xs">
+              <label class="flex items-center justify-between gap-2 px-2.5 py-2 hover:bg-[#F1F5F9] cursor-pointer text-xs">
                 <span class="flex items-center gap-2 min-w-0">
                   <input type="checkbox" class="reconcile-cand-cb rounded border-zinc-300 text-zinc-900" data-exp-id="${escapeHtml(e.id)}" data-exp-amt="${safeNum(e.amount)}" />
                   <span class="font-mono-num text-[11px] text-zinc-400 shrink-0">${escapeHtml(String(e.date || '').slice(5))}</span>
@@ -10914,7 +10958,7 @@
           : '<div class="px-3 py-4 text-center text-xs text-zinc-400">此帳戶近期沒有「未扣餘額」的支出紀錄</div>';
 
         const html = `
-          <div class="rounded-lg bg-[#f7f7f5] hairline p-3 space-y-1">
+          <div class="rounded-lg bg-[#F1F5F9] hairline p-3 space-y-1">
             <div class="flex items-center justify-between gap-2">
               <span class="text-sm font-semibold text-zinc-900">${escapeHtml(cashItem.bank)} <span class="text-xs font-normal text-zinc-500">(${escapeHtml(cur)})</span></span>
               <span class="text-xs font-mono-num text-zinc-600">帳面餘額：<strong class="text-zinc-900">${fmtCur(bookBal)}</strong></span>
@@ -10944,14 +10988,14 @@
 
           <div class="space-y-1.5">
             <div class="text-xs font-medium text-zinc-700">對帳處理方式</div>
-            <label class="flex items-start gap-2 p-2.5 rounded-lg hairline bg-white hover:bg-[#f7f7f5] cursor-pointer text-xs">
+            <label class="flex items-start gap-2 p-2.5 rounded-lg hairline bg-white hover:bg-[#F1F5F9] cursor-pointer text-xs">
               <input type="radio" name="reconcileMode" value="adjust_only" checked class="mt-0.5 text-zinc-900" />
               <span>
                 <strong class="text-zinc-900">僅校正餘額（不重複計入支出）</strong>
                 <span class="block text-[11px] text-zinc-500 mt-0.5">適合「帳都已記過、只是忘記扣帳戶餘額」的情況；若有勾選上方明細，會一併補標為已扣款。</span>
               </span>
             </label>
-            <label class="flex items-start gap-2 p-2.5 rounded-lg hairline bg-white hover:bg-[#f7f7f5] cursor-pointer text-xs">
+            <label class="flex items-start gap-2 p-2.5 rounded-lg hairline bg-white hover:bg-[#F1F5F9] cursor-pointer text-xs">
               <input type="radio" name="reconcileMode" value="adjust_with_record" class="mt-0.5 text-zinc-900" />
               <span>
                 <strong class="text-zinc-900">校正餘額＋補記一筆「對帳差額調整」</strong>
@@ -11147,7 +11191,7 @@
         const defTo = toPool.find((c) => String(c.currency || 'TWD').toUpperCase() === String(defFrom.currency || 'TWD').toUpperCase()) || toPool[0];
         const opts = (selId, pool) => pool.map((c) => `<option value="${escapeHtml(c.id)}" ${c.id === selId ? 'selected' : ''}>${escapeHtml(c.bank)} (${escapeHtml(c.currency)} · 餘額 ${fmtNum(c.amount, c.currency === 'TWD' ? 0 : 2)})</option>`).join('');
         const html = `
-          <div class="rounded-lg bg-[#f7f7f5] hairline px-3 py-2 text-[11px] text-zinc-600">
+          <div class="rounded-lg bg-[#F1F5F9] hairline px-3 py-2 text-[11px] text-zinc-600">
             ${isWithdraw ? '提領現金是把銀行存款搬到手頭現金錢包，<strong>不會</strong>被計入收入或支出。' : '帳戶間轉帳會同時調整兩邊帳戶餘額，<strong>不會</strong>被計入收入或支出（避免重複計算）。'}
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -11557,7 +11601,7 @@
           doCopy();
           const modalHtml = `
             <div class="space-y-3">
-              <div class="rounded-lg bg-[#f7f7f5] hairline px-3 py-2 text-xs text-zinc-600 leading-relaxed">
+              <div class="rounded-lg bg-[#F1F5F9] hairline px-3 py-2 text-xs text-zinc-600 leading-relaxed">
                 已自動整理並嘗試複製以下<strong>去識別化</strong>財務健檢提示詞（僅含彙總數字與比例，不含銀行帳號或姓名），可直接貼到 Gemini、ChatGPT 或 Claude 進行分析：
               </div>
               <textarea id="ai-prompt-preview" rows="12" readonly class="w-full p-3 rounded-lg hairline bg-white text-xs font-mono-num text-zinc-800 leading-relaxed">${escapeHtml(promptText)}</textarea>
@@ -11688,7 +11732,7 @@
           doCopy();
           const modalHtml = `
             <div class="space-y-3">
-              <div class="rounded-lg bg-[#f7f7f5] hairline px-3 py-2 text-xs text-zinc-600 leading-relaxed">
+              <div class="rounded-lg bg-[#F1F5F9] hairline px-3 py-2 text-xs text-zinc-600 leading-relaxed">
                 已自動整理並嘗試複製以下<strong>去識別化</strong>股票與 ETF 持股複檢提示詞（不含券商帳號與個人姓名），可直接貼到 Gemini、ChatGPT 或 Claude 進行深度健檢：
               </div>
               <textarea id="stock-ai-prompt-preview" rows="12" readonly class="w-full p-3 rounded-lg hairline bg-white text-xs font-mono-num text-zinc-800 leading-relaxed">${escapeHtml(promptText)}</textarea>
@@ -11945,7 +11989,7 @@
         const rows = keys.filter((k) => h[k.id]).map((k) => {
           const s = h[k.id];
           const lastFo = (s.failovers || [])[(s.failovers || []).length - 1];
-          return `<tr class="hover:bg-[#f7f7f5]">
+          return `<tr class="hover:bg-[#F1F5F9]">
             <td class="py-2 px-2 font-medium text-zinc-900">${escapeHtml(k.label || k.provider)}</td>
             <td class="py-2 px-2">${fmtHealthTime(s.lastUsedAt)}</td>
             <td class="py-2 px-2"><span class="text-emerald-700">${safeNum(s.ok)} 成功</span>／<span class="text-rose-700">${safeNum(s.fail)} 失敗</span></td>
@@ -11964,7 +12008,7 @@
           <div class="text-xs font-semibold text-zinc-800">📊 Key 健康度 <span class="font-normal text-zinc-400">（僅存本機，不同步雲端、不寫入備份）</span></div>
           <div class="rounded-lg overflow-hidden hairline mt-2">
             <table class="w-full text-left text-xs">
-              <thead><tr class="bg-[#f7f7f5] text-zinc-500">
+              <thead><tr class="bg-[#F1F5F9] text-zinc-500">
                 <th class="py-2 px-2 font-medium">Key</th>
                 <th class="py-2 px-2 font-medium">最後使用</th>
                 <th class="py-2 px-2 font-medium">成功／失敗</th>
@@ -11989,7 +12033,7 @@
             <button type="button" data-vault-act="setup" class="h-7 px-3 rounded-lg bg-zinc-900 text-white text-xs font-medium shrink-0">設定加密密碼並遷移</button>
           </div>`;
         } else if (enc > 0 && !aiVaultUnlocked) {
-          el.className = 'rounded-lg border border-zinc-200 bg-[#f7f7f5] px-3.5 py-3 text-xs text-zinc-700';
+          el.className = 'rounded-lg border border-zinc-200 bg-[#F1F5F9] px-3.5 py-3 text-xs text-zinc-700';
           el.innerHTML = `<div class="flex flex-wrap items-center gap-2">
             <span>🔒 金鑰保險庫已上鎖（${enc} 組 Key 以 AES-GCM 加密存放，密碼僅在本次瀏覽有效）。</span>
             <input id="cfg-ai-vault-pw" type="password" autocomplete="current-password" placeholder="輸入加密密碼解鎖" class="h-7 px-2.5 rounded-lg hairline bg-white text-xs w-44" />
@@ -12010,7 +12054,7 @@
           </div>`;
         } else {
           // 0 組 Key 且尚未設定密碼：加密存放是選用功能，加入 Key 不需要密碼
-          el.className = 'rounded-lg border border-zinc-200 bg-[#f7f7f5] px-3.5 py-3 text-xs text-zinc-700';
+          el.className = 'rounded-lg border border-zinc-200 bg-[#F1F5F9] px-3.5 py-3 text-xs text-zinc-700';
           el.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2">
             <span>🔒 金鑰保險庫尚未設定加密密碼（目前 0 組 Key）。新增 API Key 不需要密碼，可直接在下方貼上加入；加密存放是選用功能，想加密存放再設定密碼。</span>
             <button type="button" data-vault-act="setup" class="h-7 px-3 rounded-lg bg-zinc-900 text-white text-xs font-medium shrink-0">設定加密密碼（選用）</button>
@@ -12175,7 +12219,7 @@
         if (countEl) countEl.textContent = `共 ${keys.length} 組（啟用 ${enabledCount} 組）`;
         if (!listEl) return;
         if (keys.length === 0) {
-          listEl.innerHTML = `<div class="rounded-lg bg-[#f7f7f5] hairline px-3.5 py-3 text-xs text-zinc-500">尚未加入任何 API Key。可在上方選擇供應商（建議先加 <strong>Groq</strong>，再加 <strong>OpenRouter</strong> 或 <strong>Gemini</strong> 作為備援）後按「＋ 加入輪替清單」。</div>`;
+          listEl.innerHTML = `<div class="rounded-lg bg-[#F1F5F9] hairline px-3.5 py-3 text-xs text-zinc-500">尚未加入任何 API Key。可在上方選擇供應商（建議先加 <strong>Groq</strong>，再加 <strong>OpenRouter</strong> 或 <strong>Gemini</strong> 作為備援）後按「＋ 加入輪替清單」。</div>`;
           return;
         }
         listEl.innerHTML = keys.map((k, idx) => {
@@ -12204,7 +12248,7 @@
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="font-semibold text-zinc-900">${escapeHtml(k.label || AI_PROV_NAMES[k.provider] || k.provider)}</span>
-                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#f7f7f5] text-zinc-600">${escapeHtml(AI_PROV_NAMES[k.provider] || k.provider)}</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#F1F5F9] text-zinc-600">${escapeHtml(AI_PROV_NAMES[k.provider] || k.provider)}</span>
                     ${visionBadge}
                     ${badgeHtml}
                   </div>
@@ -12317,7 +12361,7 @@
 
         if (st.status === 'unauthenticated') {
           setBadge('請先登入 Google', 'zinc');
-          body.innerHTML = `<div class="rounded-lg bg-[#f7f7f5] hairline px-3 py-2 text-zinc-600">Cloudflare Workers AI 僅限向站長申請並經同意的帳號使用。請先點擊左上角登入 Google 帳號後即可提出申請；或直接點擊上方「⚡ 一鍵連結 OpenRouter」使用自己的免費額度。</div>`;
+          body.innerHTML = `<div class="rounded-lg bg-[#F1F5F9] hairline px-3 py-2 text-zinc-600">Cloudflare Workers AI 僅限向站長申請並經同意的帳號使用。請先點擊左上角登入 Google 帳號後即可提出申請；或直接點擊上方「⚡ 一鍵連結 OpenRouter」使用自己的免費額度。</div>`;
           return;
         }
 
@@ -12343,7 +12387,7 @@
               ? `<button type="button" data-cf-decide="rejected" data-cf-uid="${escapeHtml(r.uid)}" class="btn-focus h-7 px-2.5 rounded-lg bg-white hover:bg-rose-50 text-rose-700 hairline text-[11px] font-medium">${r.status === 'approved' ? '撤銷權限' : '❌ 拒絕'}</button>`
               : '';
             return `
-              <div class="rounded-lg bg-[#f7f7f5] hairline px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+              <div class="rounded-lg bg-[#F1F5F9] hairline px-3 py-2 flex flex-wrap items-center justify-between gap-2">
                 <div class="min-w-0 space-y-0.5">
                   <div class="flex flex-wrap items-center gap-1.5">
                     <span class="font-medium text-zinc-900">${escapeHtml(r.displayName || r.email)}</span>
@@ -12374,7 +12418,7 @@
 
         setBadge(st.status === 'rejected' ? '❌ 未獲同意' : '🔒 尚未申請', st.status === 'rejected' ? 'rose' : 'zinc');
         body.innerHTML = `
-          <div class="rounded-lg bg-[#f7f7f5] hairline p-3 space-y-2">
+          <div class="rounded-lg bg-[#F1F5F9] hairline p-3 space-y-2">
             <p class="text-zinc-600">${st.status === 'rejected' ? '先前的申請未獲同意，你可以補充說明後重新申請，或點上方「⚡ 一鍵連結 OpenRouter」使用自己的免費額度。' : 'Cloudflare Workers AI 使用站長帳號額度，需先送出申請並由站長同意後方可使用。'}</p>
             <div class="flex flex-wrap items-center gap-2">
               <input id="cf-ai-req-note" type="text" maxlength="120" placeholder="給站長的備註（選填，例如：我是誰／用途）" class="flex-1 min-w-[200px] h-8 px-3 rounded-lg hairline bg-white text-xs" />
@@ -13062,7 +13106,7 @@
             ...ALL_EXPENSE_CATEGORIES.map((c) => `<option value="${escapeHtml(c)}" ${sel === c ? 'selected' : ''}>支出：${escapeHtml(c)}</option>`)
           ].join('');
           catGrid.innerHTML = catEntries.map(([orig, mapped]) => `
-            <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#f7f7f5] hairline text-xs">
+            <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#F1F5F9] hairline text-xs">
               <span class="truncate font-medium text-zinc-700" title="${escapeHtml(orig)}">${escapeHtml(orig)}</span>
               <select data-map-cat="${escapeHtml(orig)}" class="h-7 px-2 rounded-md hairline bg-white text-[11px] text-zinc-800 shrink-0">${targetOpts(mapped)}</select>
             </div>
@@ -13105,7 +13149,7 @@
         const incSumTWD = incItems.reduce((s, x) => s + safeNum(x.amount) * rateOf(x.currency), 0);
 
         const batchBarHtml = migrateBatchesMeta.length > 0 ? `
-          <div class="col-span-full rounded-lg bg-[#f7f7f5] hairline p-3 space-y-1.5 text-xs">
+          <div class="col-span-full rounded-lg bg-[#F1F5F9] hairline p-3 space-y-1.5 text-xs">
             <div class="font-medium text-zinc-700">🤖 各張截圖獨立辨識狀態與模組（每張圖片獨立辨識不漏單，若某張結果不理想可單獨重跑）：</div>
             ${migrateBatchesMeta.map((b, bIdx) => {
               const labelStr = migrateBatchesMeta.length > 1 ? `第 ${bIdx + 1}/${migrateBatchesMeta.length} 張` : `第 1 張`;
@@ -13123,7 +13167,7 @@
                     ${statusPart}
                   </div>
                   <div class="flex items-center gap-1 shrink-0">
-                    <button type="button" data-mig-rerun-batch="${bIdx}" data-mig-switch="0" class="btn-focus h-6 px-2 rounded bg-[#f7f7f5] hover:bg-zinc-200/70 hairline text-zinc-800 text-[10px] font-medium">🔄 重跑此張</button>
+                    <button type="button" data-mig-rerun-batch="${bIdx}" data-mig-switch="0" class="btn-focus h-6 px-2 rounded bg-[#F1F5F9] hover:bg-zinc-200/70 hairline text-zinc-800 text-[10px] font-medium">🔄 重跑此張</button>
                     <button type="button" data-mig-rerun-batch="${bIdx}" data-mig-switch="1" class="btn-focus h-6 px-2 rounded bg-zinc-900 hover:bg-zinc-800 text-white text-[10px] font-medium">⚡ 換組重辨識</button>
                   </div>
                 </div>
@@ -13135,19 +13179,19 @@
         sumEl.innerHTML = `
           ${batchBarHtml}
           ${lowConfCount > 0 ? `<div class="col-span-full rounded-lg bg-rose-50 border border-rose-200/80 px-3.5 py-2 text-xs text-rose-800">⚠️ 其中 ${lowConfCount} 筆為低信心度辨識（信心度 &lt; 60%），已預設不勾選，請逐筆確認金額與品項無誤後再手動勾選匯入；金額與品項可直接在下方表格中修改。</div>` : ''}
-          <div class="p-3 rounded-lg bg-[#f7f7f5] hairline">
+          <div class="p-3 rounded-lg bg-[#F1F5F9] hairline">
             <div class="text-[11px] text-zinc-500">待匯入支出</div>
             <div class="mt-0.5 text-sm font-semibold font-mono-num text-emerald-700">${expItems.length} 筆 · ${fmtTWD(expSumTWD)}</div>
           </div>
-          <div class="p-3 rounded-lg bg-[#f7f7f5] hairline">
+          <div class="p-3 rounded-lg bg-[#F1F5F9] hairline">
             <div class="text-[11px] text-zinc-500">待匯入收入</div>
             <div class="mt-0.5 text-sm font-semibold font-mono-num text-rose-700">${incItems.length} 筆 · ${fmtTWD(incSumTWD)}</div>
           </div>
-          <div class="p-3 rounded-lg bg-[#f7f7f5] hairline">
+          <div class="p-3 rounded-lg bg-[#F1F5F9] hairline">
             <div class="text-[11px] text-zinc-500">待匯入股票／現金帳戶</div>
             <div class="mt-0.5 text-sm font-semibold font-mono-num text-zinc-900">股 ${stockItems.length} 檔 · 現金 ${cashItems.length} 戶</div>
           </div>
-          <div class="p-3 rounded-lg bg-[#f7f7f5] hairline">
+          <div class="p-3 rounded-lg bg-[#F1F5F9] hairline">
             <div class="text-[11px] text-zinc-500">已偵測略過項目</div>
             <div class="mt-0.5 text-sm font-semibold font-mono-num text-zinc-600">重複 ${dupCount} 筆 · 轉帳 ${migrateSkippedTransfers} 筆</div>
           </div>
@@ -13157,23 +13201,23 @@
         const visible = migratePreviewItems.slice(0, showLimit);
         const rowsHtml = visible.map((it, idx) => {
           const dupBadge = it.isDuplicate ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-sans">疑似重複</span>' : '';
-          const modBadge = it._batchTag ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-[#f7f7f5] hairline text-zinc-600 text-[10px] font-mono-num">🤖 ${escapeHtml(it._batchTag)}</span>` : '';
+          const modBadge = it._batchTag ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-[#F1F5F9] hairline text-zinc-600 text-[10px] font-mono-num">🤖 ${escapeHtml(it._batchTag)}</span>` : '';
           if (it.kind === 'expense' || it.kind === 'income') {
             const isInc = it.kind === 'income';
             return `
-              <tr class="${it.checked ? '' : 'opacity-45'} hover:bg-[#f7f7f5]">
+              <tr class="${it.checked ? '' : 'opacity-45'} hover:bg-[#F1F5F9]">
                 <td class="py-2 px-2 text-center"><input type="checkbox" data-mig-idx="${idx}" ${it.checked ? 'checked' : ''} class="rounded border-zinc-300 text-zinc-900" /></td>
                 <td class="py-2 px-2 font-sans"><span class="px-1.5 py-0.5 rounded text-[10px] font-medium ${isInc ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}">${isInc ? '收入' : '支出'}</span></td>
                 <td class="py-2 px-2 text-zinc-700 whitespace-nowrap">${escapeHtml(it.date)}</td>
                 <td class="py-2 px-2 font-sans text-zinc-700">${escapeHtml(it.category)}</td>
                 <td class="py-2 px-2 font-sans text-zinc-900"><input data-mig-edit-title="${idx}" value="${escapeHtml(it.title)}" class="w-full h-7 px-2 rounded hairline text-xs bg-white" />${modBadge}${dupBadge}${confidenceBadgeHtml(it)}</td>
-                <td class="py-2 px-2 text-right font-semibold ${isInc ? 'text-rose-700' : 'text-emerald-700'}"><span class="mr-1 text-[11px] font-normal">${it.currency !== 'TWD' ? escapeHtml(it.currency) : ''}</span><input data-mig-edit-amount="${idx}" type="number" step="0.01" min="0" value="${it.amount}" class="w-24 h-7 px-2 rounded hairline text-xs text-right font-mono-num bg-white" /></td>
+                <td class="py-2 px-2 text-right font-semibold ${isInc ? 'lf-gain' : 'lf-flow'}"><span class="mr-1 text-[11px] font-normal">${it.currency !== 'TWD' ? escapeHtml(it.currency) : ''}</span><input data-mig-edit-amount="${idx}" type="number" step="0.01" min="0" value="${it.amount}" class="w-24 h-7 px-2 rounded hairline text-xs text-right font-mono-num bg-white" /></td>
                 <td class="py-2 px-2 font-sans text-zinc-500">${escapeHtml(it.account || it.note || '')}</td>
               </tr>
             `;
           } else if (it.kind === 'stock') {
             return `
-              <tr class="${it.checked ? '' : 'opacity-45'} hover:bg-[#f7f7f5]">
+              <tr class="${it.checked ? '' : 'opacity-45'} hover:bg-[#F1F5F9]">
                 <td class="py-2 px-2 text-center"><input type="checkbox" data-mig-idx="${idx}" ${it.checked ? 'checked' : ''} class="rounded border-zinc-300 text-zinc-900" /></td>
                 <td class="py-2 px-2 font-sans"><span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-zinc-900 text-white">股票</span></td>
                 <td class="py-2 px-2 text-zinc-700">${escapeHtml(it.market)}</td>
@@ -13185,7 +13229,7 @@
             `;
           } else {
             return `
-              <tr class="${it.checked ? '' : 'opacity-45'} hover:bg-[#f7f7f5]">
+              <tr class="${it.checked ? '' : 'opacity-45'} hover:bg-[#F1F5F9]">
                 <td class="py-2 px-2 text-center"><input type="checkbox" data-mig-idx="${idx}" ${it.checked ? 'checked' : ''} class="rounded border-zinc-300 text-zinc-900" /></td>
                 <td class="py-2 px-2 font-sans"><span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-50 text-blue-700">現金</span></td>
                 <td class="py-2 px-2 text-zinc-700">${escapeHtml(it.currency)}</td>
@@ -13198,7 +13242,7 @@
           }
         }).join('');
         const moreNote = migratePreviewItems.length > showLimit
-          ? `<tr><td colspan="7" class="py-2.5 text-center text-xs text-zinc-500 font-sans bg-[#f7f7f5]">僅顯示前 ${showLimit} 筆預覽（共 ${migratePreviewItems.length} 筆，匯入時會寫入全部已勾選項目）</td></tr>`
+          ? `<tr><td colspan="7" class="py-2.5 text-center text-xs text-zinc-500 font-sans bg-[#F1F5F9]">僅顯示前 ${showLimit} 筆預覽（共 ${migratePreviewItems.length} 筆，匯入時會寫入全部已勾選項目）</td></tr>`
           : '';
         tbody.innerHTML = rowsHtml + moreNote;
 
@@ -13719,7 +13763,7 @@
             if (pillsEl) {
               const top = (data.models || []).slice(0, 6);
               pillsEl.innerHTML = `<span class="text-zinc-500">線上最新推薦（點一下套用）：</span>` +
-                top.map((m) => `<button type="button" data-pick-ai-model="${escapeHtml(m.id)}" class="px-2 py-0.5 rounded-md hairline bg-[#f7f7f5] hover:bg-zinc-900 hover:text-white font-mono-num text-[11px] text-zinc-800 transition-colors">${escapeHtml(m.id)}</button>`).join('');
+                top.map((m) => `<button type="button" data-pick-ai-model="${escapeHtml(m.id)}" class="px-2 py-0.5 rounded-md hairline bg-[#F1F5F9] hover:bg-zinc-900 hover:text-white font-mono-num text-[11px] text-zinc-800 transition-colors">${escapeHtml(m.id)}</button>`).join('');
               pillsEl.classList.remove('hidden');
               pillsEl.classList.add('flex');
             }
@@ -14583,7 +14627,7 @@
         const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
         const html = `
           <div class="space-y-3 text-xs text-zinc-700 leading-relaxed">
-            <div class="p-3 rounded-lg bg-[#f7f7f5] hairline space-y-1.5">
+            <div class="p-3 rounded-lg bg-[#F1F5F9] hairline space-y-1.5">
               <div class="font-semibold text-zinc-900">iOS (iPhone / iPad · Safari)</div>
               <ol class="list-decimal list-inside space-y-1">
                 <li>使用 <strong>Safari</strong> 開啟本網站</li>
@@ -14591,7 +14635,7 @@
                 <li>往下滑點選「<strong>加入主畫面</strong>」→ 按「新增」即可成為全螢幕 App</li>
               </ol>
             </div>
-            <div class="p-3 rounded-lg bg-[#f7f7f5] hairline space-y-1.5">
+            <div class="p-3 rounded-lg bg-[#F1F5F9] hairline space-y-1.5">
               <div class="font-semibold text-zinc-900">Android (Chrome / Edge 或 APK)</div>
               <ol class="list-decimal list-inside space-y-1">
                 <li>點擊瀏覽器右上角選單「<strong>⋮</strong>」→「<strong>安裝應用程式</strong>」或「加到主畫面」</li>
@@ -14644,7 +14688,7 @@
       // ============================================================
       function buildPhotoAutofillBarHtml(labelText) {
         return `
-          <div class="rounded-lg bg-[#f7f7f5] hairline px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+          <div class="rounded-lg bg-[#F1F5F9] hairline px-3 py-2 flex flex-wrap items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="text-xs font-medium text-zinc-800">📷 ${escapeHtml(labelText || '拍照／選圖 AI 自動填單')}</div>
               <div id="modal-photo-ai-status" class="text-[11px] text-zinc-500">支援拍發票、收據、帳單或貼上截圖，自動填入下方欄位</div>
@@ -14859,7 +14903,7 @@
         })();
 
         const tripControlsHtml = isTrip ? `
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 rounded-lg bg-[#f7f7f5] hairline text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 rounded-lg bg-[#F1F5F9] hairline text-xs">
             <div>
               <label class="block text-[11px] font-medium text-zinc-600 mb-1">預設日期（可一鍵套用）</label>
               <div class="flex gap-1">
@@ -14884,7 +14928,7 @@
             </div>
           </div>
         ` : `
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 rounded-lg bg-[#f7f7f5] hairline text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 rounded-lg bg-[#F1F5F9] hairline text-xs">
             <div>
               <label class="block text-[11px] font-medium text-zinc-600 mb-1">預設日期（批次套用）</label>
               <div class="flex gap-1">
@@ -14914,7 +14958,7 @@
 
         const html = `
           <div class="space-y-3">
-            <div class="rounded-lg bg-[#f7f7f5] hairline p-3.5 space-y-2.5">
+            <div class="rounded-lg bg-[#F1F5F9] hairline p-3.5 space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="space-y-0.5">
                   <div class="text-xs font-semibold text-zinc-900">一次可選 1～8 張發票、收據、月統計圖或帳單截圖（每張獨立辨識不漏單）</div>
@@ -14937,7 +14981,7 @@
             </div>
             ${tripControlsHtml}
             <div id="qpb-list-wrap" class="hidden space-y-2">
-              <div id="qpb-batch-stats-bar" class="hidden rounded-lg bg-[#f7f7f5] hairline p-2.5 space-y-1.5 text-[11px]"></div>
+              <div id="qpb-batch-stats-bar" class="hidden rounded-lg bg-[#F1F5F9] hairline p-2.5 space-y-1.5 text-[11px]"></div>
               <div class="flex items-center justify-between gap-2">
                 <div id="qpb-list-summary" class="text-xs font-mono-num text-zinc-700 font-medium"></div>
                 <button id="btn-qpb-add-row" type="button" class="text-xs font-medium text-zinc-700 hover:text-zinc-900">＋ 手動加一列</button>
@@ -15109,7 +15153,7 @@
                     ${statusPart}
                   </div>
                   <div class="flex items-center gap-1 shrink-0">
-                    <button type="button" data-qpb-rerun-batch="${bIdx}" data-qpb-switch="0" class="btn-focus h-6 px-2 rounded bg-[#f7f7f5] hover:bg-zinc-200/70 hairline text-zinc-800 text-[10px] font-medium">🔄 重跑此張</button>
+                    <button type="button" data-qpb-rerun-batch="${bIdx}" data-qpb-switch="0" class="btn-focus h-6 px-2 rounded bg-[#F1F5F9] hover:bg-zinc-200/70 hairline text-zinc-800 text-[10px] font-medium">🔄 重跑此張</button>
                     <button type="button" data-qpb-rerun-batch="${bIdx}" data-qpb-switch="1" class="btn-focus h-6 px-2 rounded bg-zinc-900 hover:bg-zinc-800 text-white text-[10px] font-medium">⚡ 換組重辨識</button>
                   </div>
                 </div>
@@ -15139,14 +15183,14 @@
             const showCustomAcc = Boolean(it._customAcc || (it.account && !isKnownAccountForCurrency(cur, it.account)));
             const accOptions = !isTrip ? buildAccountOptionsHtml(cur, showCustomAcc ? '__CUSTOM__' : (it.account || '')) : '';
             const batchBadge = it._batchTag
-              ? `<span class="px-1.5 py-0.5 rounded bg-[#f7f7f5] hairline text-zinc-600 text-[10px] font-mono-num" title="辨識此筆的批次與 AI 模型">🤖 ${escapeHtml(it._batchTag)}</span>`
+              ? `<span class="px-1.5 py-0.5 rounded bg-[#F1F5F9] hairline text-zinc-600 text-[10px] font-mono-num" title="辨識此筆的批次與 AI 模型">🤖 ${escapeHtml(it._batchTag)}</span>`
               : '';
             return `
               <div class="p-2.5 space-y-2 text-xs ${it.checked ? '' : 'opacity-45'}">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <input type="checkbox" data-qpb-idx="${i}" data-qpb-field="checked" ${it.checked ? 'checked' : ''} class="rounded border-zinc-300 text-zinc-900 shrink-0" />
                   ${!isTrip ? `
-                    <select data-qpb-idx="${i}" data-qpb-field="kind" class="h-7 px-1.5 rounded hairline bg-white text-[11px] font-medium ${isInc ? 'text-rose-700' : 'text-emerald-700'}">
+                    <select data-qpb-idx="${i}" data-qpb-field="kind" class="h-7 px-1.5 rounded hairline bg-white text-[11px] font-medium ${isInc ? 'lf-gain' : 'lf-flow'}">
                       <option value="expense" ${!isInc ? 'selected' : ''}>支出</option>
                       <option value="income" ${isInc ? 'selected' : ''}>收入</option>
                     </select>
@@ -15880,22 +15924,22 @@
         const kpiEl = document.getElementById('trip-kpi-cards');
         if (kpiEl) {
           kpiEl.innerHTML = `
-            <div class="p-4 rounded-lg bg-[#f7f7f5] hairline">
+            <div class="p-4 rounded-lg bg-[#F1F5F9] hairline">
               <div class="text-xs text-zinc-500">總預收公費池</div>
               <div class="mt-1 text-base font-semibold font-mono-num text-zinc-900">${fmtTWD(st.totalPrepaid)}</div>
               <div class="mt-0.5 text-[11px] text-zinc-500 font-mono-num">建議 大 ${fmtTWD(trip.prepayPerAdult || 0)} / 小 ${fmtTWD(trip.prepayPerChild || 0)}</div>
             </div>
-            <div class="p-4 rounded-lg bg-[#f7f7f5] hairline">
+            <div class="p-4 rounded-lg bg-[#F1F5F9] hairline">
               <div class="text-xs text-zinc-500">全團已核准總花費</div>
               <div class="mt-1 text-base font-semibold font-mono-num text-rose-700">${fmtTWD(st.totalApprovedSpend)}</div>
               <div class="mt-0.5 text-[11px] text-zinc-500 font-mono-num">公費直付 ${fmtTWD(st.poolDirectSpent)} · 代墊 ${fmtTWD(st.totalUnreimbursedAdvance + st.poolReimbursed)}</div>
             </div>
-            <div class="p-4 rounded-lg bg-[#f7f7f5] hairline">
+            <div class="p-4 rounded-lg bg-[#F1F5F9] hairline">
               <div class="text-xs text-zinc-500">總務公費池剩餘現金</div>
-              <div class="mt-1 text-base font-semibold font-mono-num ${st.poolRemainingCash >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${fmtTWD(st.poolRemainingCash)}</div>
+              <div class="mt-1 text-base font-semibold font-mono-num ${st.poolRemainingCash >= 0 ? 'lf-gain' : 'lf-loss'}">${fmtTWD(st.poolRemainingCash)}</div>
               <div class="mt-0.5 text-[11px] text-zinc-500 font-mono-num">已用公費現場還代墊 ${fmtTWD(st.poolReimbursed)}</div>
             </div>
-            <div class="p-4 rounded-lg bg-[#f7f7f5] hairline">
+            <div class="p-4 rounded-lg bg-[#F1F5F9] hairline">
               <div class="text-xs text-zinc-500">最終結算對帳</div>
               <div class="mt-1 text-base font-semibold font-mono-num text-zinc-900">收 ${fmtTWD(st.totalToCollect)} / 退 ${fmtTWD(st.totalToRefund)}</div>
               <div class="mt-0.5 text-[11px] text-zinc-500 font-mono-num">池餘＋應收 = ${fmtTWD(st.poolRemainingCash + st.totalToCollect)} ✓</div>
@@ -15980,7 +16024,7 @@
                   ? `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold">需補繳 ${fmtTWD(Math.abs(r.netBalance))}</span>`
                   : `<span class="text-zinc-400">已結清</span>`;
               return `
-                <tr class="${isMe ? 'bg-amber-50/50' : 'hover:bg-[#f7f7f5]'} transition-colors">
+                <tr class="${isMe ? 'bg-amber-50/50' : 'hover:bg-[#F1F5F9]'} transition-colors">
                   <td class="py-2.5 px-2 font-sans">
                     <div class="font-medium text-zinc-900">${escapeHtml(g.name)}${isMe ? ' <span class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-900 text-white ml-1">我家</span>' : ''}</div>
                     ${g.members ? `<div class="text-[11px] text-zinc-500">${escapeHtml(g.members)}</div>` : ''}
@@ -16034,7 +16078,7 @@
                 ? ` (${e.participantGroupIds.length}組)` : ' (全體)';
 
               return `
-                <tr class="${isPending ? 'bg-amber-50/40' : 'hover:bg-[#f7f7f5]'}">
+                <tr class="${isPending ? 'bg-amber-50/40' : 'hover:bg-[#F1F5F9]'}">
                   <td class="py-2.5 px-2 text-zinc-700 whitespace-nowrap">${escapeHtml(e.date)}</td>
                   <td class="py-2.5 px-2 font-sans">
                     <div class="font-medium text-zinc-900">${escapeHtml(e.title)}${isPending ? ' <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-200 text-amber-900">待核准</span>' : ''}</div>
@@ -16253,7 +16297,7 @@
           </div>
           <div class="space-y-1.5">
             <div class="text-xs font-medium text-zinc-600">參與分攤的家庭（取消勾選即不參與此筆）</div>
-            <div class="grid grid-cols-2 gap-1.5 max-h-36 overflow-y-auto p-2 rounded-lg bg-[#f7f7f5] hairline text-xs">
+            <div class="grid grid-cols-2 gap-1.5 max-h-36 overflow-y-auto p-2 rounded-lg bg-[#F1F5F9] hairline text-xs">
               ${groups.map((g) => `
                 <label class="inline-flex items-center gap-1.5 cursor-pointer">
                   <input type="checkbox" name="part_${escapeHtml(g.id)}" ${pIdsSet.has(g.id) ? 'checked' : ''} class="rounded border-zinc-300 text-zinc-900" />
@@ -16339,9 +16383,9 @@
             </div>
             <div>
               <label class="block font-medium text-zinc-600 mb-1">旅程專屬分享連結（含 6 碼房間代碼：${escapeHtml(trip.shareCode)}）</label>
-              <input id="trip-share-url-input" readonly value="${escapeHtml(shareUrl)}" class="w-full h-9 px-3 rounded-lg hairline bg-[#f7f7f5] font-mono-num text-xs" />
+              <input id="trip-share-url-input" readonly value="${escapeHtml(shareUrl)}" class="w-full h-9 px-3 rounded-lg hairline bg-[#F1F5F9] font-mono-num text-xs" />
             </div>
-            <details class="rounded-lg bg-[#f7f7f5] hairline p-3">
+            <details class="rounded-lg bg-[#F1F5F9] hairline p-3">
               <summary class="cursor-pointer font-medium text-zinc-700">若多人無法讀取雲端：Firebase Firestore 規則設定（5 行）</summary>
               <p class="mt-2 text-[11px] text-zinc-500">到 Firebase Console → Firestore Database → 規則，加入以下區塊並發佈，即可開放親友免登入透過房間代碼即時互通：</p>
               <pre class="mt-1.5 p-2 rounded bg-zinc-900 text-emerald-300 text-[11px] overflow-x-auto font-mono-num">${escapeHtml(rulesSnippet)}</pre>
@@ -16362,7 +16406,7 @@
         if (st.rows.length === 0) { showToast('尚無家庭結算資料'); return; }
         const opts = st.rows.map((r) => `<option value="${escapeHtml(r.group.id)}" ${r.group.id === tripMyGroupId ? 'selected' : ''}>${escapeHtml(r.group.name)} — 實際應分攤 ${fmtTWD(r.shareTotal)}</option>`).join('');
         const html = `
-          <div class="rounded-lg bg-[#f7f7f5] hairline px-3 py-2 text-xs text-zinc-600">
+          <div class="rounded-lg bg-[#F1F5F9] hairline px-3 py-2 text-xs text-zinc-600">
             只會將「你這一家實際應分攤的花費」記成 1 筆「交通旅遊」支出寫入你的個人帳本，不會把全團其他人的花費混進去。
           </div>
           <div><label class="block text-xs font-medium text-zinc-600 mb-1">選擇哪一家是「我家」</label><select name="groupId" class="w-full h-9 px-2.5 rounded-lg hairline text-xs bg-white">${opts}</select></div>
@@ -17196,15 +17240,15 @@
             const menuOpen = copilotOpenUserMenuIdx === mIdx;
             const userMenuHtml = menuOpen ? `
               <div class="mt-2 w-48 rounded-2xl bg-white shadow-xl hairline p-1.5 space-y-0.5 text-xs text-zinc-800">
-                <button type="button" data-copilot-user-action="copy:${mIdx}" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-[#f7f7f5] text-left">
+                <button type="button" data-copilot-user-action="copy:${mIdx}" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-[#F1F5F9] text-left">
                   <svg class="w-4 h-4 text-zinc-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                   <span>複製文字</span>
                 </button>
-                <button type="button" data-copilot-user-action="edit:${mIdx}" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-[#f7f7f5] text-left">
+                <button type="button" data-copilot-user-action="edit:${mIdx}" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-[#F1F5F9] text-left">
                   <svg class="w-4 h-4 text-zinc-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                   <span>編輯</span>
                 </button>
-                <button type="button" data-copilot-user-action="retry:${mIdx}" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-[#f7f7f5] text-left">
+                <button type="button" data-copilot-user-action="retry:${mIdx}" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-[#F1F5F9] text-left">
                   <svg class="w-4 h-4 text-zinc-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
                   <span>重試</span>
                 </button>
@@ -17236,7 +17280,7 @@
                   ? `<span class="text-rose-700 font-medium truncate">❌ 失敗：${escapeHtml(b.error)}</span>`
                   : `<span class="font-medium text-zinc-800">${escapeHtml(b.usedKeyLabel || 'AI')}</span><span class="text-[10px] font-mono-num text-zinc-500 truncate">${escapeHtml(b.model || '')}</span><span class="text-[10px] font-mono-num ${(b.count || 0) > 0 ? 'text-emerald-700' : 'text-amber-700'}">→ ${b.count || 0} 筆</span>`;
                 return `
-                  <div class="p-1.5 rounded-lg bg-[#f7f7f5] hairline flex flex-wrap items-center justify-between gap-1.5">
+                  <div class="p-1.5 rounded-lg bg-[#F1F5F9] hairline flex flex-wrap items-center justify-between gap-1.5">
                     <div class="flex flex-wrap items-center gap-1 min-w-0">
                       ${thumbImg}
                       <span class="px-1.5 py-0.5 rounded bg-zinc-900 text-white text-[10px] font-mono-num">${escapeHtml(bTitle)}</span>
@@ -17282,7 +17326,7 @@
                       ? `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 text-[10px] font-medium shrink-0">失敗：${escapeHtml(a._err || '')}</span>`
                       : `<div class="flex items-center gap-1 shrink-0">${dupBadge}${editBtnHtml}<button type="button" data-copilot-run="${mIdx}:${aIdx}" class="px-2.5 py-1 rounded-md text-[11px] font-medium shrink-0 ${isDanger ? 'bg-rose-700 hover:bg-rose-800 text-white' : 'bg-zinc-900 hover:bg-zinc-800 text-white'}">${isDanger ? '確認刪除' : (a._isDuplicate ? '仍要新增' : '確認執行')}</button></div>`));
                 return `
-                  <div class="p-2 rounded-lg bg-[#f7f7f5] hairline flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                  <div class="p-2 rounded-lg bg-[#F1F5F9] hairline flex flex-wrap items-center justify-between gap-2 text-[11px]">
                     <div class="space-y-0.5 min-w-0">
                       <div class="text-zinc-800 leading-snug">${escapeHtml(describeAiAction(a))}</div>
                       ${batchTagHtml ? `<div>${batchTagHtml}</div>` : ''}
