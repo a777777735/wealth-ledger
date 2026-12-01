@@ -18,6 +18,7 @@ import {
   readRawConfig,
   trackPageErrors,
   todayISODate,
+  CFG_KEY,
 } from './helpers.js';
 
 const fixturePath = path.join(
@@ -910,5 +911,89 @@ test('24. 舊資料相容：無 kind 欄位的現金帳戶載入後視為銀行�
   expect(state.currentLocation).toBe('CN');
   expect(state.cashLowThreshold).toBe(5000);
   expect(state.cash[0].kind).toBe('bank');
+  expect(errors).toEqual([]);
+});
+
+test('25. 保險庫上鎖時加入新 Key 不需密碼：新 Key 明文存放，呼叫時 failover 跳過上鎖的加密 Key', async ({ page }) => {
+  const encKeyValue = 'enc1.dGVzdHNhbHQ.dGVzdGl2.dGVzdGNpcGhlcg';
+  const newKey = 'gsk-playwright-new-key-1234567890abcdef';
+  const errors = trackPageErrors(page);
+
+  // seed：1 組已加密 Key（mock enc1. 值）；全新分頁、未輸密碼，保險庫預設上鎖
+  await gotoApp(page, { seed: blankState() });
+  await page.evaluate(
+    ({ cfgKey, encEntryJson }) => {
+      let cfg = {};
+      try {
+        cfg = JSON.parse(localStorage.getItem(cfgKey) || '{}');
+      } catch (e) {
+        cfg = {};
+      }
+      cfg.aiKeys = [JSON.parse(encEntryJson)];
+      localStorage.setItem(cfgKey, JSON.stringify(cfg));
+    },
+    {
+      cfgKey: CFG_KEY,
+      encEntryJson: JSON.stringify({
+        id: 'aikey-e2e-locked',
+        label: 'Groq #1',
+        provider: 'groq',
+        model: 'qwen/qwen3.8-27b',
+        apiKey: encKeyValue,
+        baseUrl: '',
+        enabled: true,
+        _updatedAt: Date.now(),
+      }),
+    },
+  );
+  await page.reload();
+  await page.locator('.tab-btn[data-tab="overview"]').waitFor({ state: 'visible' });
+
+  // 攔截 /api/ai（同 test 20），記錄請求 JSON
+  let capturedAiRequest = null;
+  await page.route('**/api/ai', async (route) => {
+    capturedAiRequest = await route.request().postDataJSON();
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        ok: true,
+        provider: 'groq',
+        model: 'qwen/qwen3.8-27b',
+        text: '{"status":"ok"}',
+      }),
+    });
+  });
+
+  await goToTab(page, 'settings');
+  // 保險庫上鎖、舊 Key 顯示已加密存放
+  const banner = page.locator('#cfg-ai-vault-banner');
+  await expect(banner).toContainText('保險庫已上鎖');
+  await expect(page.locator('#cfg-ai-key-list')).toContainText('已加密存放');
+
+  // 不輸任何密碼，直接新增一組新 Key：必須成功加入輪替清單（舊版會跳提示並 return）
+  await page.locator('#cfg-ai-key').fill(newKey);
+  await page.locator('#btn-save-ai-cfg').click();
+  await expect(page.locator('#cfg-ai-key-list')).toContainText('Groq #2');
+  await expect(page.locator('#cfg-ai-key-list')).toContainText('gsk-••••cdef');
+
+  // 沒有輸入密碼、保險庫也沒有被解鎖：橫幅改為明文 Key 的「建議加密」提示，
+  // 而非「保險庫已解鎖」；新 Key 以明文存入，舊的加密 Key 保持 enc1. 密文
+  await expect(banner).toContainText('偵測到 1 組未加密 API Key');
+  await expect(banner).not.toContainText('保險庫已解鎖');
+  const rawCfg = await readRawConfig(page);
+  expect(rawCfg).toContain(newKey);
+  expect(rawCfg).toContain('enc1.');
+
+  // 走 AI 助理提問（池子呼叫）：上鎖的加密 Key 解密失敗被 failover 跳過，
+  // 實際打出去的請求用的是新 Key
+  await page.locator('#btn-ai-copilot-fab').click();
+  await expect(page.locator('#ai-copilot-drawer')).toBeVisible();
+  await page.locator('#ai-copilot-input').fill('我目前持有 0050 多少股？');
+  await page.locator('#btn-ai-copilot-send').click();
+  await expect.poll(() => capturedAiRequest, { timeout: 15000 }).not.toBeNull();
+  expect(capturedAiRequest.provider).toBe('groq');
+  expect(capturedAiRequest.apiKey).toBe(newKey);
+  await expect(page.locator('#ai-copilot-messages')).not.toContainText('皆失敗');
   expect(errors).toEqual([]);
 });
