@@ -180,7 +180,7 @@
 <body class="min-h-screen antialiased">
   <div class="min-h-screen flex flex-col lg:flex-row">
     <!-- Left App Sidebar (248px on desktop, top bar on mobile) -->
-    <aside class="lg:w-64 lg:shrink-0 bg-[#E9EFF4] hairline-b lg:border-b-0 lg:hairline-r flex flex-col justify-between lg:sticky lg:top-0 lg:h-screen">
+    <aside class="lg:w-64 lg:shrink-0 bg-[#E9EFF4] hairline-b lg:border-b-0 lg:hairline-r flex flex-col justify-between lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
       <div class="p-4 lg:p-5 space-y-5">
         <!-- Brand & Live Signature Dot -->
         <div class="flex items-center justify-between gap-3">
@@ -263,6 +263,10 @@
           <button type="button" data-tab="christmas" class="tab-btn btn-focus flex items-center gap-2.5 h-9 px-2.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors duration-150">
             <svg class="w-4 h-4 shrink-0 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l-5 7h3l-4 6h4l-3 4h10l-3-4h4l-4-6h3l-5-7z"/><path d="M12 20v2"/></svg>
             <span>3D 靜謐聖誕夜</span>
+          </button>
+          <button type="button" data-tab="barrage" class="tab-btn btn-focus flex items-center gap-2.5 h-9 px-2.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors duration-150">
+            <svg class="w-4 h-4 shrink-0 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>2D 光照彈幕</span>
           </button>
         </nav>
       </div>
@@ -2021,6 +2025,41 @@
                 </div>
                 <button id="xmas-btn-aurora" type="button" class="h-7 px-2.5 rounded-md text-xs bg-emerald-400/25 text-emerald-100 transition-colors" aria-pressed="true">極光：開</button>
                 <button id="xmas-btn-orbit" type="button" class="h-7 px-2.5 rounded-md text-xs bg-white/20 text-white transition-colors" aria-pressed="true">環繞：開</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab: 2D Real-time Lighting Barrage (Phaser v4.2.1 Procedural WebGL) -->
+        <section id="tab-barrage" class="tab-panel hidden space-y-6">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-semibold tracking-tight text-zinc-900">2D 實時光照彈幕</h2>
+              <p class="text-xs text-zinc-500 mt-1">Phaser v4.2.1 · setLighting 法線貼圖即時光照、AddEffectBloom 發光彈幕與爆炸粒子 · WASD / 方向鍵移動、空白鍵 / 滑鼠射擊</p>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] font-mono-num text-zinc-500">
+              <span id="barrage-stats-badge" class="px-2.5 py-1 rounded-full bg-white hairline">Phaser v4.2.1 · 0 圖檔</span>
+            </div>
+          </div>
+
+          <div id="barrage-stage" class="relative w-full h-[72vh] min-h-[500px] max-h-[820px] rounded-2xl overflow-hidden bg-[#0b1018] shadow-lg ring-1 ring-black/10 select-none">
+            <div id="barrage-canvas-host" class="w-full h-full flex items-center justify-center" aria-label="2D 實時光照彈幕遊戲畫布"></div>
+            <div id="barrage-loading" class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-slate-400">載入 Phaser v4.2.1 光照引擎中…</div>
+
+            <!-- Top-Right Quick Controls -->
+            <div class="pointer-events-none absolute top-3.5 right-4 flex flex-wrap items-center justify-end gap-1.5 z-10">
+              <div class="pointer-events-auto flex flex-wrap items-center justify-end gap-1.5">
+                <button id="barrage-btn-bloom" type="button" class="h-8 px-3 rounded-full bg-sky-400/25 hover:bg-sky-400/35 backdrop-blur-md border border-sky-300/30 text-xs text-sky-100 font-medium transition-colors" aria-pressed="true">Bloom 發光 (B)：開</button>
+                <button id="barrage-btn-cone" type="button" class="h-8 px-3 rounded-full bg-amber-400/25 hover:bg-amber-400/35 backdrop-blur-md border border-amber-300/30 text-xs text-amber-100 font-medium transition-colors" aria-pressed="true">戰術錐光 (L)：開</button>
+                <button id="barrage-btn-restart" type="button" class="h-8 px-3 rounded-full bg-slate-950/55 hover:bg-slate-900/75 backdrop-blur-md border border-white/15 text-xs text-slate-100 font-medium transition-colors">重開 (R)</button>
+                <button id="barrage-btn-fullscreen" type="button" class="h-8 px-3 rounded-full bg-slate-950/55 hover:bg-slate-900/75 backdrop-blur-md border border-white/15 text-xs text-slate-100 font-medium transition-colors">全螢幕</button>
+              </div>
+            </div>
+
+            <!-- Bottom-Left Control Hint -->
+            <div class="pointer-events-none absolute bottom-3.5 left-4 z-10">
+              <div class="px-3 py-1.5 rounded-xl bg-slate-950/50 backdrop-blur-md border border-white/10 text-[11px] text-slate-300">
+                WASD / ↑↓←→ 移動 · Space / J / 滑鼠左鍵（或觸控按住）射擊
               </div>
             </div>
           </div>
@@ -4084,6 +4123,113 @@
         }
       }
 
+      let barrageScriptLoading = false;
+      let barrageTabInitialized = false;
+      function syncBarrageHudButtons(state) {
+        const bloomBtn = document.getElementById('barrage-btn-bloom');
+        if (bloomBtn && state && typeof state.bloom === 'boolean') {
+          bloomBtn.textContent = state.bloom ? 'Bloom 發光 (B)：開' : 'Bloom 發光 (B)：關';
+          bloomBtn.setAttribute('aria-pressed', String(state.bloom));
+          bloomBtn.classList.toggle('bg-sky-400/25', state.bloom);
+          bloomBtn.classList.toggle('border-sky-300/30', state.bloom);
+          bloomBtn.classList.toggle('text-sky-100', state.bloom);
+          bloomBtn.classList.toggle('bg-slate-950/55', !state.bloom);
+          bloomBtn.classList.toggle('border-white/15', !state.bloom);
+          bloomBtn.classList.toggle('text-slate-300', !state.bloom);
+        }
+        const coneBtn = document.getElementById('barrage-btn-cone');
+        if (coneBtn && state && typeof state.cone === 'boolean') {
+          coneBtn.textContent = state.cone ? '戰術錐光 (L)：開' : '戰術錐光 (L)：關';
+          coneBtn.setAttribute('aria-pressed', String(state.cone));
+          coneBtn.classList.toggle('bg-amber-400/25', state.cone);
+          coneBtn.classList.toggle('border-amber-300/30', state.cone);
+          coneBtn.classList.toggle('text-amber-100', state.cone);
+          coneBtn.classList.toggle('bg-slate-950/55', !state.cone);
+          coneBtn.classList.toggle('border-white/15', !state.cone);
+          coneBtn.classList.toggle('text-slate-300', !state.cone);
+        }
+      }
+
+      function mountLumenBarrageIfReady() {
+        if (barrageTabInitialized || !window.LumenBarrage) return;
+        barrageTabInitialized = true;
+        const loadingEl = document.getElementById('barrage-loading');
+        if (loadingEl) loadingEl.classList.add('hidden');
+
+        window.LumenBarrage.mount('barrage-canvas-host', {
+          onStateChange: (st) => {
+            syncBarrageHudButtons(st);
+            const badge = document.getElementById('barrage-stats-badge');
+            if (badge && st) {
+              badge.textContent = st.webgl
+                ? 'Phaser v4.2.1 · WebGL RenderNodes · 0 圖檔'
+                : 'Phaser v4.2.1 · Canvas 備援 · 0 圖檔';
+            }
+          }
+        });
+
+        window.LumenBarrage.setActive(activeTab === 'barrage');
+
+        const bloomBtn = document.getElementById('barrage-btn-bloom');
+        if (bloomBtn) {
+          bloomBtn.addEventListener('click', () => {
+            if (window.LumenBarrage) window.LumenBarrage.toggleBloom();
+          });
+        }
+        const coneBtn = document.getElementById('barrage-btn-cone');
+        if (coneBtn) {
+          coneBtn.addEventListener('click', () => {
+            if (window.LumenBarrage) window.LumenBarrage.toggleConeLight();
+          });
+        }
+        const restartBtn = document.getElementById('barrage-btn-restart');
+        if (restartBtn) {
+          restartBtn.addEventListener('click', () => {
+            if (window.LumenBarrage) window.LumenBarrage.restart();
+          });
+        }
+        const fsBtn = document.getElementById('barrage-btn-fullscreen');
+        const stage = document.getElementById('barrage-stage');
+        if (fsBtn && stage) {
+          fsBtn.addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+              if (stage.requestFullscreen) stage.requestFullscreen().catch(() => {});
+            } else {
+              if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+            }
+          });
+        }
+      }
+
+      function initLumenBarrageTab(retryCount) {
+        const tries = typeof retryCount === 'number' ? retryCount : 0;
+        if (window.LumenBarrage) {
+          mountLumenBarrageIfReady();
+          return;
+        }
+        if (barrageScriptLoading) return;
+        barrageScriptLoading = true;
+        const loadingEl = document.getElementById('barrage-loading');
+        if (loadingEl) loadingEl.textContent = '載入 Phaser v4.2.1 光照引擎中…';
+        const scriptEl = document.createElement('script');
+        scriptEl.src = tries > 0 ? '/lumen-barrage.js?retry=' + tries : '/lumen-barrage.js';
+        scriptEl.async = true;
+        scriptEl.onload = () => {
+          barrageScriptLoading = false;
+          mountLumenBarrageIfReady();
+        };
+        scriptEl.onerror = () => {
+          scriptEl.remove();
+          barrageScriptLoading = false;
+          if (tries < 2) {
+            setTimeout(() => initLumenBarrageTab(tries + 1), 350);
+            return;
+          }
+          if (loadingEl) loadingEl.textContent = '載入遊戲引擎失敗，請重新整理頁面再試';
+        };
+        document.head.appendChild(scriptEl);
+      }
+
       function switchTab(tabName) {
         activeTab = tabName;
         document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
@@ -4110,6 +4256,13 @@
               musicBtn.classList.remove('bg-amber-400/25', 'border-amber-300/40');
             }
           }
+        }
+
+        if (tabName === 'barrage') {
+          initLumenBarrageTab();
+          if (window.LumenBarrage) window.LumenBarrage.setActive(true);
+        } else if (window.LumenBarrage) {
+          window.LumenBarrage.setActive(false);
         }
 
         renderAll();
@@ -18487,7 +18640,7 @@
         const params = new URLSearchParams(window.location.search);
         const orCode = (params.get('code') || '').trim();
         const tripCode = (params.get('trip') || '').trim().toUpperCase();
-        const sc = params.get('shortcut');
+        const sc = params.get('shortcut') || params.get('tab');
         if (orCode && sessionStorage.getItem('or_pkce_verifier')) {
           switchTab('settings');
           setTimeout(() => handleOpenRouterOAuthCallback(orCode), 200);
@@ -18499,6 +18652,8 @@
         } else if (sc === 'expense') { switchTab('expenses'); setTimeout(() => openRandomExpenseModal(null), 150); }
         else if (sc === 'reports') { switchTab('reports'); }
         else if (sc === 'migrate') { switchTab('migrate'); }
+        else if (sc === 'christmas') { switchTab('christmas'); }
+        else if (sc === 'barrage') { switchTab('barrage'); }
         else { switchTab(localStorage.getItem('wealth_skip_welcome') === '1' ? 'overview' : 'welcome'); }
       } catch (e) {}
 

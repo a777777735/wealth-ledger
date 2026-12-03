@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wealth-ledger-v16';
+const CACHE_NAME = 'wealth-ledger-v17';
 const ASSETS = [
   '/',
   '/index.html',
