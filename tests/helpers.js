@@ -1,9 +1,13 @@
 // E2E 共用工具（JavaScript）。
 //
 // 核心原則：測試結果不依賴即時市場價格。所有 /api/* 呼叫都在瀏覽器端攔截，
-// 回傳固定的假資料；測試斷言只圍繞畫面行為。唯一依賴的外部資源是 CDN 上的
-// Tailwind / Chart.js / SheetJS / Firebase（GitHub Actions runner 可連外網）。
+// 回傳固定的假資料；測試斷言只圍繞畫面行為。CDN 腳本（Tailwind / Chart.js /
+// SheetJS / Firebase）由 tests/fixtures/vendor/ 的本地原檔回應，不依賴外網
+//（本機沙箱的瀏覽器連不上 CDN：代理隧道通了但 TLS 交握逾時，curl 可通）。
 import { expect } from '@playwright/test';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export const STORAGE_KEY = 'personal_wealth_dashboard_v1';
 export const CFG_KEY = 'personal_wealth_dashboard_cfg_v1';
@@ -23,6 +27,34 @@ export function todayISODate() {
 
 // 攔截全部後端 API，回固定假資料（必須在 goto 之前註冊）
 export async function mockApiRoutes(page) {
+  // CDN 腳本改由本地原檔回應（見檔頭說明）：SRI 雜湊以原檔內容為準，保持一致。
+  const vendorDir = path.join(
+    path.dirname(fileURLToPath(import.meta.url)),
+    'fixtures',
+    'vendor',
+  );
+  const vendorRoutes = [
+    ['https://cdn.tailwindcss.com/3.4.17', 'tailwind-3.4.17.js', 'text/javascript'],
+    ['https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js', 'chart-4.4.1.umd.js', 'text/javascript'],
+    ['https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js', 'xlsx-0.18.5.full.js', 'text/javascript'],
+    ['https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js', 'firebase-app-10.12.2.js', 'text/javascript'],
+    ['https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js', 'firebase-auth-10.12.2.js', 'text/javascript'],
+    ['https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-firestore-compat.js', 'firebase-firestore-10.12.2.js', 'text/javascript'],
+  ];
+  for (const [url, file, contentType] of vendorRoutes) {
+    await page.route(url, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType,
+        body: fs.readFileSync(path.join(vendorDir, file)),
+      });
+    });
+  }
+  // Google Fonts 只影響字型：回空 CSS，避免字型檔請求失敗的雜訊。
+  await page.route('https://fonts.googleapis.com/css2*', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'text/css', body: '' });
+  });
+
   // 匯率：固定值，測試不依賴即時匯率
   await page.route('**/api/fx*', async (route) => {
     await route.fulfill({
