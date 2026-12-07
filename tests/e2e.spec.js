@@ -1003,6 +1003,84 @@ test('25. 保險庫上鎖時加入新 Key 不需密碼：新 Key 明文存放，
   expect(errors).toEqual([]);
 });
 
+test('27. 拍照批次同一批次固定用同一組 Key：2 張照片的兩次 /api/ai 都走首選 Key，不會各用不同模型', async ({
+  page,
+}) => {
+  const errors = trackPageErrors(page);
+  await gotoApp(page, { seed: blankState() });
+
+  // 放兩組 mock Key（不同供應商／模型），批次應固定走其中首選那組
+  await page.evaluate(
+    ({ cfgKey, entriesJson }) => {
+      let cfg = {};
+      try {
+        cfg = JSON.parse(localStorage.getItem(cfgKey) || '{}');
+      } catch (e) {
+        cfg = {};
+      }
+      cfg.aiKeys = JSON.parse(entriesJson);
+      localStorage.setItem(cfgKey, JSON.stringify(cfg));
+    },
+    {
+      cfgKey: CFG_KEY,
+      entriesJson: JSON.stringify([
+        { id: 'aikey-e2e-pin-1', label: 'Groq #1', provider: 'groq', model: 'llama-3.3-70b-versatile', apiKey: 'gsk-playwright-mock-key-pin-1', baseUrl: '', enabled: true, _updatedAt: Date.now() },
+        { id: 'aikey-e2e-pin-2', label: 'Mistral #2', provider: 'mistral', model: 'mistral-medium-latest', apiKey: 'mistral-playwright-mock-key-pin-2', baseUrl: '', enabled: true, _updatedAt: Date.now() },
+      ]),
+    },
+  );
+  await page.reload();
+  await page.locator('.tab-btn[data-tab="overview"]').waitFor({ state: 'visible' });
+
+  // 兩次 /api/ai 都回 1 筆不同明細，記錄每次請求走的供應商／模型
+  const seenRequests = [];
+  await page.route('**/api/ai', async (route) => {
+    const body = await route.request().postDataJSON();
+    seenRequests.push({ provider: body.provider, model: body.model });
+    const n = seenRequests.length;
+    const item = n === 1
+      ? { date: '2026-12-07', time: '', category: '餐飲美食', title: '蘋果', amount: 10.16, currency: 'CNY', account: '', note: '', confidence: 95 }
+      : { date: '2026-12-07', time: '', category: '餐飲美食', title: '雞蛋', amount: 20.06, currency: 'CNY', account: '', note: '', confidence: 95 };
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        ok: true,
+        provider: body.provider,
+        model: body.model,
+        text: JSON.stringify({ expenses: [item], order: null }),
+      }),
+    });
+  });
+
+  // 同 test 12：fixture 用純 ASCII 路徑
+  const pngPath = path.join(os.tmpdir(), 'wealth-ledger-tiny-27.png');
+  fs.writeFileSync(pngPath, Buffer.from(TINY_PNG_BASE64, 'base64'));
+
+  await goToTab(page, 'expenses');
+  await page.locator('#btn-photo-batch-expense').click();
+  await expect(page.locator('#modal-title')).toContainText('拍照批次');
+  const pickFile = async () => {
+    const [fc] = await Promise.all([
+      page.waitForEvent('filechooser'),
+      page.locator('label:has(#qpb-file-input)').click(),
+    ]);
+    await fc.setFiles(pngPath);
+  };
+  await pickFile();
+  await pickFile();
+  await page.locator('#btn-qpb-run-ai').click();
+  const rows = page.locator('#qpb-list-body > div');
+  await expect(rows).toHaveCount(2);
+
+  // 兩次請求都走同一組（首選 Groq #1），不是一張一個模型
+  expect(seenRequests).toHaveLength(2);
+  expect(seenRequests[0].provider).toBe('groq');
+  expect(seenRequests[1].provider).toBe('groq');
+  expect(seenRequests[0].model).toBe(seenRequests[1].model);
+  expect(errors).toEqual([]);
+});
+
 test('26. 拍照批次「合併為一筆」：同一訂單辨識出的 3 筆明細，合併後只剩 1 筆、金額取實付合計', async ({
   page,
 }) => {
