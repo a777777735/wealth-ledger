@@ -14351,11 +14351,13 @@
           `  "expenses": [{ "date": "YYYY-MM-DD", "time": "HH:MM（若圖片有顯示時間，無則空字串）", "category": "類別", "title": "品項", "amount": 數字, "currency": "TWD", "account": "帳戶", "note": "", "confidence": 0~100整數（你對本筆金額與品項辨識的信心度，字跡模糊或金額不確定時請誠實給低分） }],`,
           `  "incomes": [{ "date": "YYYY-MM-DD", "time": "HH:MM（無則空字串）", "category": "薪資收入|獎金|分潤|其他收入", "title": "項目", "amount": 數字, "currency": "TWD", "account": "帳戶", "note": "", "confidence": 0~100整數 }],`,
           `  "stocks": [{ "market": "TW|US|HK", "symbol": "代號", "name": "名稱", "shares": 股數, "avgCost": 均價, "currentPrice": 現價, "currency": "TWD|USD|HKD", "broker": "券商" }],`,
-          `  "cash": [{ "bank": "銀行或券商名", "currency": "TWD|USD|JPY|HKD|CNY", "amount": 餘額, "note": "" }]`,
+          `  "cash": [{ "bank": "銀行或券商名", "currency": "TWD|USD|JPY|HKD|CNY", "amount": 餘額, "note": "" }],`,
+          `  "order": { "store": "訂單店名／平台（如：盒馬 幸福城店，無則空字串）", "orderTotal": 數字（圖片顯示的實付合計／實付金額，無則 null）, "currency": "TWD" },`,
           `}`,
           `支出 category 必須從以下 15 類擇一：${ALL_EXPENSE_CATEGORIES.join('、')}。`,
           accounts.length ? `使用者帳戶名稱清單（僅在圖片中明確對應時填寫，否則留空字串）：${accounts.join('、')}。` : '',
           `若圖片顯示 ¥ / RMB / 淘寶 / 拼多多 / 京東，currency 請填 CNY；若為 NT$ / 台幣 請填 TWD。`,
+          `若圖片為購物訂單截圖，請同時回傳 order（店名與實付合計）；沒有顯示實付合計時 orderTotal 填 null，不要用明細加總猜測。`,
           `若圖片沒有顯示明確日期，請優先依「使用者補充說明」指定之年份／月份／日期填入（若只指定某月如 2026年10月，可填該月最後一日或 01 日）；若仍無日期則預設填 ${fbDate}。`,
           hint ? `【使用者補充說明（請務必優先遵守）】：\n${hint}` : '',
           `【嚴格防幻覺規則】：每一次請求皆為完全獨立辨識，只能擷取「本次附帶的這張圖片／內容中實際肉眼可見」的品項與金額，嚴禁編造、猜測或混入任何非本圖的資料；若圖片中無對應項目請回傳空陣列 []。金額一律用正數。`
@@ -15135,7 +15137,10 @@
               <div id="qpb-batch-stats-bar" class="hidden rounded-lg bg-[#F1F5F9] hairline p-2.5 space-y-1.5 text-[11px]"></div>
               <div class="flex items-center justify-between gap-2">
                 <div id="qpb-list-summary" class="text-xs font-mono-num text-zinc-700 font-medium"></div>
-                <button id="btn-qpb-add-row" type="button" class="text-xs font-medium text-zinc-700 hover:text-zinc-900">＋ 手動加一列</button>
+                <div class="flex items-center gap-2 shrink-0">
+                  ${isTrip ? '' : '<button id="btn-qpb-merge" type="button" class="text-xs font-medium text-zinc-700 hover:text-zinc-900">⤵ 合併為一筆</button>'}
+                  <button id="btn-qpb-add-row" type="button" class="text-xs font-medium text-zinc-700 hover:text-zinc-900">＋ 手動加一列</button>
+                </div>
               </div>
               <div class="max-h-80 overflow-y-auto rounded-lg hairline divide-y divide-zinc-900/[0.08] bg-white" id="qpb-list-body"></div>
             </div>
@@ -15472,6 +15477,70 @@
           });
         }
 
+        // 「合併為一筆」：把勾選的明細合成一列。金額優先取 AI 抓到的訂單實付合計
+        //（同一張訂單的各列 _orderTotal 相同時才用，否則用明細加總，避免優惠／運費被漏算）。
+        const btnMerge = document.getElementById('btn-qpb-merge');
+        if (btnMerge) {
+          btnMerge.addEventListener('click', () => {
+            const picked = batchItems.filter((x) => x.checked);
+            if (picked.length < 2) {
+              showToast('請先勾選至少 2 筆要合併的明細');
+              return;
+            }
+            const curs = [...new Set(picked.map((x) => x.currency || 'TWD'))];
+            if (curs.length > 1) {
+              showToast('勾選的明細幣別不一致，請分開合併');
+              return;
+            }
+            const kinds = [...new Set(picked.map((x) => x.kind))];
+            if (kinds.length > 1) {
+              showToast('支出與收入不能合併在同一筆');
+              return;
+            }
+            const cur = curs[0];
+            const isIncome = kinds[0] === 'income';
+            const orderTotals = [...new Set(picked.map((x) => x._orderTotal).filter((v) => Number.isFinite(v) && v > 0))];
+            const useOrderTotal = orderTotals.length === 1;
+            const sum = picked.reduce((a, x) => a + (Number(x.amount) || 0), 0);
+            const amount = useOrderTotal ? orderTotals[0] : Math.round(sum * 100) / 100;
+            const orderStores = [...new Set(picked.map((x) => (x._orderStore || '').trim()).filter(Boolean))];
+            const mostFrequent = (vals) => {
+              const m = new Map();
+              vals.forEach((v) => { if (v !== undefined && v !== null && v !== '') m.set(v, (m.get(v) || 0) + 1); });
+              let best = '';
+              let bestN = 0;
+              m.forEach((n, v) => { if (n > bestN) { bestN = n; best = v; } });
+              return best;
+            };
+            const detail = picked.map((x) => `${x.title || '(未命名)'} ${cur} ${(Number(x.amount) || 0).toFixed(2)}`).join('； ');
+            let note = `合併 ${picked.length} 筆：${detail}`;
+            if (useOrderTotal && Math.abs(amount - sum) > 0.009) {
+              note += `； 明細合計 ${cur} ${sum.toFixed(2)}，金額取訂單實付合計 ${cur} ${amount.toFixed(2)}`;
+            }
+            const merged = {
+              kind: isIncome ? 'income' : 'expense',
+              date: mostFrequent(picked.map((x) => x.date)) || todayISO(),
+              time: '',
+              category: mostFrequent(picked.map((x) => x.category)) || (isIncome ? '其他收入' : '餐飲美食'),
+              title: orderStores.length === 1 ? orderStores[0] : `合併${isIncome ? '收入' : '支出'}（${picked.length}筆）`,
+              currency: cur,
+              amount,
+              account: mostFrequent(picked.map((x) => x.account)) || defaultAccountForCurrency(cur),
+              note: note.slice(0, 500),
+              isDuplicate: false,
+              checked: true,
+              _batchIdx: picked[0]._batchIdx,
+              _batchTag: '合併',
+              _orderStore: orderStores.length === 1 ? orderStores[0] : '',
+              _orderTotal: useOrderTotal ? amount : null
+            };
+            batchItems = batchItems.filter((x) => !x.checked);
+            batchItems.push(merged);
+            renderQpbList();
+            showToast(`已合併 ${picked.length} 筆為一筆（${cur} ${amount.toFixed(2)}），提交前還可修改金額`);
+          });
+        }
+
         const fileInput = document.getElementById('qpb-file-input');
         const btnRunAi = document.getElementById('btn-qpb-run-ai');
         const statusEl = document.getElementById('qpb-status');
@@ -15584,6 +15653,12 @@
           const defParsed = parseDefaultAccVal(rawDefAcc);
           const keyLabel = resp.usedKeyLabel || resp.usedProvider || 'AI';
           const batchTag = totalBatches > 1 ? `第${bIdx + 1}張·${keyLabel}` : `${keyLabel}${resp.model ? ` (${resp.model})` : ''}`;
+          // 同一張訂單的店名與實付合計（AI 依提示回傳的 parsed.order）：先記在每列上，
+          // 合併時才能直接取實付合計，不必用明細加總猜（避免漏掉優惠／運費／包裝費）。
+          const ord = (parsed && parsed.order) || {};
+          const orderStore = typeof ord.store === 'string' ? ord.store.trim() : '';
+          const orderTotal = Number(ord.orderTotal);
+          const orderTotalVal = Number.isFinite(orderTotal) && orderTotal > 0 ? Math.round(orderTotal * 100) / 100 : null;
           let part = normalizeAiExtractedPayload(parsed, state).filter((x) => x.kind === 'expense' || x.kind === 'income');
           if (context === 'income') {
             part = part.map((x) => ({ ...x, kind: 'income' }));
@@ -15610,7 +15685,9 @@
             _batchTag: batchTag,
             _usedKeyId: resp.usedKeyId || '',
             _usedKeyLabel: keyLabel,
-            _usedModel: resp.model || ''
+            _usedModel: resp.model || '',
+            _orderStore: orderStore,
+            _orderTotal: orderTotalVal
           }));
         };
 
@@ -15741,7 +15818,7 @@
               const failCnt = qpbBatchesMeta.filter((b) => b.error).length;
               if (statusEl) {
                 statusEl.textContent = items.length > 0
-                  ? `✓ AI 辨識完成！共擷取 ${items.length} 筆${failCnt > 0 ? `（有 ${failCnt} 張失敗，可在下方點換組重辨識）` : '，可逐筆微調或針對個別照片換組重跑'}`
+                  ? `✓ AI 辨識完成！共擷取 ${items.length} 筆${failCnt > 0 ? `（有 ${failCnt} 張失敗，可在下方點換組重辨識）` : '，可逐筆微調或針對個別照片換組重跑'}，可勾選多筆明細後用「合併為一筆」`
                   : '未能辨識出任何交易明細，可點下方換組重辨識或補充說明後重試';
               }
               btnRunAi.textContent = '🔄 全部重新辨識';
