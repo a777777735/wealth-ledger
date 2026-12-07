@@ -1036,7 +1036,7 @@ test('27. 拍照批次同一批次固定用同一組 Key：2 張照片的兩次 
   const seenRequests = [];
   await page.route('**/api/ai', async (route) => {
     const body = await route.request().postDataJSON();
-    seenRequests.push({ provider: body.provider, model: body.model });
+    seenRequests.push(body);
     const n = seenRequests.length;
     const item = n === 1
       ? { date: '2026-12-07', time: '', category: '餐飲美食', title: '蘋果', amount: 10.16, currency: 'CNY', account: '', note: '', confidence: 95 }
@@ -1073,11 +1073,140 @@ test('27. 拍照批次同一批次固定用同一組 Key：2 張照片的兩次 
   const rows = page.locator('#qpb-list-body > div');
   await expect(rows).toHaveCount(2);
 
-  // 兩次請求都走同一組（首選 Groq #1），不是一張一個模型
-  expect(seenRequests).toHaveLength(2);
-  expect(seenRequests[0].provider).toBe('groq');
-  expect(seenRequests[1].provider).toBe('groq');
-  expect(seenRequests[0].model).toBe(seenRequests[1].model);
+  // 兩次逐張辨識都走同一組（首選 Groq #1），不是一張一個模型；
+  // 多張批次還會多一次純文字二次整理（不帶圖），一樣走同一組 Key
+  const imageRequests = seenRequests.filter((b) => Array.isArray(b.attachments) && b.attachments.length > 0);
+  expect(imageRequests).toHaveLength(2);
+  expect(imageRequests[0].provider).toBe('groq');
+  expect(imageRequests[1].provider).toBe('groq');
+  expect(imageRequests[0].model).toBe(imageRequests[1].model);
+  expect(seenRequests).toHaveLength(3);
+  expect(seenRequests[2].provider).toBe('groq');
+  expect(seenRequests[2].attachments || []).toHaveLength(0);
+  expect(errors).toEqual([]);
+});
+
+test('28. 拍照批次二次整理：2 張照片逐張辨識後，純文字再分析一次去重、統一店名與實付合計，合併直接取 190.97', async ({
+  page,
+}) => {
+  const errors = trackPageErrors(page);
+  await gotoApp(page, { seed: blankState() });
+
+  await page.evaluate(
+    ({ cfgKey, entriesJson }) => {
+      let cfg = {};
+      try {
+        cfg = JSON.parse(localStorage.getItem(cfgKey) || '{}');
+      } catch (e) {
+        cfg = {};
+      }
+      cfg.aiKeys = JSON.parse(entriesJson);
+      localStorage.setItem(cfgKey, JSON.stringify(cfg));
+    },
+    {
+      cfgKey: CFG_KEY,
+      entriesJson: JSON.stringify([
+        { id: 'aikey-e2e-pin-1', label: 'Groq #1', provider: 'groq', model: 'llama-3.3-70b-versatile', apiKey: 'gsk-playwright-mock-key-pin-1', baseUrl: '', enabled: true, _updatedAt: Date.now() },
+        { id: 'aikey-e2e-pin-2', label: 'Mistral #2', provider: 'mistral', model: 'mistral-medium-latest', apiKey: 'mistral-playwright-mock-key-pin-2', baseUrl: '', enabled: true, _updatedAt: Date.now() },
+      ]),
+    },
+  );
+  await page.reload();
+  await page.locator('.tab-btn[data-tab="overview"]').waitFor({ state: 'visible' });
+
+  // /api/ai 依「有沒有帶圖」分流：帶圖＝逐張辨識（按到達順序回兩組不同明細），
+  // 不帶圖＝二次整理（從 prompt 的編號清單動態解析，不依賴兩張圖的到達順序）
+  const seenRequests = [];
+  await page.route('**/api/ai', async (route) => {
+    const body = await route.request().postDataJSON();
+    seenRequests.push(body);
+    const hasImages = Array.isArray(body.attachments) && body.attachments.length > 0;
+    if (hasImages) {
+      const n = seenRequests.filter((b) => Array.isArray(b.attachments) && b.attachments.length > 0).length;
+      const items = n === 1
+        ? [
+            { date: '2026-12-07', time: '', category: '餐飲美食', title: '蘋果', amount: 10.16, currency: 'CNY', account: '', note: '', confidence: 95 },
+            { date: '2026-12-07', time: '', category: '餐飲美食', title: '雞蛋', amount: 20.06, currency: 'CNY', account: '', note: '', confidence: 95 },
+            { date: '2026-12-07', time: '', category: '餐飲美食', title: '有機小黃姜', amount: 11.28, currency: 'CNY', account: '', note: '', confidence: 95 },
+          ]
+        : [
+            { date: '2026-12-07', time: '', category: '餐飲美食', title: '小黃姜', amount: 11.28, currency: 'CNY', account: '', note: '', confidence: 95 },
+            { date: '2026-12-07', time: '', category: '餐飲美食', title: '藍莓', amount: 35.02, currency: 'CNY', account: '', note: '', confidence: 95 },
+          ];
+      const order = n === 1
+        ? { store: '盒馬 幸福城店', orderTotal: null, currency: 'CNY' }
+        : { store: '盒馬 幸福城店', orderTotal: 190.97, currency: 'CNY' };
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ ok: true, provider: body.provider, model: body.model, text: JSON.stringify({ expenses: items, order }) }),
+      });
+      return;
+    }
+    const promptText = String(body.prompt || '');
+    const parsedLines = [...promptText.matchAll(/^(\d+)\. \[第 \d+ 張\] (.+?) ([\d.]+) (CNY|TWD|HKD|USD)/gm)].map((m) => ({ idx: Number(m[1]), title: m[2].trim(), amount: Number(m[3]) }));
+    const dupIdx = [];
+    for (let i = 0; i < parsedLines.length; i++) {
+      for (let j = i + 1; j < parsedLines.length; j++) {
+        if (parsedLines[i].amount === parsedLines[j].amount && (parsedLines[i].title.includes(parsedLines[j].title) || parsedLines[j].title.includes(parsedLines[i].title))) dupIdx.push(parsedLines[j].idx);
+      }
+    }
+    const totals = [...promptText.matchAll(/該張實付合計：([\d.]+)/g)].map((m) => Number(m[1])).filter((v) => v > 0);
+    const storeMatch = promptText.match(/該張店家：([^｜\n]+)/);
+    const store = storeMatch ? storeMatch[1].trim() : '盒馬 幸福城店';
+    const consolidation = {
+      groups: [{ store, orderTotal: totals.length ? Math.max(...totals) : null, currency: 'CNY', indexes: parsedLines.map((l) => l.idx), note: '同一訂單' }],
+      duplicates: dupIdx,
+      summary: '二次整理：5 項 → 4 項，移除 1 筆重複（小黃姜）；確認同一訂單：盒馬 幸福城店，實付 190.97。',
+    };
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ ok: true, provider: body.provider, model: body.model, text: JSON.stringify(consolidation) }),
+    });
+  });
+
+  const pngPath = path.join(os.tmpdir(), 'wealth-ledger-tiny-28.png');
+  fs.writeFileSync(pngPath, Buffer.from(TINY_PNG_BASE64, 'base64'));
+
+  await goToTab(page, 'expenses');
+  await page.locator('#btn-photo-batch-expense').click();
+  await expect(page.locator('#modal-title')).toContainText('拍照批次');
+  const pickFile = async () => {
+    const [fc] = await Promise.all([
+      page.waitForEvent('filechooser'),
+      page.locator('label:has(#qpb-file-input)').click(),
+    ]);
+    await fc.setFiles(pngPath);
+  };
+  await pickFile();
+  await pickFile();
+  await page.locator('#btn-qpb-run-ai').click();
+  const rows = page.locator('#qpb-list-body > div');
+  await expect(rows).toHaveCount(5);
+  // 二次整理共 3 次 /api/ai（2 張逐張辨識＋1 次純文字整理），整理走同一組 Key、不帶圖
+  expect(seenRequests).toHaveLength(3);
+  expect(seenRequests[2].provider).toBe('groq');
+  expect(seenRequests[2].attachments || []).toHaveLength(0);
+  // 整理摘要顯示在統計列；重複那列（小黃姜）被取消勾選，其餘 4 筆仍勾選
+  await expect(page.locator('#qpb-batch-stats-bar')).toContainText('二次整理');
+  await expect(page.locator('#qpb-batch-stats-bar')).toContainText('實付 190.97');
+  const checkedBoxes = page.locator('#qpb-list-body input[data-qpb-field="checked"]:checked');
+  await expect(checkedBoxes).toHaveCount(4);
+  // 合併已勾選的 4 筆：店名與實付合計已統一，直接取 190.97；
+  // 未勾選的重複列會留在清單裡（不提交），合併列附加在最後
+  await page.locator('#btn-qpb-merge').click();
+  await expect(rows).toHaveCount(2);
+  const mergedRow = rows.last();
+  const mergedAmount = await mergedRow.locator('input[data-qpb-field="amount"]').inputValue();
+  expect(Number(mergedAmount)).toBe(190.97);
+  const mergedTitle = await mergedRow.locator('input[data-qpb-field="title"]').inputValue();
+  expect(mergedTitle).toBe('盒馬 幸福城店');
+  await page.locator('#modal-form button[type="submit"]').click();
+  const state = await readState(page);
+  expect(state.randomExpenses).toHaveLength(1);
+  expect(state.randomExpenses[0].amount).toBe(190.97);
+  expect(state.randomExpenses[0].title).toBe('盒馬 幸福城店');
   expect(errors).toEqual([]);
 });
 
