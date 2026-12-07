@@ -13023,7 +13023,11 @@
         });
       }
 
-      async function callAiEndpoint({ systemPrompt, prompt, attachments = [], expectJson = true, onProgress = null, avoidKeyId = '' }) {
+      // 候選 Key 排序（供 callAiEndpoint 與拍照批次共用）：回傳 { candidates, skippedCooldownLabels }。
+      // 排序規則：冷卻中的 Key 最後、被要求避開的次之、健康的優先；健康的再按忙碌程度（busyCount）
+      // 與原始順序排。pinKeyId：指定整批固定先走的 Key（健康時排到最前，失敗時照常往下 failover），
+      // 用來讓同一批次的多張照片由同一模型辨識，結果格式與店名寫法一致。
+      function rankAiKeyCandidates({ attachments = [], avoidKeyId = '', pinKeyId = '' } = {}) {
         const keys = ensureAiKeysPool().filter((k) => k.enabled !== false);
         const cfApproved = Boolean(aiServerKeyStatus.cloudflare && cfAiAccessState && cfAiAccessState.allowed);
         const cfFallback = {
@@ -13074,16 +13078,24 @@
         // 1. Prefer healthy, non-avoided keys
         // 2. Among healthy keys, prefer idle keys (busyCount === 0) so multi-image tasks spread across multiple keys in parallel;
         //    if only 1 key is healthy, withAiKeyConcurrencyGate queues them safely without 429 collisions!
+        // 3. pinKeyId（同一批次固定）:健康的被釘選 Key 排到最前；冷卻中的照常排最後，不硬釘。
         const scored = rawCandidates.map((k, origIdx) => {
           const cdSec = getAiKeyCooldownRemainingSec(k.id);
           const isAvoided = Boolean(avoidKeyId && k.id === avoidKeyId && rawCandidates.length > 1);
           const busy = aiKeyBusyCountMap[k.id || 'default'] || 0;
-          const tier = cdSec > 0 ? 2 : (isAvoided ? 1 : 0);
+          let tier = cdSec > 0 ? 2 : (isAvoided ? 1 : 0);
+          if (pinKeyId && k.id === pinKeyId && tier === 0) tier = -1;
           return { k, origIdx, tier, busy, cdSec };
         });
         scored.sort((a, b) => (a.tier - b.tier) || (a.busy - b.busy) || (a.origIdx - b.origIdx));
-        const candidates = scored.map((s) => s.k);
-        const skippedCooldownLabels = scored.filter((s) => s.tier === 2).map((s) => s.k.label || s.k.provider);
+        return {
+          candidates: scored.map((s) => s.k),
+          skippedCooldownLabels: scored.filter((s) => s.tier === 2).map((s) => s.k.label || s.k.provider)
+        };
+      }
+
+      async function callAiEndpoint({ systemPrompt, prompt, attachments = [], expectJson = true, onProgress = null, avoidKeyId = '', pinKeyId = '' }) {
+        const { candidates, skippedCooldownLabels } = rankAiKeyCandidates({ attachments, avoidKeyId, pinKeyId });
 
         const errors = [];
         for (let i = 0; i < candidates.length; i++) {
@@ -15758,11 +15770,15 @@
             try {
               // 1 image = 1 independent task so every single photo is guaranteed to be recognized
               const chunks = stagedImgs.length ? stagedImgs.map((im) => [im]) : [[]];
+              // 同一批次固定用同一組 Key：先排一次序取首選當整批的固定 Key，各張都先走這組、
+              // 失敗才逐張 failover；否則多張會被不同模型辨識，店名與格式各說各話、無法合併對帳。
+              const batchPinKeyId = (rankAiKeyCandidates({ attachments: stagedImgs.map((im) => ({ mimeType: im.mimeType })) }).candidates[0] || {}).id || '';
               const settled = await Promise.allSettled(chunks.map((chunk, idx) => callAiEndpoint({
                 systemPrompt: '你是精準的繁體中文財務收據、發票、月統計表、薪資條與帳單截圖辨識專家，只回傳合法 JSON。',
                 prompt: buildExtractionPrompt('transactions', userHint, fallbackDate),
                 attachments: chunk.map((im) => ({ mimeType: im.mimeType, base64: im.base64 })),
                 expectJson: true,
+                pinKeyId: batchPinKeyId,
                 onProgress: (p) => {
                   if (statusEl && p && p.message) {
                     statusEl.textContent = chunks.length > 1 ? `[第 ${idx + 1}/${chunks.length} 張] ${p.message}` : p.message;
