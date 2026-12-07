@@ -5,6 +5,7 @@
 // 測試只斷言畫面行為：列表出現、徽章出現、localStorage 寫入、彈窗流程。
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -455,7 +456,10 @@ test('12. 照片上傳：AI 助理點 label 會開出檔案選擇器，選檔後
   const errors = trackPageErrors(page);
   await gotoApp(page, { seed: blankState() });
 
-  const pngPath = test.info().outputPath('tiny.png');
+  // 注意：fixture 必須用純 ASCII 路徑。本機沙箱的 Chromium（headless shell）
+  // 經 CDP 讀取中文檔名會靜默失敗（setFiles 不報錯、input 拿不到檔案、無 change 事件），
+  // 而 test.info().outputPath 會帶中文測試標題，所以改寫到 os.tmpdir()。
+  const pngPath = path.join(os.tmpdir(), 'wealth-ledger-tiny-12.png');
   fs.writeFileSync(pngPath, Buffer.from(TINY_PNG_BASE64, 'base64'));
 
   await page.locator('#btn-ai-copilot-fab').click();
@@ -480,7 +484,8 @@ test('13. 照片上傳：搬家、拍照批次、記帳照片三處點 label 都
   const errors = trackPageErrors(page);
   await gotoApp(page, { seed: blankState() });
 
-  const pngPath = test.info().outputPath('tiny.png');
+  // 同 test 12：fixture 用純 ASCII 路徑（中文 outputPath 會讓瀏覽器讀檔靜默失敗）
+  const pngPath = path.join(os.tmpdir(), 'wealth-ledger-tiny-13.png');
   fs.writeFileSync(pngPath, Buffer.from(TINY_PNG_BASE64, 'base64'));
   const pickFile = async (labelSelector) => {
     const [fc] = await Promise.all([
@@ -995,5 +1000,99 @@ test('25. 保險庫上鎖時加入新 Key 不需密碼：新 Key 明文存放，
   expect(capturedAiRequest.provider).toBe('groq');
   expect(capturedAiRequest.apiKey).toBe(newKey);
   await expect(page.locator('#ai-copilot-messages')).not.toContainText('皆失敗');
+  expect(errors).toEqual([]);
+});
+
+test('26. 拍照批次「合併為一筆」：同一訂單辨識出的 3 筆明細，合併後只剩 1 筆、金額取實付合計', async ({
+  page,
+}) => {
+  const errors = trackPageErrors(page);
+  await gotoApp(page, { seed: blankState() });
+
+  // 先放一組 mock API Key（否則辨識前會被擋下），再攔截 /api/ai 回固定辨識結果：
+  // 同一張盒馬訂單的 3 件商品（明細合計 CNY 65.24）＋ order 實付合計 CNY 190.97
+  await page.evaluate(
+    ({ cfgKey, entryJson }) => {
+      let cfg = {};
+      try {
+        cfg = JSON.parse(localStorage.getItem(cfgKey) || '{}');
+      } catch (e) {
+        cfg = {};
+      }
+      cfg.aiKeys = [JSON.parse(entryJson)];
+      localStorage.setItem(cfgKey, JSON.stringify(cfg));
+    },
+    {
+      cfgKey: CFG_KEY,
+      entryJson: JSON.stringify({
+        id: 'aikey-e2e-merge',
+        label: 'Groq #1',
+        provider: 'groq',
+        model: 'llama-3.3-70b-versatile',
+        apiKey: 'gsk-playwright-mock-key-merge',
+        baseUrl: '',
+        enabled: true,
+        _updatedAt: Date.now(),
+      }),
+    },
+  );
+  await page.reload();
+  await page.locator('.tab-btn[data-tab="overview"]').waitFor({ state: 'visible' });
+
+  await page.route('**/api/ai', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        ok: true,
+        provider: 'groq',
+        model: 'llama-3.3-70b-versatile',
+        text: JSON.stringify({
+          expenses: [
+            { date: '2026-12-07', time: '', category: '餐飲美食', title: '蘋果', amount: 10.16, currency: 'CNY', account: '', note: '', confidence: 95 },
+            { date: '2026-12-07', time: '', category: '餐飲美食', title: '雞蛋', amount: 20.06, currency: 'CNY', account: '', note: '', confidence: 95 },
+            { date: '2026-12-07', time: '', category: '餐飲美食', title: '藍莓', amount: 35.02, currency: 'CNY', account: '', note: '', confidence: 95 },
+          ],
+          order: { store: '盒馬 幸福城店', orderTotal: 190.97, currency: 'CNY' },
+        }),
+      }),
+    });
+  });
+
+  // 同 test 12：fixture 用純 ASCII 路徑
+  const pngPath = path.join(os.tmpdir(), 'wealth-ledger-tiny-26.png');
+  fs.writeFileSync(pngPath, Buffer.from(TINY_PNG_BASE64, 'base64'));
+
+  await goToTab(page, 'expenses');
+  await page.locator('#btn-photo-batch-expense').click();
+  await expect(page.locator('#modal-title')).toContainText('拍照批次');
+  const [fc] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    page.locator('label:has(#qpb-file-input)').click(),
+  ]);
+  await fc.setFiles(pngPath);
+  await page.locator('#btn-qpb-run-ai').click();
+  const rows = page.locator('#qpb-list-body > div');
+  await expect(rows).toHaveCount(3);
+
+  // 3 筆全勾合併成 1 筆：金額取訂單實付合計 190.97（不是明細合計 65.24），標題取店名
+  await page.locator('#btn-qpb-merge').click();
+  await expect(rows).toHaveCount(1);
+  await expect(
+    page.locator('#qpb-list-body input[data-qpb-field="amount"]').first(),
+  ).toHaveValue('190.97');
+  await expect(
+    page.locator('#qpb-list-body input[data-qpb-field="title"]').first(),
+  ).toHaveValue('盒馬 幸福城店');
+  await expect(
+    page.locator('#qpb-list-body input[data-qpb-field="note"]').first(),
+  ).toHaveValue(/明細合計 CNY 65\.24，金額取訂單實付合計 CNY 190\.97/);
+
+  // 提交後只寫入 1 筆支出
+  await page.locator('#modal-form button[type="submit"]').click();
+  const state = await readState(page);
+  expect(state.randomExpenses).toHaveLength(1);
+  expect(state.randomExpenses[0].amount).toBe(190.97);
+  expect(state.randomExpenses[0].title).toBe('盒馬 幸福城店');
   expect(errors).toEqual([]);
 });
