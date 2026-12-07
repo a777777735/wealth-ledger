@@ -15295,6 +15295,7 @@
         };
 
         let qpbBatchesMeta = []; // [{ batchIdx, imgs, usedKeyId, usedKeyLabel, model, count, error }]
+        let qpbConsolidateSummary = ''; // 二次整理（多張合併對帳）後給使用者的摘要，顯示在批次統計列
 
         const renderQpbBatchStats = () => {
           const bar = document.getElementById('qpb-batch-stats-bar');
@@ -15305,6 +15306,7 @@
           }
           bar.classList.remove('hidden');
           bar.innerHTML = `<div class="font-medium text-zinc-700">🤖 各張照片獨立辨識模組與單張重跑（每張獨立辨識不漏單，若某張結果不理想可單獨換組重跑）：</div>` +
+            (qpbConsolidateSummary ? `<div class="rounded-md bg-emerald-50 hairline px-2.5 py-1.5 text-emerald-800">🧾 二次整理：${escapeHtml(qpbConsolidateSummary)}</div>` : '') +
             qpbBatchesMeta.map((b, bIdx) => {
               const imgRange = qpbBatchesMeta.length > 1 ? `第 ${bIdx + 1}/${qpbBatchesMeta.length} 張` : `第 1 張`;
               const thumbImg = b.imgs && b.imgs[0] && b.imgs[0].previewUrl
@@ -15730,6 +15732,11 @@
               const newPart = normalizeQpbBatchItems(parsed, bIdx, qpbBatchesMeta.length, resp);
               const keptOther = batchItems.filter((it) => it._batchIdx !== bIdx);
               batchItems = [...keptOther, ...newPart].toSorted((a, b) => (a._batchIdx ?? 0) - (b._batchIdx ?? 0));
+              // 單張重跑後清單變了，舊的二次整理結論作廢：多張時再整理一次，否則清空摘要。
+              qpbConsolidateSummary = '';
+              if (stagedImgs.length > 1 && batchItems.length > 0) {
+                qpbConsolidateSummary = applyQpbConsolidation(batchItems, await consolidateQpbBatch(batchItems, resp.usedKeyId || ''));
+              }
               qpbBatchesMeta[bIdx] = {
                 ...meta,
                 usedKeyId: resp.usedKeyId || '',
@@ -15739,7 +15746,7 @@
                 error: ''
               };
               renderQpbList();
-              if (statusEl) statusEl.textContent = `✓ 第 ${bIdx + 1} 張已由「${qpbBatchesMeta[bIdx].usedKeyLabel} (${qpbBatchesMeta[bIdx].model})」重新辨識完成（共 ${newPart.length} 筆）`;
+              if (statusEl) statusEl.textContent = `✓ 第 ${bIdx + 1} 張已由「${qpbBatchesMeta[bIdx].usedKeyLabel} (${qpbBatchesMeta[bIdx].model})」重新辨識完成（共 ${newPart.length} 筆）${qpbConsolidateSummary ? `；${qpbConsolidateSummary}` : ''}`;
               showToast(`第 ${bIdx + 1} 張已重新辨識（${qpbBatchesMeta[bIdx].usedKeyLabel}）`);
             } catch (err) {
               qpbBatchesMeta[bIdx] = { ...meta, error: err.message || '辨識失敗' };
@@ -15750,6 +15757,63 @@
               btn.textContent = origText;
             }
           });
+        }
+
+        // 二次整理：多張照片逐張辨識完後，再用同一組 AI 對「全部結果」做一次對帳分析。
+        // 逐張辨識各自為政時常出現：同一商品在上下圖重疊處重複、店名各說各話、
+        // 憑空多出實付合計。二次整理只用純文字（不重傳圖片）再分析一次，
+        // 回傳分組（同一訂單歸一組）、重複項目、以及給使用者的摘要；
+        // 失敗或格式不符時回傳 null，保留逐張辨識的原始結果，不擋流程。
+        async function consolidateQpbBatch(items, pinKeyId) {
+          if (!Array.isArray(items) || items.length === 0) return null;
+          const lines = items.map((it, i) => {
+            const store = String(it._orderStore || '').trim();
+            const total = it._orderTotal != null && Number(it._orderTotal) > 0 ? Number(it._orderTotal) : null;
+            return `${i}. [第 ${(it._batchIdx ?? 0) + 1} 張] ${it.title || '（無品名）'} ${Number(it.amount || 0)} ${it.currency || ''} ${it.date || ''}${store ? `｜該張店家：${store}` : ''}${total != null ? `｜該張實付合計：${total}` : ''}`;
+          });
+          const prompt = `你是帳務對帳專家。以下是一次拍照批次裡多張照片「逐張獨立辨識」後合併的明細清單（已按照片順序編號），以及每張照片各自讀到的店家與實付合計。請再分析一次，把多張結果整理成給使用者的對帳結論，只回傳合法 JSON，不要多寫解釋。\n\n規則：\n1. 同一張訂單被切成多張截圖時，上一張底部被切一半的商品＝下一張頂部那個商品，只保留一次，其餘列入 duplicates（用清單編號）。\n2. 店名以多數／最完整的那個為準；不同張讀出不同店名時，先判斷是否為同一張訂單（明細重疊、金額連續），是就統一為一個店名。\n3. 實付合計只有在「與該組明細加總對得上（允許包裝費等小額差異）」或「圖上明確寫著該店該訂單的實付合計」時才採用；對不上的數字一律捨棄、不得採用、不得編造。\n4. 各張確實是不同訂單（不同店、明細無重疊）時，分成多組，不要硬併成一組。\n5. summary 用繁體中文一句話寫給使用者看，說明共幾項、去重幾筆、確認為幾筆訂單、店名與實付合計。\n\n清單：\n${lines.join('\n')}\n\n只回傳此 JSON：{"groups":[{"store":"店名","orderTotal":190.97 或 null,"currency":"CNY","indexes":[0,1,2],"note":"同一訂單"}],"duplicates":[3],"summary":"二次整理：19 項 → 18 項，移除 1 筆重複；確認同一訂單：盒馬 幸福城店，實付 190.97。"}`;
+          try {
+            const resp = await callAiEndpoint({
+              systemPrompt: '你是精準的繁體中文帳務對帳專家，只回傳合法 JSON。',
+              prompt,
+              attachments: [],
+              expectJson: true,
+              pinKeyId: pinKeyId || ''
+            });
+            const parsed = extractJsonFromAiText(resp.text);
+            if (!parsed || !Array.isArray(parsed.groups) || !Array.isArray(parsed.duplicates)) return null;
+            return parsed;
+          } catch (e) {
+            return null;
+          }
+        }
+
+        // 把二次整理的結論套用到明細列上：重複列取消勾選（不刪除，使用者可再勾回）、
+        // 各組統一店名與實付合計（對不上的實付合計會被設為 null，合併時就不會誤取）。
+        // 回傳給使用者的摘要字串，失敗或無有效結論時回傳 ''。
+        function applyQpbConsolidation(items, result) {
+          if (!result) return '';
+          const inRange = (n) => Number.isInteger(n) && n >= 0 && n < items.length;
+          let applied = false;
+          (result.duplicates || []).forEach((idx) => {
+            if (!inRange(idx)) return;
+            items[idx].isDuplicate = true;
+            items[idx].checked = false;
+            applied = true;
+          });
+          (result.groups || []).forEach((g) => {
+            if (!g || !Array.isArray(g.indexes) || g.indexes.length === 0) return;
+            const store = String(g.store || '').trim();
+            const total = g.orderTotal != null && Number(g.orderTotal) > 0 ? Math.round(Number(g.orderTotal) * 100) / 100 : null;
+            g.indexes.forEach((idx) => {
+              if (!inRange(idx)) return;
+              if (store) items[idx]._orderStore = store;
+              items[idx]._orderTotal = total;
+              applied = true;
+            });
+          });
+          if (!applied) return '';
+          return String(result.summary || '').trim();
         }
 
         if (btnRunAi) {
@@ -15788,6 +15852,7 @@
               let items = [];
               const seenBatchKeys = new Set();
               qpbBatchesMeta = [];
+              qpbConsolidateSummary = '';
               settled.forEach((entry, bIdx) => {
                 if (entry.status !== 'fulfilled') {
                   qpbBatchesMeta.push({
@@ -15829,12 +15894,19 @@
                   error: ''
                 });
               });
+              // 多張照片：逐張辨識完再用同一組 AI 對全部結果二次整理（去重、對帳、統一店名與實付合計），
+              // 整理結果呈現在批次統計列；二次整理失敗時保留逐張辨識的原始結果。
+              if (stagedImgs.length > 1 && items.length > 0) {
+                if (statusEl) statusEl.textContent = `✓ AI 辨識完成！共擷取 ${items.length} 筆，正在二次整理多張結果（去重、對帳、統一店名與實付合計）…`;
+                const consolidated = await consolidateQpbBatch(items, batchPinKeyId);
+                qpbConsolidateSummary = applyQpbConsolidation(items, consolidated);
+              }
               batchItems = items;
               renderQpbList();
               const failCnt = qpbBatchesMeta.filter((b) => b.error).length;
               if (statusEl) {
                 statusEl.textContent = items.length > 0
-                  ? `✓ AI 辨識完成！共擷取 ${items.length} 筆${failCnt > 0 ? `（有 ${failCnt} 張失敗，可在下方點換組重辨識）` : '，可逐筆微調或針對個別照片換組重跑'}，可勾選多筆明細後用「合併為一筆」`
+                  ? `✓ AI 辨識完成！共擷取 ${items.length} 筆${qpbConsolidateSummary ? `；${qpbConsolidateSummary}` : ''}${failCnt > 0 ? `（有 ${failCnt} 張失敗，可在下方點換組重辨識）` : '，可逐筆微調或針對個別照片換組重跑'}，可勾選多筆明細後用「合併為一筆」`
                   : '未能辨識出任何交易明細，可點下方換組重辨識或補充說明後重試';
               }
               btnRunAi.textContent = '🔄 全部重新辨識';
