@@ -8795,12 +8795,35 @@
         return { inv, principal, cycleMonths, minRate, maxRate, perMin, perMax, perAvg };
       }
 
+      // 該專案最近一筆當期收益（payout）的次別／說明；沒有或全是空的回傳 ''。
+      // 新增當期收益時以它為基準往後推一期，而不是用入帳日期反推。
+      function latestPayoutStageLabel(invId) {
+        const logs = (state.investmentLogs || [])
+          .map((l, idx) => ({ l, idx }))
+          .filter(({ l }) => l.investmentId === invId && l.eventType === 'payout' && String(l.stageLabel || '').trim());
+        if (!logs.length) return '';
+        logs.sort((a, b) => {
+          const da = String(a.l.date || '');
+          const db = String(b.l.date || '');
+          if (da !== db) return db.localeCompare(da);
+          return b.idx - a.idx;
+        });
+        return String(logs[0].l.stageLabel || '').trim();
+      }
+
       function nextInvStageLabel(invId, eventType, dateVal = todayISO()) {
         const count = (state.investmentLogs || []).filter((l) => l.investmentId === invId && l.eventType === eventType).length + 1;
         if (eventType === 'invest') return `第 ${count} 次投入`;
         if (eventType === 'withdraw') return `第 ${count} 次撤資`;
         if (eventType === 'settle') return '全額結算出場';
         const { cycleMonths } = getInvEstimateMeta(invId);
+        // 當期收益：參考上次的次別／說明往後推一期，不用入帳日期反推；
+        // 沒有上次紀錄時才退回用入帳日期推估。
+        const prevStage = latestPayoutStageLabel(invId);
+        if (prevStage) {
+          const next = incrementStageLabel(prevStage, cycleMonths);
+          if (next) return next;
+        }
         return defaultPayoutLabelForDate(dateVal, cycleMonths);
       }
 
@@ -9220,11 +9243,15 @@
         const estBar = document.getElementById('batch-inv-estimate-bar');
         const container = document.getElementById('batch-inv-rows');
 
-        const formatBatchInvStage = (eventType, seq, dateVal, cycleMonths) => {
+        const formatBatchInvStage = (eventType, seq, dateVal, cycleMonths, prevPayoutStage = '') => {
           if (eventType === 'invest') return `第 ${seq} 次投入`;
           if (eventType === 'withdraw') return `第 ${seq} 次撤資`;
           if (eventType === 'settle') return '全額結算出場';
-          return defaultPayoutLabelForDate(dateVal, cycleMonths);
+          // 當期收益：參考上次的次別／說明往後推一期，不用該列入帳日期反推；
+          // 沒有上次紀錄時才退回用入帳日期推估。
+          return prevPayoutStage
+            ? incrementStageLabel(prevPayoutStage, cycleMonths)
+            : defaultPayoutLabelForDate(dateVal, cycleMonths);
         };
 
         const syncBatchInvMeta = () => {
@@ -9243,6 +9270,9 @@
               baseCounts[l.eventType] += 1;
             }
           });
+          // 當期收益的次別／說明逐列參考上次：第一列參考既有紀錄的最後一筆，
+          // 之後每一列參考上一列（含手動改過的），不用各列入帳日期反推。
+          let prevPayoutStage = latestPayoutStageLabel(invId);
           container.querySelectorAll('.batch-inv-row').forEach((row) => {
             const dateEl = row.querySelector('.bi-date');
             const typeEl = row.querySelector('.bi-type');
@@ -9251,7 +9281,10 @@
             const t = typeEl ? typeEl.value : 'invest';
             baseCounts[t] = (baseCounts[t] || 0) + 1;
             if (stageEl && stageEl.dataset.manual !== '1') {
-              stageEl.value = formatBatchInvStage(t, baseCounts[t], dateEl ? dateEl.value : todayISO(), meta.cycleMonths);
+              stageEl.value = formatBatchInvStage(t, baseCounts[t], dateEl ? dateEl.value : todayISO(), meta.cycleMonths, prevPayoutStage);
+            }
+            if (t === 'payout' && stageEl && stageEl.value.trim()) {
+              prevPayoutStage = stageEl.value.trim();
             }
             if (amtEl) {
               amtEl.placeholder = (t === 'payout' && meta.perMax > 0)
