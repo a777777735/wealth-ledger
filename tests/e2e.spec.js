@@ -1378,3 +1378,49 @@ test('30. 實體投資批次補登：當期收益次別逐列參考上次往後�
   await expect(rows.nth(3).locator('.bi-stage')).toHaveValue('2026-12 分潤');
   expect(errors).toEqual([]);
 });
+
+test('31. 現金帳戶改預設扣款：上方幣別卡與新增支出預設帳戶立即跟著變（TWD 與 CNY）', async ({
+  page,
+}) => {
+  const errors = trackPageErrors(page);
+  await gotoApp(page, {
+    seed: blankState({
+      currentLocation: 'TW',
+      cash: [
+        { id: 'cash-twd-1', bank: '國泰世華', currency: 'TWD', amount: 100000, kind: 'bank', isDefaultDebit: true, note: '' },
+        { id: 'cash-twd-2', bank: '台新銀行', currency: 'TWD', amount: 50000, kind: 'bank', isDefaultDebit: false, note: '' },
+        { id: 'cash-cny-1', bank: '招商銀行', currency: 'CNY', amount: 20000, kind: 'bank', isDefaultDebit: true, note: '' },
+        { id: 'cash-cny-2', bank: '工商銀行', currency: 'CNY', amount: 10000, kind: 'bank', isDefaultDebit: false, note: '' },
+      ],
+    }),
+  });
+
+  await goToTab(page, 'cash');
+  const pills = page.locator('#cash-currency-pills');
+  await expect(pills).toContainText('⭐ 預設扣款：國泰世華');
+  await expect(pills).toContainText('⭐ 預設扣款：招商銀行');
+
+  // TWD：改設台新銀行為預設，上方幣別卡立即更新
+  await page.locator('button[data-action="set-default-cash"][data-id="cash-twd-2"]').click();
+  await expect(pills).toContainText('⭐ 預設扣款：台新銀行');
+  await expect(pills).not.toContainText('⭐ 預設扣款：國泰世華');
+
+  // 新增支出預設帳戶跟著變成台新銀行
+  await goToTab(page, 'expenses');
+  await page.locator('#btn-add-random-exp').click();
+  await expect(page.locator('#modal-form select[name="accountSelect"]')).toHaveValue('台新銀行');
+  await page.locator('#btn-modal-cancel').click();
+
+  // CNY（所在地台灣）：改設工商銀行為預設，上方幣別卡也要立即更新
+  await goToTab(page, 'cash');
+  await page.locator('button[data-action="set-default-cash"][data-id="cash-cny-2"]').click();
+  await expect(pills).toContainText('⭐ 預設扣款：工商銀行');
+  await expect(pills).not.toContainText('⭐ 預設扣款：招商銀行');
+
+  // 新增支出切到 CNY，預設帳戶是工商銀行
+  await goToTab(page, 'expenses');
+  await page.locator('#btn-add-random-exp').click();
+  await page.locator('#modal-form select[name="currency"]').selectOption('CNY');
+  await expect(page.locator('#modal-form select[name="accountSelect"]')).toHaveValue('工商銀行');
+  expect(errors).toEqual([]);
+});
