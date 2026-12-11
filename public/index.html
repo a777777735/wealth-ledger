@@ -1689,7 +1689,7 @@
           <div class="bg-white rounded-xl p-6 hairline space-y-4">
             <div>
               <h2 class="text-base font-semibold text-zinc-900">所在地與手頭現金</h2>
-              <p class="text-xs text-zinc-500 mt-0.5">所在地決定新增支出的預設幣別與預設扣款帳戶；在台灣以現金為主時，請建立手頭現金帳戶並提領現金備用（非大陸地區時，CNY 帳戶不會被設為預設）</p>
+              <p class="text-xs text-zinc-500 mt-0.5">所在地決定新增支出的預設幣別；預設扣款帳戶以你在現金帳戶設定的為準（每種幣別一組）；在台灣以現金為主時，請建立手頭現金帳戶並提領現金備用</p>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div class="space-y-1.5">
@@ -2364,11 +2364,11 @@
       function getCashKind(c) {
         return (c && c.kind === 'cash') ? 'cash' : 'bank';
       }
-      // 非大陸地區時，CNY 帳戶不做為預設扣款帳戶（帳戶清單不排在前面、不標 ⭐）
+      // 使用者明確設定的預設扣款一律生效，不因所在地而忽略：
+      // 每種幣別的預設只影響該幣別的支出，所在地決定的是新增支出的預設幣別，
+      // 兩者不衝突。之前非大陸地區會忽略 CNY 的明確設定，改了卻沒變化。
       function isEffectiveDefaultDebit(c) {
-        if (!c || !c.isDefaultDebit) return false;
-        if (String(c.currency || 'TWD').toUpperCase() === 'CNY' && getCurrentLocation() !== 'CN') return false;
-        return true;
+        return Boolean(c && c.isDefaultDebit);
       }
       // 當前所在地手頭現金統計：錢包餘額、本月現金支出、剩餘現金（餘額－本月未扣款現金支出）
       function getCashWalletStats() {
