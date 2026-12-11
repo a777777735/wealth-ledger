@@ -1303,3 +1303,78 @@ test('26. 拍照批次「合併為一筆」：同一訂單辨識出的 3 筆明�
   expect(state.randomExpenses[0].title).toBe('盒馬 幸福城店');
   expect(errors).toEqual([]);
 });
+
+test('29. 實體投資當期收益：次別／說明參考上次往後推一期，不用入帳日期反推', async ({
+  page,
+}) => {
+  const errors = trackPageErrors(page);
+  await gotoApp(page, {
+    seed: blankState({
+      investments: [
+        { id: 'inv-e2e-1', name: '火鍋店 淡大店', principal: 500000, cycleMonths: 1, minRate: 3, maxRate: 5 },
+        { id: 'inv-e2e-2', name: '肉品店', principal: 2000000, cycleMonths: 1, minRate: 3, maxRate: 4 },
+      ],
+      investmentLogs: [
+        { id: 'ilog-e2e-1', investmentId: 'inv-e2e-1', investmentName: '火鍋店 淡大店', date: '2026-10-05', eventType: 'payout', stageLabel: '2026-09 分潤', amountTWD: 15000, account: '', applyMode: 'history_only', note: '' },
+        { id: 'ilog-e2e-2', investmentId: 'inv-e2e-1', investmentName: '火鍋店 淡大店', date: '2026-11-05', eventType: 'payout', stageLabel: '2026-10 分潤', amountTWD: 15200, account: '', applyMode: 'history_only', note: '' },
+      ],
+    }),
+  });
+
+  await goToTab(page, 'investments');
+  await page.locator('#btn-add-inv-log').click();
+  await page.locator('#invlog-type').selectOption('payout');
+  // 參考上次「2026-10 分潤」往後推一期
+  await expect(page.locator('#invlog-stage')).toHaveValue('2026-11 分潤');
+  // 改入帳日期到很遠的未來，次別不跟著日期變（舊邏輯會變成 2027-02 分潤）
+  await page.locator('#invlog-date').fill('2027-03-15');
+  await expect(page.locator('#invlog-stage')).toHaveValue('2026-11 分潤');
+  // 切到沒有當期收益紀錄的專案：沒有上次可參考，退回用入帳日期推估
+  await page.locator('#invlog-project').selectOption('inv-e2e-2');
+  await expect(page.locator('#invlog-stage')).toHaveValue('2027-02 分潤');
+  // 切回來又回到參考上次
+  await page.locator('#invlog-project').selectOption('inv-e2e-1');
+  await expect(page.locator('#invlog-stage')).toHaveValue('2026-11 分潤');
+
+  await page.locator('#invlog-amount').fill('16000');
+  await page.locator('#modal-form button[type="submit"]').click();
+  const state = await readState(page);
+  expect(state.investmentLogs).toHaveLength(3);
+  const added = state.investmentLogs.find((l) => l.amountTWD === 16000);
+  expect(added).toBeTruthy();
+  expect(added.eventType).toBe('payout');
+  expect(added.stageLabel).toBe('2026-11 分潤');
+  expect(errors).toEqual([]);
+});
+
+test('30. 實體投資批次補登：當期收益次別逐列參考上次往後推，不用各列入帳日期反推', async ({
+  page,
+}) => {
+  const errors = trackPageErrors(page);
+  await gotoApp(page, {
+    seed: blankState({
+      investments: [
+        { id: 'inv-e2e-1', name: '火鍋店 淡大店', principal: 500000, cycleMonths: 1, minRate: 3, maxRate: 5 },
+      ],
+      investmentLogs: [
+        { id: 'ilog-e2e-2', investmentId: 'inv-e2e-1', investmentName: '火鍋店 淡大店', date: '2026-11-05', eventType: 'payout', stageLabel: '2026-10 分潤', amountTWD: 15200, account: '', applyMode: 'history_only', note: '' },
+      ],
+    }),
+  });
+
+  await goToTab(page, 'investments');
+  await page.locator('#btn-batch-inv-log').click();
+  const rows = page.locator('#batch-inv-rows .batch-inv-row');
+  await expect(rows).toHaveCount(3);
+  // 起始列：投入、投入、當期收益；當期收益參考既有最後一筆「2026-10 分潤」往後推一期
+  await expect(rows.nth(2).locator('.bi-stage')).toHaveValue('2026-11 分潤');
+  // 加一列：參考上一列再往後推一期
+  await page.locator('#btn-batch-inv-add-row').click();
+  await expect(rows).toHaveCount(4);
+  await expect(rows.nth(3).locator('.bi-type')).toHaveValue('payout');
+  await expect(rows.nth(3).locator('.bi-stage')).toHaveValue('2026-12 分潤');
+  // 改該列入帳日期，次別不跟著日期變
+  await rows.nth(3).locator('.bi-date').fill('2027-06-15');
+  await expect(rows.nth(3).locator('.bi-stage')).toHaveValue('2026-12 分潤');
+  expect(errors).toEqual([]);
+});
