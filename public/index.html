@@ -5676,7 +5676,9 @@
                 <td class="py-3 px-2 font-sans">
                   <div class="flex items-center gap-1.5">
                     <span class="font-medium text-zinc-900">${escapeHtml(r.title)}</span>
-                    <span class="text-[11px] px-1.5 py-0.5 rounded ${(r.deductStatus === 'paid') ? 'bg-zinc-100 text-zinc-500' : 'bg-amber-50 text-amber-700'}">${(r.deductStatus === 'paid') ? '已扣款' : '未扣款'}</span>
+                    ${(r.deductStatus === 'paid')
+                      ? '<span class="text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-500">已扣款</span>'
+                      : `<button type="button" data-action="pay-random-exp" data-id="${escapeHtml(r.id)}" title="點擊執行扣款" class="text-[11px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 hover:bg-amber-100 active:bg-amber-200 cursor-pointer">未扣款</button>`}
                   </div>
                 </td>
                 <td class="py-3 px-2 text-right text-zinc-600">${cur} ${amt.toLocaleString('zh-TW', { maximumFractionDigits: 2 })}</td>
@@ -5686,7 +5688,6 @@
                   <div class="text-[11px] text-zinc-400">${escapeHtml(r.note || '')}</div>
                 </td>
                 <td class="py-3 px-2 text-right whitespace-nowrap font-sans">
-                  ${(r.deductStatus !== 'paid') ? `<button type="button" data-action="pay-random-exp" data-id="${escapeHtml(r.id)}" class="text-amber-700 hover:text-amber-900 text-xs font-medium mr-2.5">執行扣款</button>` : ''}
                   <button type="button" data-action="edit-random-exp" data-id="${escapeHtml(r.id)}" class="text-zinc-600 hover:text-zinc-900 text-xs font-medium mr-2.5">編輯</button>
                   <button type="button" data-action="del-random-exp" data-id="${escapeHtml(r.id)}" class="text-zinc-400 hover:text-rose-700 text-xs font-medium">刪除</button>
                 </td>
@@ -11722,7 +11723,7 @@
         }
         else if (action === 'pay-random-exp') {
           const item = (state.randomExpenses || []).find((x) => x.id === id);
-          if (item) {
+          if (item && item.deductStatus !== 'paid') {
             const cur = item.currency || 'TWD';
             const amt = safeNum(item.amount);
             const rate = cur === 'TWD' ? 1 : safeNum(state.fx[cur], 1);
