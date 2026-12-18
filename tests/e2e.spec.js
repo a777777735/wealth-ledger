@@ -1424,3 +1424,52 @@ test('31. 現金帳戶改預設扣款：上方幣別卡與新增支出預設帳�
   await expect(page.locator('#modal-form select[name="accountSelect"]')).toHaveValue('工商銀行');
   expect(errors).toEqual([]);
 });
+
+test('32. AI 帶入編輯：扣款沿用上次選用、日期用圖片日期、取消/儲存都留在 AI 助理且狀態變已新增', async ({
+  page,
+}) => {
+  const errors = trackPageErrors(page);
+  await gotoApp(page, { seed: blankState() });
+  await page.evaluate(() => {
+    localStorage.setItem('wl_last_deduct_status', 'unpaid');
+    localStorage.setItem('wealth_ai_copilot_hist_v1', JSON.stringify([
+      {
+        role: 'assistant',
+        text: '辨識到 1 筆支出',
+        actions: [{
+          type: 'add_expense', _status: 'pending', date: '2026年12月5日',
+          title: '盒馬鮮生', category: '餐飲美食', currency: 'CNY', amount: 88.5,
+          account: '', deductNow: false, note: 'AI 助理帶入',
+        }],
+        meta: '',
+      },
+    ]));
+  });
+  await page.reload();
+  await page.locator('#btn-ai-copilot-fab').click();
+  await expect(page.locator('#ai-copilot-drawer')).toBeVisible();
+  await page.locator('[data-copilot-edit]').click();
+  // 表單疊在 AI 助理上方，抽屜不關閉
+  await expect(page.locator('#form-modal')).toBeVisible();
+  await expect(page.locator('#ai-copilot-drawer')).toBeVisible();
+  // 扣款狀態沿用上次選用（未扣款），不是預設已扣款；日期用圖片日期
+  await expect(page.locator('#modal-form select[name="deductStatus"]')).toHaveValue('unpaid');
+  await expect(page.locator('#modal-form input[name="date"]')).toHaveValue('2026-12-05');
+  // 取消後仍留在 AI 助理
+  await page.locator('#btn-modal-cancel').click();
+  await expect(page.locator('#form-modal')).toBeHidden();
+  await expect(page.locator('#ai-copilot-drawer')).toBeVisible();
+  // 再帶入編輯並儲存：仍留在 AI 助理，卡片狀態變已新增、不再有確認執行
+  await page.locator('[data-copilot-edit]').click();
+  await page.locator('#modal-form button[type="submit"]').click();
+  await expect(page.locator('#form-modal')).toBeHidden();
+  await expect(page.locator('#ai-copilot-drawer')).toBeVisible();
+  await expect(page.locator('#ai-copilot-messages')).toContainText('已新增 ✓');
+  await expect(page.locator('[data-copilot-run]')).toHaveCount(0);
+  const state = await readState(page);
+  const rec = state.randomExpenses.find((r) => r.title === '盒馬鮮生');
+  expect(rec).toBeTruthy();
+  expect(rec.date).toBe('2026-12-05');
+  expect(rec.deductStatus).toBe('unpaid');
+  expect(errors).toEqual([]);
+});
