@@ -2114,7 +2114,7 @@
   </div>
 
   <!-- Generic Form Modal -->
-  <div id="form-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+  <div id="form-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 modal-backdrop">
     <div class="bg-white rounded-xl max-w-lg w-full shadow-lg hairline overflow-hidden max-h-[90vh] flex flex-col">
       <div class="px-5 py-4 hairline-b flex items-center justify-between">
         <h3 id="modal-title" class="text-sm font-semibold text-zinc-900">編輯項目</h3>
@@ -9432,7 +9432,7 @@
         wireCurrencyAccountSelect(inc.account);
       }
 
-      function openIncomeReceiptModal(template = null, editRec = null) {
+      function openIncomeReceiptModal(template = null, editRec = null, onSaved = null) {
         const isEdit = Boolean(editRec);
         const curDefault = isEdit ? (editRec.currency || 'TWD') : (template ? (template.currency || 'TWD') : 'TWD');
         const expectedAmt = isEdit ? safeNum(editRec.expectedAmount) : (template ? safeNum(template.amount) : 0);
@@ -9440,7 +9440,7 @@
         const accDefault = isEdit ? (editRec.account || '') : (template ? (template.account || getDefaultDebitAccountForCurrency(curDefault)) : getDefaultDebitAccountForCurrency(curDefault));
         const nameDefault = isEdit ? (editRec.name || '') : (template ? template.name : '');
         const catDefault = isEdit ? (editRec.category || '薪資收入') : (template ? (template.category || '薪資收入') : '薪資收入');
-        const dateDefault = isEdit ? (editRec.date || todayISO()) : todayISO();
+        const dateDefault = isEdit ? (editRec.date || todayISO()) : ((template && parseFlexibleDate(template.date)) || todayISO());
         const modeDefault = isEdit ? (editRec.depositMode || 'already_in_bank') : 'new_deposit';
         const noteDefault = isEdit ? (editRec.note || '') : '';
         const catOptions = ['薪資收入', '三節／年終獎金', '未休假轉薪', '績效／專案獎金', '加班費／津貼', '租金收入', '定存與債息', '副業與顧問', '退稅／其他一次性收入'];
@@ -9517,6 +9517,7 @@
             saveState();
             renderAll();
             showToast('已更新實際入帳紀錄');
+            if (typeof onSaved === 'function') onSaved(rec);
             return;
           }
 
@@ -9547,6 +9548,7 @@
           } else {
             showToast('已補登入帳紀錄（維持原銀行餘額不重複加總）');
           }
+          if (typeof onSaved === 'function') onSaved(rec);
         });
         wireCurrencyAccountSelect(accDefault);
         attachPhotoAutofill('income');
@@ -9646,11 +9648,24 @@
         wireCurrencyAccountSelect(e.account);
       }
 
-      function openRandomExpenseModal(item = null) {
+      // 扣款狀態記住上次選用：AI 帶入編輯與手動新增都沿用，不再每次預設已扣款。
+      function getLastDeductStatus(fallback = 'unpaid') {
+        try {
+          const v = localStorage.getItem('wl_last_deduct_status');
+          if (v === 'paid' || v === 'unpaid') return v;
+        } catch (e) {}
+        return fallback;
+      }
+      function rememberDeductStatus(v) {
+        if (v !== 'paid' && v !== 'unpaid') return;
+        try { localStorage.setItem('wl_last_deduct_status', v); } catch (e) {}
+      }
+
+      function openRandomExpenseModal(item = null, onSaved = null) {
         const isEdit = Boolean(item && item.id);
         // 新增時幣別與帳戶預設跟著所在地走（台灣→TWD、中國大陸→CNY、香港→HKD、美國→USD）
         const locCur = getLocationCurrency();
-        const r = item || { date: todayISO(), category: '餐飲美食', title: '', currency: locCur, amount: 0, account: getDefaultDebitAccountForCurrency(locCur), deductStatus: 'unpaid', note: '' };
+        const r = item || { date: todayISO(), category: '餐飲美食', title: '', currency: locCur, amount: 0, account: getDefaultDebitAccountForCurrency(locCur), deductStatus: getLastDeductStatus('unpaid'), note: '' };
         const html = `
           ${buildPhotoAutofillBarHtml('拍收據／發票／消費截圖 AI 自動填單')}
           <div class="grid grid-cols-2 gap-3">
@@ -9694,9 +9709,11 @@
           };
           if (!Array.isArray(state.randomExpenses)) state.randomExpenses = [];
           state.randomExpenses = isEdit ? state.randomExpenses.map((x) => (x.id === r.id ? record : x)) : [...state.randomExpenses, record];
+          rememberDeductStatus(record.deductStatus);
           saveState();
           renderAll();
           showToast(isEdit ? '已更新隨機支出' : '已新增隨機支出');
+          if (typeof onSaved === 'function') onSaved(record);
         });
         wireCurrencyAccountSelect(r.account);
         wireRandomExpenseTitleSearch();
@@ -12673,6 +12690,25 @@
         // M/D/YYYY
         m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
         if (m) return `${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`;
+        // 中文日期（圖片常見）：2026年12月5日 / 民國114年12月5日 / 114年12月5日
+        m = s.match(/(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*[日號]/);
+        if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+        m = s.match(/(?:民國\s*)?(\d{2,3})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*[日號]/);
+        if (m && Number(m[1]) >= 80 && Number(m[1]) <= 200) {
+          return `${Number(m[1]) + 1911}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+        }
+        // 內嵌日期（如「下單時間 2026-12-05 14:30」）：取字串中第一個完整日期
+        m = s.match(/(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})/);
+        if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+        // 無年份（圖片只顯示 12月5日 或 12/05）：用今年；若落在未來超過今天，視為去年
+        m = s.match(/^(\d{1,2})\s*月\s*(\d{1,2})\s*[日號]/) || s.match(/^(\d{1,2})[\/\-\.](\d{1,2})(?:\s|$)/);
+        if (m) {
+          const now = new Date();
+          let y = now.getFullYear();
+          const cand = `${y}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`;
+          if (cand > todayISO()) y -= 1;
+          return `${y}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`;
+        }
         return '';
       }
 
@@ -14403,7 +14439,7 @@
           accounts.length ? `使用者帳戶名稱清單（僅在圖片中明確對應時填寫，否則留空字串）：${accounts.join('、')}。` : '',
           `若圖片顯示 ¥ / RMB / 淘寶 / 拼多多 / 京東，currency 請填 CNY；若為 NT$ / 台幣 請填 TWD。`,
           `若圖片為購物訂單截圖，請同時回傳 order（店名與實付合計）；沒有顯示實付合計時 orderTotal 填 null，不要用明細加總猜測。`,
-          `若圖片沒有顯示明確日期，請優先依「使用者補充說明」指定之年份／月份／日期填入（若只指定某月如 2026年10月，可填該月最後一日或 01 日）；若仍無日期則預設填 ${fbDate}。`,
+          `【消費日期以圖片內容為準】date 必須填圖片中該筆交易的實際日期：優先取下單／付款／交易／消費／開立日期，其次收據或發票日期；圖上有完整年月日就照填（含民國年請換算西元），只顯示月日（如 12月5日、12/05）就用今年（若該月日在今天之後則用去年）。嚴禁把今天日期、截圖時間或上傳日期當成消費日期；只有圖片完全沒有任何日期時，才依「使用者補充說明」指定之年份／月份／日期填入（若只指定某月如 2026年10月，可填該月最後一日或 01 日），仍無才預設填 ${fbDate}。`,
           hint ? `【使用者補充說明（請務必優先遵守）】：\n${hint}` : '',
           `【嚴格防幻覺規則】：每一次請求皆為完全獨立辨識，只能擷取「本次附帶的這張圖片／內容中實際肉眼可見」的品項與金額，嚴禁編造、猜測或混入任何非本圖的資料；若圖片中無對應項目請回傳空陣列 []。金額一律用正數。`
         ].filter(Boolean).join('\n');
@@ -14989,9 +15025,7 @@
               setVal('title', target.title);
               setVal('amount', target.amount);
               setVal('category', target.category || '其他隨機支出');
-              if (target.date && target.date < todayISO()) {
-                setVal('deductStatus', 'paid');
-              }
+              // 扣款狀態沿用上次選用，不因圖片日期較舊就強制改已扣款
             } else if (mode === 'trip') {
               setVal('title', target.title);
               setVal('amount', target.amount);
@@ -17845,6 +17879,7 @@
           '你必須**只回傳合法 JSON 物件**，格式如下（不要加任何 JSON 以外的解釋文字）：',
           '{ "reply": "簡短列出本張圖片辨識到的明細摘要", "actions": [ ... ] }',
           '每筆支出請放入 actions：{"type":"add_expense","date":"YYYY-MM-DD","time":"HH:MM或空字串","title":"圖片中的實際商品或店家名稱","category":"15類擇一","currency":"TWD|CNY|USD|JPY|HKD","amount":純數字,"account":"","deductNow":false,"note":"","confidence":0~100整數（你對本筆金額與品項辨識的信心度，字跡模糊或金額不確定時請誠實給低分）}',
+          '【消費日期以圖片內容為準】date 填圖片中該筆交易的實際日期（下單／付款／交易／消費／開立日期優先，其次收據發票日期）；完整年月日照填、民國年換算西元、只顯示月日用今年（在今天之後則去年）；嚴禁以今天日期或截圖／上傳時間代替，只有圖片完全沒有日期才填今天。',
           '若圖片明確為薪資／入帳收入，請用：{"type":"add_income","date":"YYYY-MM-DD","name":"收入項目名","category":"薪資收入|獎金|分潤|其他收入","currency":"TWD","amount":純數字,"account":"","depositNow":false,"note":"","confidence":0~100整數}',
           '若圖片為銀行餘額畫面，請用：{"type":"update_cash","bank":"銀行名","currency":"TWD","amount":純數字,"note":"","confidence":0~100整數}',
           `支出 category 必須從以下 15 類擇一：${ALL_EXPENSE_CATEGORIES.join('、')}。`,
@@ -17854,7 +17889,7 @@
 
       function buildAiCopilotVisionPrompt(userText = '') {
         const accounts = [...new Set((state.cash || []).map((c) => c.bank).filter(Boolean))];
-        const defaultImgInstruction = '請只根據這張附圖中實際可見的內容，辨識所有購物訂單、發票、收據或帳單明細（含商品/店家名稱、金額、幣別如 CNY/TWD/USD/JPY、日期與分類），在 reply 列出本圖辨識摘要，並在 actions 產生對應的 add_expense / add_income 操作（amount 填正數純數字）。若圖片顯示 ¥ / RMB / 淘寶 / 拼多多 / 京東，currency 請填 CNY；若無顯示年份或日期則預設填今天日期。每筆操作請附上 confidence（0~100 整數，代表你對金額與品項辨識的信心度，字跡模糊或金額不確定時請誠實給低分）。';
+        const defaultImgInstruction = '請只根據這張附圖中實際可見的內容，辨識所有購物訂單、發票、收據或帳單明細（含商品/店家名稱、金額、幣別如 CNY/TWD/USD/JPY、日期與分類），在 reply 列出本圖辨識摘要，並在 actions 產生對應的 add_expense / add_income 操作（amount 填正數純數字）。若圖片顯示 ¥ / RMB / 淘寶 / 拼多多 / 京東，currency 請填 CNY；日期以圖片中的交易／下單／付款日期為準，只顯示月日用今年（在今天之後則去年），圖片完全沒有日期才填今天。每筆操作請附上 confidence（0~100 整數，代表你對金額與品項辨識的信心度，字跡模糊或金額不確定時請誠實給低分）。';
         return [
           `今天日期：${todayISO()}。`,
           accounts.length ? `使用者現有帳戶清單（僅在圖片明確出現該銀行／支付名稱時填入 account，否則留空字串）：${accounts.join('、')}。` : '',
@@ -17879,6 +17914,7 @@
           if (!item || typeof item !== 'object') return null;
           if (item.type) {
             const copy = { ...item };
+            copy.date = parseFlexibleDate(copy.date || copy.order_date || copy.time) || todayISO();
             if (copy.amount !== undefined) copy.amount = Math.abs(parseFlexibleNumber(copy.amount));
             if (copy.currency || item.amount) copy.currency = normalizeAiCurrencyCode(copy.currency, item.amount);
             return copy.type === 'add_expense' ? applyLocalUserHabitToExpense(copy) : copy;
@@ -18706,18 +18742,36 @@
             const [mIdx, aIdx] = editOne.dataset.copilotEdit.split(':').map(Number);
             const act = aiCopilotHistory[mIdx] && aiCopilotHistory[mIdx].actions && aiCopilotHistory[mIdx].actions[aIdx];
             if (!act) return;
-            closeAiCopilotDrawer();
+            // 不關閉 AI 助理抽屜：編輯表單疊在抽屜上方，儲存／取消後直接回到 AI 助理。
+            const markActSaved = (rec) => {
+              if (!rec) return;
+              act._status = 'done';
+              act._createdId = rec.id;
+              delete act._err;
+              // 卡片內容同步成實際儲存的值，狀態立刻變「已新增 ✓」
+              act.date = rec.date || act.date;
+              if (act.type === 'add_expense') {
+                act.title = rec.title; act.category = rec.category;
+                act.currency = rec.currency; act.amount = rec.amount;
+                act.account = rec.account; act.note = rec.note;
+              } else if (act.type === 'add_income') {
+                act.name = rec.name; act.title = rec.name; act.category = rec.category;
+                act.currency = rec.currency; act.amount = rec.actualAmount;
+                act.account = rec.account; act.note = rec.note;
+              }
+              renderAiCopilotMessages(true);
+            };
             if (act._status === 'done' && act._createdId) {
               if (act.type === 'add_expense') {
                 const existing = (state.randomExpenses || []).find((x) => x.id === act._createdId);
                 if (existing) {
-                  openRandomExpenseModal(existing);
+                  openRandomExpenseModal(existing, markActSaved);
                   return;
                 }
               } else if (act.type === 'add_income') {
                 const existing = (state.incomeReceipts || []).find((x) => x.id === act._createdId);
                 if (existing) {
-                  openIncomeReceiptModal(null, existing);
+                  openIncomeReceiptModal(null, existing, markActSaved);
                   return;
                 }
               }
@@ -18732,9 +18786,9 @@
                 currency: String(act.currency || 'TWD').toUpperCase(),
                 amount: safeNum(act.amount),
                 account: String(act.account || '').trim(),
-                deductStatus: act.deductNow ? 'unpaid' : 'paid',
+                deductStatus: getLastDeductStatus(act.deductNow ? 'unpaid' : 'paid'),
                 note: String(act.note || 'AI 助理帶入').trim()
-              });
+              }, markActSaved);
               const modalTitleEl = document.getElementById('modal-title');
               if (modalTitleEl) modalTitleEl.textContent = '新增隨機支出（AI 預填）';
             } else if (act.type === 'add_income') {
@@ -18743,8 +18797,9 @@
                 category: String(act.category || '其他收入').trim(),
                 currency: String(act.currency || 'TWD').toUpperCase(),
                 amount: safeNum(act.amount),
-                account: String(act.account || '').trim()
-              }, null);
+                account: String(act.account || '').trim(),
+                date: parseFlexibleDate(act.date) || todayISO()
+              }, null, markActSaved);
             }
             return;
           }
