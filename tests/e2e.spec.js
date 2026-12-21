@@ -1566,3 +1566,220 @@ test('33. AI 助理多圖合併：同一訂單 2 張截圖整合為 1 筆，實�
   expect(state.randomExpenses[0].note).toContain('淨支出 CNY 80.07');
   expect(errors).toEqual([]);
 });
+
+
+test('34. 購物清單 items：多圖合併（同測試33）逐項存單價/規格/數量，列表可展開、比價標最低/最高/最近、手動編輯增刪改', async ({ page }) => {
+  const errors = trackPageErrors(page);
+  // 預置：舊一筆藍莓（單價 39.90，供比價最高）＋一筆無 items 的舊資料（不可壞）
+  await gotoApp(page, {
+    seed: blankState({
+      randomExpenses: [
+        {
+          id: 'rexp-old-blueberry', date: '2026-12-01', category: '餐飲美食', title: '全聯',
+          currency: 'CNY', amount: 39.9, account: '', deductStatus: 'paid', note: '',
+          items: [{ name: '雲南藍莓', spec: '125g/盒', qty: 1, unit: '盒', unitPrice: 39.9, subtotal: 39.9, currency: 'CNY' }],
+        },
+        {
+          id: 'rexp-legacy', date: '2026-11-20', category: '餐飲美食', title: '舊支出無清單',
+          currency: 'TWD', amount: 100, account: '', deductStatus: 'paid', note: '',
+        },
+      ],
+    }),
+  });
+  await page.evaluate(
+    ({ cfgKey, entriesJson }) => {
+      let cfg = {};
+      try { cfg = JSON.parse(localStorage.getItem(cfgKey) || '{}'); } catch (e) { cfg = {}; }
+      cfg.aiKeys = JSON.parse(entriesJson);
+      localStorage.setItem(cfgKey, JSON.stringify(cfg));
+    },
+    {
+      cfgKey: CFG_KEY,
+      entriesJson: JSON.stringify([
+        { id: 'aikey-e2e-items-1', label: 'Groq #1', provider: 'groq', model: 'llama-3.3-70b-versatile', apiKey: 'gsk-playwright-mock-key-items-1', baseUrl: '', enabled: true, _updatedAt: Date.now() },
+      ]),
+    },
+  );
+  await page.reload();
+  await page.locator('.tab-btn[data-tab="overview"]').waitFor({ state: 'visible' });
+
+  const seenRequests = [];
+  await page.route('**/api/ai', async (route) => {
+    const body = await route.request().postDataJSON();
+    seenRequests.push(body);
+    const attCount = Array.isArray(body.attachments) ? body.attachments.length : 0;
+    let payload;
+    if (attCount >= 2) {
+      const idxs = [...String(body.prompt || '').matchAll(/^(\d+)\. \[第 \d+ 張\]/gm)].map((m) => Number(m[1]));
+      payload = {
+        groups: [{ store: '盒馬 幸福城店', orderTotal: 81.13, orderRefund: 1.06, currency: 'CNY', indexes: idxs, note: '同一訂單' }],
+        duplicates: [],
+        summary: '多圖合併：4 項明細整合為 1 筆支出，盒馬 幸福城店，實付 CNY 81.13，稱重退差已入帳 -1.06，淨支出 CNY 80.07。',
+      };
+    } else {
+      const n = seenRequests.filter((b) => (b.attachments || []).length === 1).length;
+      const mk = (title, amount, spec, qty, unit, unitPrice, orderTotal) => ({
+        type: 'add_expense', date: '2026-12-20', time: '', title, spec, qty, unit, unitPrice,
+        category: '餐飲美食', currency: 'CNY', amount, account: '', deductNow: false, note: '',
+        orderStore: '盒馬 幸福城店', orderTotal, confidence: 95,
+      });
+      payload = n === 1
+        ? { reply: '黃豆芽、娃娃菜', actions: [mk('黃豆芽', 5.25, '300g', 1, '袋', 5.25, null), mk('黃心小娃娃菜', 5.26, '400g', 1, '包', 5.26, null)] }
+        : { reply: '豆腐、藍莓', actions: [mk('內酯豆腐', 2.25, '350g', 1, '盒', 2.25, 81.13), mk('雲南藍莓', 35.02, '125g/盒', 1, '盒', 35.02, 81.13)] };
+    }
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ ok: true, provider: body.provider, model: body.model, text: JSON.stringify(payload) }),
+    });
+  });
+
+  const png1 = path.join(os.tmpdir(), 'wealth-ledger-tiny-34a.png');
+  const png2 = path.join(os.tmpdir(), 'wealth-ledger-tiny-34b.png');
+  fs.writeFileSync(png1, Buffer.from(TINY_PNG_BASE64, 'base64'));
+  fs.writeFileSync(png2, Buffer.from(TINY_PNG_BASE64, 'base64'));
+
+  await page.locator('#btn-ai-copilot-fab').click();
+  await expect(page.locator('#ai-copilot-drawer')).toBeVisible();
+  await page.locator('#btn-ai-copilot-plus').click();
+  const [fc] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    page.locator('#ai-copilot-plus-menu label:has(#ai-copilot-file)').click(),
+  ]);
+  await fc.setFiles([png1, png2]);
+  await page.locator('#btn-ai-copilot-send').click();
+  await expect(page.locator('#ai-copilot-messages')).toContainText('80.07', { timeout: 15000 });
+  // 辨識提示詞須要求逐項單價/規格，合併清單須帶單價供去重
+  expect(seenRequests[0].systemPrompt).toContain('unitPrice');
+  expect(seenRequests[2].prompt).toContain('單價：35.02');
+  await expect(page.locator('[data-copilot-run]')).toHaveCount(1);
+  await page.locator('[data-copilot-run]').click();
+
+  let state = await readState(page);
+  const merged = state.randomExpenses.find((r) => r.title === '盒馬 幸福城店');
+  expect(merged).toBeTruthy();
+  expect(merged.amount).toBe(80.07);
+  expect(merged.items).toHaveLength(4);
+  const blueberry = merged.items.find((it) => it.name === '雲南藍莓');
+  expect(blueberry).toMatchObject({ spec: '125g/盒', qty: 1, unit: '盒', unitPrice: 35.02, subtotal: 35.02, currency: 'CNY' });
+  expect(merged.items.find((it) => it.name === '黃豆芽')).toMatchObject({ spec: '300g', unitPrice: 5.25, subtotal: 5.25 });
+
+  // 支出列表展開購物清單表格
+  await page.locator('#btn-ai-copilot-close').click();
+  await goToTab(page, 'expenses');
+  await page.locator('button[data-action="toggle-exp-items"]', { hasText: '清單 4 項' }).click();
+  const itemsTable = page.locator('[data-exp-items-table]:visible');
+  await expect(itemsTable).toContainText('雲南藍莓');
+  await expect(itemsTable).toContainText('125g/盒');
+  await expect(itemsTable).toContainText('35.02');
+
+  // 比價查詢（模糊品名）：最低/最近 35.02（盒馬）、最高 39.9（全聯）
+  await page.locator('#price-compare-q').fill('藍莓');
+  const compare = page.locator('#price-compare-results');
+  await expect(compare).toContainText('最低 CNY 35.02');
+  await expect(compare).toContainText('最高 CNY 39.9');
+  await expect(compare).toContainText('最近 CNY 35.02');
+  await expect(compare).toContainText('全聯');
+  await expect(compare).toContainText('2026-12-01');
+  await expect(page.locator('[data-price-compare-table] tbody tr')).toHaveCount(2);
+
+  // 手動編輯 items：改藍莓單價、刪黃豆芽、新增牛奶一項
+  const mergedRow = page.locator('#random-exp-tbody tr', { hasText: '盒馬 幸福城店' }).first();
+  await mergedRow.locator('button[data-action="edit-random-exp"]').click();
+  await expect(page.locator('#exp-items-editor [data-exp-item-row]')).toHaveCount(4);
+  const bbRow = page.locator('#exp-items-editor [data-exp-item-row]', { has: page.locator('input[data-item-field="name"][value="雲南藍莓"]') });
+  await bbRow.locator('input[data-item-field="unitPrice"]').fill('34');
+  await expect(bbRow.locator('input[data-item-field="subtotal"]')).toHaveValue('34');
+  const sproutRow = page.locator('#exp-items-editor [data-exp-item-row]', { has: page.locator('input[data-item-field="name"][value="黃豆芽"]') });
+  await sproutRow.locator('[data-item-del]').click();
+  await page.locator('#btn-exp-item-add').click();
+  const newRow = page.locator('#exp-items-editor [data-exp-item-row]').last();
+  await newRow.locator('input[data-item-field="name"]').fill('測試牛奶');
+  await newRow.locator('input[data-item-field="spec"]').fill('1L');
+  await newRow.locator('input[data-item-field="qty"]').fill('2');
+  await newRow.locator('input[data-item-field="unit"]').fill('瓶');
+  await newRow.locator('input[data-item-field="unitPrice"]').fill('9.9');
+  await expect(newRow.locator('input[data-item-field="subtotal"]')).toHaveValue('19.8');
+  await page.locator('#modal-form button[type="submit"]').click();
+
+  state = await readState(page);
+  const edited = state.randomExpenses.find((r) => r.title === '盒馬 幸福城店');
+  expect(edited.amount).toBe(80.07);
+  expect(edited.items).toHaveLength(4);
+  expect(edited.items.find((it) => it.name === '雲南藍莓').unitPrice).toBe(34);
+  expect(edited.items.some((it) => it.name === '黃豆芽')).toBe(false);
+  expect(edited.items.find((it) => it.name === '測試牛奶')).toMatchObject({ spec: '1L', qty: 2, unit: '瓶', unitPrice: 9.9, subtotal: 19.8 });
+  // 舊資料無 items 不壞
+  expect(state.randomExpenses.find((r) => r.id === 'rexp-legacy').amount).toBe(100);
+  expect(errors).toEqual([]);
+});
+
+test('35. 購物清單 items：拍照批次合併為一筆時逐項存單價/規格/數量', async ({ page }) => {
+  const errors = trackPageErrors(page);
+  await gotoApp(page, { seed: blankState() });
+  await page.evaluate(
+    ({ cfgKey, entryJson }) => {
+      let cfg = {};
+      try { cfg = JSON.parse(localStorage.getItem(cfgKey) || '{}'); } catch (e) { cfg = {}; }
+      cfg.aiKeys = [JSON.parse(entryJson)];
+      localStorage.setItem(cfgKey, JSON.stringify(cfg));
+    },
+    {
+      cfgKey: CFG_KEY,
+      entryJson: JSON.stringify({
+        id: 'aikey-e2e-items-batch', label: 'Groq #1', provider: 'groq',
+        model: 'llama-3.3-70b-versatile', apiKey: 'gsk-playwright-mock-key-items-batch',
+        baseUrl: '', enabled: true, _updatedAt: Date.now(),
+      }),
+    },
+  );
+  await page.reload();
+  await page.locator('.tab-btn[data-tab="overview"]').waitFor({ state: 'visible' });
+
+  const seenPrompts = [];
+  await page.route('**/api/ai', async (route) => {
+    const body = await route.request().postDataJSON();
+    seenPrompts.push(body.prompt || '');
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        ok: true, provider: 'groq', model: 'llama-3.3-70b-versatile',
+        text: JSON.stringify({
+          expenses: [
+            { date: '2026-12-07', time: '', category: '餐飲美食', title: '蘋果', spec: '500g', qty: 2, unit: '袋', unitPrice: 5.08, amount: 10.16, currency: 'CNY', account: '', note: '', confidence: 95 },
+            { date: '2026-12-07', time: '', category: '餐飲美食', title: '雞蛋', spec: '12入', qty: 1, unit: '盒', unitPrice: 20.06, amount: 20.06, currency: 'CNY', account: '', note: '', confidence: 95 },
+            { date: '2026-12-07', time: '', category: '餐飲美食', title: '雲南藍莓', spec: '125g/盒', qty: 1, unit: '盒', unitPrice: 35.02, amount: 35.02, currency: 'CNY', account: '', note: '', confidence: 95 },
+          ],
+          order: { store: '盒馬 幸福城店', orderTotal: 65.24, orderRefund: 0, currency: 'CNY' },
+        }),
+      }),
+    });
+  });
+
+  const pngPath = path.join(os.tmpdir(), 'wealth-ledger-tiny-35.png');
+  fs.writeFileSync(pngPath, Buffer.from(TINY_PNG_BASE64, 'base64'));
+  await goToTab(page, 'expenses');
+  await page.locator('#btn-photo-batch-expense').click();
+  const [fc] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    page.locator('label:has(#qpb-file-input)').click(),
+  ]);
+  await fc.setFiles(pngPath);
+  await page.locator('#btn-qpb-run-ai').click();
+  await expect(page.locator('#qpb-list-body > div')).toHaveCount(3);
+  expect(seenPrompts[0]).toContain('unitPrice');
+  await page.locator('#btn-qpb-merge').click();
+  await expect(page.locator('#qpb-list-body > div')).toHaveCount(1);
+  await page.locator('#modal-form button[type="submit"]').click();
+
+  const state = await readState(page);
+  expect(state.randomExpenses).toHaveLength(1);
+  expect(state.randomExpenses[0].amount).toBe(65.24);
+  expect(state.randomExpenses[0].items).toHaveLength(3);
+  expect(state.randomExpenses[0].items.find((it) => it.name === '蘋果'))
+    .toMatchObject({ spec: '500g', qty: 2, unit: '袋', unitPrice: 5.08, subtotal: 10.16, currency: 'CNY' });
+  expect(state.randomExpenses[0].items.find((it) => it.name === '雲南藍莓').unitPrice).toBe(35.02);
+  expect(errors).toEqual([]);
+});
+
