@@ -1474,7 +1474,7 @@ test('32. AI 帶入編輯：扣款沿用上次選用、日期用圖片日期、�
   expect(errors).toEqual([]);
 });
 
-test('33. AI 助理多圖合併：同一訂單 2 張截圖整合為 1 筆支出，金額取實付 81.13、細節入備註', async ({ page }) => {
+test('33. AI 助理多圖合併：同一訂單 2 張截圖整合為 1 筆，實付 81.13 減稱重退差 1.06 淨支出 80.07、細節入備註', async ({ page }) => {
   const errors = trackPageErrors(page);
   await gotoApp(page, { seed: blankState() });
   await page.evaluate(
@@ -1504,9 +1504,9 @@ test('33. AI 助理多圖合併：同一訂單 2 張截圖整合為 1 筆支出�
     if (attCount >= 2) {
       const idxs = [...String(body.prompt || '').matchAll(/^(\d+)\. \[第 \d+ 張\]/gm)].map((m) => Number(m[1]));
       payload = {
-        groups: [{ store: '盒馬 幸福城店', orderTotal: 81.13, currency: 'CNY', indexes: idxs, note: '同一訂單' }],
+        groups: [{ store: '盒馬 幸福城店', orderTotal: 81.13, orderRefund: 1.06, currency: 'CNY', indexes: idxs, note: '同一訂單' }],
         duplicates: [],
-        summary: '多圖合併：4 項明細整合為 1 筆支出，盒馬 幸福城店，實付 CNY 81.13。',
+        summary: '多圖合併：4 項明細整合為 1 筆支出，盒馬 幸福城店，實付 CNY 81.13，稱重退差已入帳 -1.06，淨支出 CNY 80.07。',
       };
     } else {
       const n = seenRequests.filter((b) => (b.attachments || []).length === 1).length;
@@ -1544,7 +1544,10 @@ test('33. AI 助理多圖合併：同一訂單 2 張截圖整合為 1 筆支出�
 
   const messages = page.locator('#ai-copilot-messages');
   await expect(messages).toContainText('多圖合併', { timeout: 15000 });
-  await expect(messages).toContainText('81.13');
+  await expect(messages).toContainText('80.07');
+  // 合併提示詞須含退差與不重複減優惠規則
+  expect(seenRequests[2].prompt).toContain('稱重退差');
+  expect(seenRequests[2].prompt).toContain('嚴禁再減「共優惠」');
   await expect(messages).not.toContainText('162.26');
   // 只剩 1 筆待確認支出（不是逐張各記）
   await expect(page.locator('[data-copilot-run]')).toHaveCount(1);
@@ -1554,9 +1557,12 @@ test('33. AI 助理多圖合併：同一訂單 2 張截圖整合為 1 筆支出�
   await page.locator('[data-copilot-run]').click();
   const state = await readState(page);
   expect(state.randomExpenses).toHaveLength(1);
-  expect(state.randomExpenses[0].amount).toBe(81.13);
+  expect(state.randomExpenses[0].amount).toBe(80.07);
   expect(state.randomExpenses[0].title).toBe('盒馬 幸福城店');
   expect(state.randomExpenses[0].note).toContain('黃豆芽');
   expect(state.randomExpenses[0].note).toContain('雲南藍莓');
+  expect(state.randomExpenses[0].note).toContain('稱重退差已入帳');
+  expect(state.randomExpenses[0].note).toContain('1.06');
+  expect(state.randomExpenses[0].note).toContain('淨支出 CNY 80.07');
   expect(errors).toEqual([]);
 });
