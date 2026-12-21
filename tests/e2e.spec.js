@@ -1473,3 +1473,90 @@ test('32. AI 帶入編輯：扣款沿用上次選用、日期用圖片日期、�
   expect(rec.deductStatus).toBe('unpaid');
   expect(errors).toEqual([]);
 });
+
+test('33. AI 助理多圖合併：同一訂單 2 張截圖整合為 1 筆支出，金額取實付 81.13、細節入備註', async ({ page }) => {
+  const errors = trackPageErrors(page);
+  await gotoApp(page, { seed: blankState() });
+  await page.evaluate(
+    ({ cfgKey, entriesJson }) => {
+      let cfg = {};
+      try { cfg = JSON.parse(localStorage.getItem(cfgKey) || '{}'); } catch (e) { cfg = {}; }
+      cfg.aiKeys = JSON.parse(entriesJson);
+      localStorage.setItem(cfgKey, JSON.stringify(cfg));
+    },
+    {
+      cfgKey: CFG_KEY,
+      entriesJson: JSON.stringify([
+        { id: 'aikey-e2e-merge-1', label: 'Groq #1', provider: 'groq', model: 'llama-3.3-70b-versatile', apiKey: 'gsk-playwright-mock-key-merge-1', baseUrl: '', enabled: true, _updatedAt: Date.now() },
+      ]),
+    },
+  );
+  await page.reload();
+  await page.locator('.tab-btn[data-tab="overview"]').waitFor({ state: 'visible' });
+
+  // 帶 1 張圖＝逐張擷取（第二張故意回錯的實付 162.26）；帶 2 張圖＝合併對帳，回正確實付 81.13
+  const seenRequests = [];
+  await page.route('**/api/ai', async (route) => {
+    const body = await route.request().postDataJSON();
+    seenRequests.push(body);
+    const attCount = Array.isArray(body.attachments) ? body.attachments.length : 0;
+    let payload;
+    if (attCount >= 2) {
+      const idxs = [...String(body.prompt || '').matchAll(/^(\d+)\. \[第 \d+ 張\]/gm)].map((m) => Number(m[1]));
+      payload = {
+        groups: [{ store: '盒馬 幸福城店', orderTotal: 81.13, currency: 'CNY', indexes: idxs, note: '同一訂單' }],
+        duplicates: [],
+        summary: '多圖合併：4 項明細整合為 1 筆支出，盒馬 幸福城店，實付 CNY 81.13。',
+      };
+    } else {
+      const n = seenRequests.filter((b) => (b.attachments || []).length === 1).length;
+      const mk = (title, amount, orderTotal) => ({
+        type: 'add_expense', date: '2026-12-20', time: '', title, category: '餐飲美食',
+        currency: 'CNY', amount, account: '', deductNow: false, note: '',
+        orderStore: '盒馬 幸福城店', orderTotal, confidence: 95,
+      });
+      payload = n === 1
+        ? { reply: '黃豆芽、娃娃菜', actions: [mk('黃豆芽', 5.25, null), mk('黃心小娃娃菜', 5.26, null)] }
+        : { reply: '豆腐、藍莓，總計 162.26', actions: [mk('內酯豆腐', 2.25, 162.26), mk('雲南藍莓', 35.02, 162.26)] };
+    }
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ ok: true, provider: body.provider, model: body.model, text: JSON.stringify(payload) }),
+    });
+  });
+
+  const png1 = path.join(os.tmpdir(), 'wealth-ledger-tiny-33a.png');
+  const png2 = path.join(os.tmpdir(), 'wealth-ledger-tiny-33b.png');
+  fs.writeFileSync(png1, Buffer.from(TINY_PNG_BASE64, 'base64'));
+  fs.writeFileSync(png2, Buffer.from(TINY_PNG_BASE64, 'base64'));
+
+  await page.locator('#btn-ai-copilot-fab').click();
+  await expect(page.locator('#ai-copilot-drawer')).toBeVisible();
+  await page.locator('#btn-ai-copilot-plus').click();
+  const [fc] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    page.locator('#ai-copilot-plus-menu label:has(#ai-copilot-file)').click(),
+  ]);
+  await fc.setFiles([png1, png2]);
+  await expect(page.locator('#ai-copilot-thumbs img')).toHaveCount(2);
+  await page.locator('#btn-ai-copilot-send').click();
+
+  const messages = page.locator('#ai-copilot-messages');
+  await expect(messages).toContainText('多圖合併', { timeout: 15000 });
+  await expect(messages).toContainText('81.13');
+  await expect(messages).not.toContainText('162.26');
+  // 只剩 1 筆待確認支出（不是逐張各記）
+  await expect(page.locator('[data-copilot-run]')).toHaveCount(1);
+  expect(seenRequests).toHaveLength(3);
+  expect((seenRequests[2].attachments || []).length).toBe(2);
+
+  await page.locator('[data-copilot-run]').click();
+  const state = await readState(page);
+  expect(state.randomExpenses).toHaveLength(1);
+  expect(state.randomExpenses[0].amount).toBe(81.13);
+  expect(state.randomExpenses[0].title).toBe('盒馬 幸福城店');
+  expect(state.randomExpenses[0].note).toContain('黃豆芽');
+  expect(state.randomExpenses[0].note).toContain('雲南藍莓');
+  expect(errors).toEqual([]);
+});
