@@ -999,6 +999,20 @@
               </table>
             </div>
           </div>
+
+          <!-- 購物比價：查 items 歷史單價 -->
+          <div class="bg-white rounded-xl p-6 hairline space-y-4" id="price-compare-card">
+            <div>
+              <h2 class="text-base font-semibold text-zinc-900">🛒 購物比價</h2>
+              <p class="text-xs text-zinc-500 mt-0.5">搜尋品名，列出歷史購買的日期／店家／規格／單價，並標最低、最高與最近單價（品名模糊比對，資料來自支出的購物清單）</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="price-compare-q" type="search" list="price-compare-names" placeholder="輸入品名，例如：藍莓、雞蛋、牛奶" class="h-9 px-3 rounded-lg hairline text-sm bg-white text-zinc-800 flex-1 min-w-[200px]" />
+              <datalist id="price-compare-names"></datalist>
+              <button id="btn-price-compare" type="button" class="btn-focus h-9 px-4 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium transition-colors duration-150">比價查詢</button>
+            </div>
+            <div id="price-compare-results"></div>
+          </div>
         </section>
 
         <!-- TAB: FX TRADING & SPREAD CALCULATOR -->
@@ -2424,6 +2438,162 @@
         return s;
       }
 
+
+      // ===== 購物清單 items（結構化明細，供比價）=====
+      // 支出（randomExpenses）可帶 items 陣列，每項：
+      // { name 品名, spec 規格, qty 數量, unit 單位, unitPrice 單價, subtotal 小計, currency 幣別 }
+      // 舊資料沒有 items 欄位一律視為無清單，不補欄位、不壞資料；
+      // items 隨 state 整體存 localStorage / Firebase 同步 / JSON 備份（整筆紀錄 JSON），不需另開結構。
+      function parseItemNumber(v) {
+        if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
+        const n = Number(String(v ?? '').replace(/[,，\s¥￥$元]/g, ''));
+        return Number.isFinite(n) ? n : 0;
+      }
+      function normalizeExpenseItems(raw, fallbackCurrency = 'TWD') {
+        if (!Array.isArray(raw)) return [];
+        const fbCur = /^[A-Z]{3}$/.test(String(fallbackCurrency || '').toUpperCase())
+          ? String(fallbackCurrency).toUpperCase() : 'TWD';
+        const out = [];
+        raw.forEach((it) => {
+          if (!it || typeof it !== 'object') return;
+          const name = String(it.name || it.title || it.product || it.item || '').trim().slice(0, 80);
+          if (!name) return;
+          let qty = parseItemNumber(it.qty ?? it.quantity ?? it.count);
+          if (!(qty > 0)) qty = 1;
+          qty = Math.round(qty * 1000) / 1000;
+          let subtotal = Math.abs(parseItemNumber(it.subtotal ?? it.amount ?? it.total));
+          let unitPrice = Math.abs(parseItemNumber(it.unitPrice ?? it.price));
+          if (!(subtotal > 0) && unitPrice > 0) subtotal = unitPrice * qty;
+          if (!(unitPrice > 0) && subtotal > 0) unitPrice = subtotal / qty;
+          const curRaw = String(it.currency || '').trim().toUpperCase();
+          out.push({
+            name,
+            spec: String(it.spec || it.specification || it.size || '').trim().slice(0, 60),
+            qty,
+            unit: String(it.unit || '').trim().slice(0, 12),
+            unitPrice: Math.round(unitPrice * 100) / 100,
+            subtotal: Math.round(subtotal * 100) / 100,
+            currency: /^[A-Z]{3}$/.test(curRaw) ? curRaw : fbCur
+          });
+        });
+        return out.slice(0, 100);
+      }
+      // 把一筆明細（AI action／拍照批次列：title+amount，可能帶 spec/qty/unit/unitPrice 或巢狀 items）
+      // 轉成購物清單項目；巢狀 items 優先，否則用該列本身合成一項。
+      function collectExpenseItemsFromDetails(details, currency = 'TWD') {
+        const out = [];
+        (Array.isArray(details) ? details : []).forEach((d) => {
+          if (!d || typeof d !== 'object') return;
+          const nested = normalizeExpenseItems(d.items, d.currency || currency);
+          if (nested.length) { out.push(...nested); return; }
+          const one = normalizeExpenseItems([{
+            name: d.title || d.name || '',
+            spec: d.spec || '',
+            qty: d.qty ?? d.quantity,
+            unit: d.unit || '',
+            unitPrice: d.unitPrice ?? d.price,
+            subtotal: d.amount ?? d.subtotal,
+            currency: d.currency || currency
+          }], currency);
+          out.push(...one);
+        });
+        return out.slice(0, 100);
+      }
+      function buildExpenseItemsTableHtml(items, fallbackCurrency = 'TWD') {
+        const list = normalizeExpenseItems(items, fallbackCurrency);
+        if (!list.length) return '';
+        const fmt = (n) => safeNum(n).toLocaleString('zh-TW', { maximumFractionDigits: 2 });
+        const rows = list.map((it) => `
+          <tr class="border-t border-zinc-900/[0.06]">
+            <td class="py-1.5 px-2 font-sans font-medium text-zinc-900">${escapeHtml(it.name)}</td>
+            <td class="py-1.5 px-2 font-sans text-zinc-500">${escapeHtml(it.spec || '—')}</td>
+            <td class="py-1.5 px-2 text-right">${fmt(it.qty)}${it.unit ? ' ' + escapeHtml(it.unit) : ''}</td>
+            <td class="py-1.5 px-2 text-right">${it.currency} ${fmt(it.unitPrice)}</td>
+            <td class="py-1.5 px-2 text-right font-medium">${it.currency} ${fmt(it.subtotal)}</td>
+          </tr>`).join('');
+        const sum = list.reduce((a, it) => a + safeNum(it.subtotal), 0);
+        return `<div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs" data-exp-items-table>
+          <thead><tr class="text-zinc-500"><th class="py-1.5 px-2 font-medium">品名</th><th class="py-1.5 px-2 font-medium">規格</th><th class="py-1.5 px-2 font-medium text-right">數量</th><th class="py-1.5 px-2 font-medium text-right">單價</th><th class="py-1.5 px-2 font-medium text-right">小計</th></tr></thead>
+          <tbody class="font-mono-num">${rows}</tbody>
+          <tfoot><tr class="border-t border-zinc-900/[0.08] text-zinc-500"><td colspan="4" class="py-1.5 px-2 font-sans">清單小計合計（${list.length} 項；支出金額以實付／淨支出為準，含運費優惠退差）</td><td class="py-1.5 px-2 text-right font-medium text-zinc-800">${list[0].currency} ${fmt(sum)}</td></tr></tfoot>
+        </table></div>`;
+      }
+      // 比價查詢：掃全部支出的 items，品名模糊比對（互為子字串、去空白、大小寫不敏感）
+      function searchPriceHistory(query) {
+        const q = String(query || '').trim().toLowerCase().replace(/\s+/g, '');
+        const rows = [];
+        (state.randomExpenses || []).forEach((e) => {
+          normalizeExpenseItems(e.items, e.currency || 'TWD').forEach((it) => {
+            if (q) {
+              const hay = `${it.name}${it.spec}`.toLowerCase().replace(/\s+/g, '');
+              const nameOnly = it.name.toLowerCase().replace(/\s+/g, '');
+              if (!hay.includes(q) && !(nameOnly.length >= 2 && q.includes(nameOnly))) return;
+            }
+            rows.push({
+              date: String(e.date || ''), store: String(e.title || ''), name: it.name,
+              spec: it.spec, qty: it.qty, unit: it.unit,
+              unitPrice: it.unitPrice, subtotal: it.subtotal, currency: it.currency
+            });
+          });
+        });
+        return rows.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      }
+      let priceCompareQuery = '';
+      const expandedExpItemIds = new Set();
+      function renderPriceCompare() {
+        const box = document.getElementById('price-compare-results');
+        if (!box) return;
+        const nameList = document.getElementById('price-compare-names');
+        if (nameList) {
+          const names = [...new Set(searchPriceHistory('').map((r) => r.name))].slice(0, 200);
+          nameList.innerHTML = names.map((n) => `<option value="${escapeHtml(n)}"></option>`).join('');
+        }
+        const q = String(priceCompareQuery || '').trim();
+        const fmt = (n) => safeNum(n).toLocaleString('zh-TW', { maximumFractionDigits: 2 });
+        if (!q) {
+          const all = searchPriceHistory('');
+          box.innerHTML = all.length
+            ? `<div class="text-xs text-zinc-500">已累積 <span class="font-medium text-zinc-900">${all.length}</span> 項購物清單紀錄，輸入品名即可比價（模糊比對）。最近買的：${[...new Set(all.slice(0, 12).map((r) => r.name))].slice(0, 8).map(escapeHtml).join('、')}</div>`
+            : '<div class="text-xs text-zinc-400">尚無購物清單紀錄。AI 辨識訂單／拍照批次合併、或編輯支出時填入清單後，這裡就能比價；舊支出沒有清單不會列入，可編輯補上。</div>';
+          return;
+        }
+        const rows = searchPriceHistory(q);
+        if (!rows.length) {
+          box.innerHTML = `<div class="text-xs text-zinc-400">找不到「${escapeHtml(q)}」的歷史購買紀錄（只查有購物清單的支出）。</div>`;
+          return;
+        }
+        // 依幣別分組標最低／最高／最近單價（不同幣別不直接比）
+        const byCur = new Map();
+        rows.forEach((r) => {
+          if (!byCur.has(r.currency)) byCur.set(r.currency, []);
+          byCur.get(r.currency).push(r);
+        });
+        const chips = [];
+        byCur.forEach((list, cur) => {
+          const priced = list.filter((r) => r.unitPrice > 0);
+          if (!priced.length) return;
+          const min = priced.reduce((a, r) => (r.unitPrice < a.unitPrice ? r : a), priced[0]);
+          const max = priced.reduce((a, r) => (r.unitPrice > a.unitPrice ? r : a), priced[0]);
+          const latest = list[0];
+          min._isMin = true; max._isMax = true; latest._isLatest = true;
+          chips.push(`<span class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-800">最低 ${cur} ${fmt(min.unitPrice)}（${escapeHtml(min.date)} ${escapeHtml(min.store)}）</span>`);
+          chips.push(`<span class="px-2 py-1 rounded-lg bg-rose-50 text-rose-800">最高 ${cur} ${fmt(max.unitPrice)}（${escapeHtml(max.date)} ${escapeHtml(max.store)}）</span>`);
+          chips.push(`<span class="px-2 py-1 rounded-lg bg-sky-50 text-sky-800">最近 ${cur} ${fmt(latest.unitPrice)}（${escapeHtml(latest.date)} ${escapeHtml(latest.store)}）</span>`);
+        });
+        const badge = (r) => [
+          r._isMin ? '<span class="px-1.5 py-0.5 rounded text-[10px] bg-emerald-100 text-emerald-800">最低</span>' : '',
+          r._isMax && !r._isMin ? '<span class="px-1.5 py-0.5 rounded text-[10px] bg-rose-100 text-rose-800">最高</span>' : '',
+          r._isLatest ? '<span class="px-1.5 py-0.5 rounded text-[10px] bg-sky-100 text-sky-800">最近</span>' : ''
+        ].filter(Boolean).join(' ');
+        box.innerHTML = `
+          <div class="flex flex-wrap items-center gap-1.5 text-xs font-mono-num mb-2">${chips.join('')}<span class="text-zinc-400 font-sans">共 ${rows.length} 次購買</span></div>
+          <div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs sm:text-sm" data-price-compare-table>
+            <thead><tr class="hairline-b text-zinc-500 text-xs"><th class="py-2 px-2 font-medium">日期</th><th class="py-2 px-2 font-medium">店家</th><th class="py-2 px-2 font-medium">品名</th><th class="py-2 px-2 font-medium">規格</th><th class="py-2 px-2 font-medium text-right">數量</th><th class="py-2 px-2 font-medium text-right">單價</th><th class="py-2 px-2 font-medium text-right">小計</th><th class="py-2 px-2 font-medium"></th></tr></thead>
+            <tbody class="divide-y divide-zinc-900/[0.06] font-mono-num">
+              ${rows.map((r) => `<tr class="hover:bg-[#F1F5F9]"><td class="py-2 px-2 text-zinc-700">${escapeHtml(r.date)}</td><td class="py-2 px-2 font-sans">${escapeHtml(r.store)}</td><td class="py-2 px-2 font-sans font-medium text-zinc-900">${escapeHtml(r.name)}</td><td class="py-2 px-2 font-sans text-zinc-500">${escapeHtml(r.spec || '—')}</td><td class="py-2 px-2 text-right">${fmt(r.qty)}${r.unit ? ' ' + escapeHtml(r.unit) : ''}</td><td class="py-2 px-2 text-right font-medium">${r.currency} ${fmt(r.unitPrice)}</td><td class="py-2 px-2 text-right text-zinc-600">${r.currency} ${fmt(r.subtotal)}</td><td class="py-2 px-2 whitespace-nowrap font-sans">${badge(r)}</td></tr>`).join('')}
+            </tbody></table></div>`;
+      }
+
       function todayISO() {
         const d = new Date();
         const y = d.getFullYear();
@@ -3034,6 +3204,12 @@
         if (!LOCATION_VALUES.includes(s.currentLocation)) s.currentLocation = 'TW';
         s.cashLowThreshold = Math.max(0, safeNum(s.cashLowThreshold, 5000));
         if (Array.isArray(s.cash)) s.cash.forEach(normalizeCashRecord);
+        // 購物清單：舊資料沒有 items 不補欄位；有 items（本機／雲端／JSON 匯入）一律正規化
+        if (Array.isArray(s.randomExpenses)) {
+          s.randomExpenses.forEach((e) => {
+            if (e && Array.isArray(e.items)) e.items = normalizeExpenseItems(e.items, e.currency || 'TWD');
+          });
+        }
         return s;
       }
 
@@ -5641,7 +5817,7 @@
             if (expToFilter && d > expToFilter) return false;
             if (expCatFilter !== 'ALL' && r.category !== expCatFilter) return false;
             if (qLower) {
-              const hay = `${r.title || ''} ${r.note || ''} ${r.account || ''} ${r.category || ''}`.toLowerCase();
+              const hay = `${r.title || ''} ${r.note || ''} ${r.account || ''} ${r.category || ''} ${(Array.isArray(r.items) ? r.items.map((it) => `${it.name || ''} ${it.spec || ''}`).join(' ') : '')}`.toLowerCase();
               if (!hay.includes(qLower)) return false;
             }
             return true;
@@ -5669,6 +5845,8 @@
             const amt = safeNum(r.amount);
             const cur = r.currency || 'TWD';
             const twd = amt * rateOf(cur);
+            const expItems = normalizeExpenseItems(r.items, cur);
+            const itemsExpanded = expandedExpItemIds.has(r.id);
             return `
               <tr class="hover:bg-[#F1F5F9] transition-colors duration-150">
                 <td class="py-3 px-2 text-zinc-700">${escapeHtml(r.date)}</td>
@@ -5679,6 +5857,7 @@
                     ${(r.deductStatus === 'paid')
                       ? '<span class="text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-500">已扣款</span>'
                       : `<button type="button" data-action="pay-random-exp" data-id="${escapeHtml(r.id)}" title="點擊執行扣款" class="text-[11px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 hover:bg-amber-100 active:bg-amber-200 cursor-pointer">未扣款</button>`}
+                    ${expItems.length ? `<button type="button" data-action="toggle-exp-items" data-id="${escapeHtml(r.id)}" class="text-[11px] px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 hover:bg-sky-100 cursor-pointer">🛒 清單 ${expItems.length} 項 ${itemsExpanded ? '▴' : '▾'}</button>` : ''}
                   </div>
                 </td>
                 <td class="py-3 px-2 text-right text-zinc-600">${cur} ${amt.toLocaleString('zh-TW', { maximumFractionDigits: 2 })}</td>
@@ -5692,9 +5871,11 @@
                   <button type="button" data-action="del-random-exp" data-id="${escapeHtml(r.id)}" class="text-zinc-400 hover:text-rose-700 text-xs font-medium">刪除</button>
                 </td>
               </tr>
+              ${expItems.length ? `<tr id="exp-items-row-${escapeHtml(r.id)}" class="${itemsExpanded ? '' : 'hidden'} bg-[#F8FAFC]"><td colspan="7" class="py-2 px-3">${buildExpenseItemsTableHtml(expItems, cur)}</td></tr>` : ''}
             `;
           }).join('');
         }
+        renderPriceCompare();
       }
 
       // FX Trading Calculations (Weighted Average Cost per Currency)
@@ -9695,9 +9876,18 @@
             </select>
           </div>
           <div><label class="block text-xs font-medium text-zinc-600 mb-1">備註</label><input name="note" value="${escapeHtml(r.note)}" class="w-full h-9 px-3 rounded-lg hairline text-sm" /></div>
+          <div>
+            <label class="block text-xs font-medium text-zinc-600 mb-1">🛒 購物清單（品名／規格／數量／單位／單價／小計，供日後比價；可增刪改，明細以清單為準）</label>
+            <div id="exp-items-editor" class="space-y-1.5"></div>
+            <div class="flex items-center gap-2 mt-1.5">
+              <button type="button" id="btn-exp-item-add" class="h-7 px-2.5 rounded-full bg-white hover:bg-zinc-50 hairline text-xs font-medium text-zinc-700">＋ 新增一項</button>
+              <span id="exp-items-sum" class="text-[11px] text-zinc-500 font-mono-num"></span>
+            </div>
+          </div>
         `;
         openFormModal(isEdit ? '編輯隨機支出' : '新增隨機支出', html, (fd) => {
           const record = {
+            ...r,
             id: isEdit ? r.id : uid('rexp'),
             date: String(fd.get('date')),
             category: String(fd.get('category')),
@@ -9706,7 +9896,8 @@
             amount: safeNum(fd.get('amount')),
             account: resolveModalAccount(fd),
             deductStatus: String(fd.get('deductStatus') || 'unpaid'),
-            note: String(fd.get('note')).trim()
+            note: String(fd.get('note')).trim(),
+            items: collectExpenseItemsFromEditor(String(fd.get('currency')))
           };
           if (!Array.isArray(state.randomExpenses)) state.randomExpenses = [];
           state.randomExpenses = isEdit ? state.randomExpenses.map((x) => (x.id === r.id ? record : x)) : [...state.randomExpenses, record];
@@ -9718,7 +9909,81 @@
         });
         wireCurrencyAccountSelect(r.account);
         wireRandomExpenseTitleSearch();
+        renderExpenseItemsEditor(normalizeExpenseItems(r.items, r.currency));
+        const addItemBtn = document.getElementById('btn-exp-item-add');
+        if (addItemBtn) addItemBtn.addEventListener('click', () => appendExpenseItemRow({}));
         attachPhotoAutofill('expense');
+      }
+
+      // 購物清單編輯器（支出表單內）：每列品名/規格/數量/單位/單價/小計，可增刪改；
+      // 改數量或單價自動算小計，改小計自動反推單價。
+      function expenseItemRowHtml(it) {
+        const v = (x) => escapeHtml(x === undefined || x === null || x === 0 ? '' : String(x));
+        const inp = 'h-8 px-2 rounded-lg hairline text-xs bg-white font-mono-num';
+        return `<div class="flex flex-wrap items-center gap-1.5" data-exp-item-row>
+          <input data-item-field="name" placeholder="品名" value="${v(it.name)}" class="${inp} font-sans flex-1 min-w-[110px]" />
+          <input data-item-field="spec" placeholder="規格" value="${v(it.spec)}" class="${inp} font-sans w-20" />
+          <input data-item-field="qty" type="number" step="0.001" min="0" placeholder="數量" value="${v(it.qty)}" class="${inp} w-16 text-right" />
+          <input data-item-field="unit" placeholder="單位" value="${v(it.unit)}" class="${inp} font-sans w-14" />
+          <input data-item-field="unitPrice" type="number" step="0.01" min="0" placeholder="單價" value="${v(it.unitPrice)}" class="${inp} w-20 text-right" />
+          <input data-item-field="subtotal" type="number" step="0.01" min="0" placeholder="小計" value="${v(it.subtotal)}" class="${inp} w-20 text-right" />
+          <button type="button" data-item-del title="刪除此項" class="w-7 h-7 rounded-full hover:bg-rose-50 text-zinc-400 hover:text-rose-700 text-sm leading-none">×</button>
+        </div>`;
+      }
+      function updateExpenseItemsSum() {
+        const sumEl = document.getElementById('exp-items-sum');
+        if (!sumEl) return;
+        const rows = collectExpenseItemsFromEditor('TWD');
+        sumEl.textContent = rows.length
+          ? `清單 ${rows.length} 項 · 小計合計 ${rows.reduce((a, it) => a + safeNum(it.subtotal), 0).toLocaleString('zh-TW', { maximumFractionDigits: 2 })}`
+          : '';
+      }
+      function appendExpenseItemRow(it) {
+        const box = document.getElementById('exp-items-editor');
+        if (!box) return;
+        box.insertAdjacentHTML('beforeend', expenseItemRowHtml(it || {}));
+        updateExpenseItemsSum();
+      }
+      function renderExpenseItemsEditor(items) {
+        const box = document.getElementById('exp-items-editor');
+        if (!box) return;
+        box.innerHTML = (Array.isArray(items) ? items : []).map(expenseItemRowHtml).join('');
+        if (!box._wired) {
+          box._wired = true;
+          box.addEventListener('click', (ev) => {
+            const del = ev.target.closest('[data-item-del]');
+            if (del) { const row = del.closest('[data-exp-item-row]'); if (row) row.remove(); updateExpenseItemsSum(); }
+          });
+          box.addEventListener('input', (ev) => {
+            const field = ev.target.dataset && ev.target.dataset.itemField;
+            const row = ev.target.closest && ev.target.closest('[data-exp-item-row]');
+            if (row && (field === 'qty' || field === 'unitPrice' || field === 'subtotal')) {
+              const get = (f) => row.querySelector(`[data-item-field="${f}"]`);
+              const qty = parseItemNumber(get('qty').value) || 1;
+              if (field === 'subtotal') {
+                const sub = parseItemNumber(get('subtotal').value);
+                if (sub > 0) get('unitPrice').value = Math.round((sub / qty) * 100) / 100;
+              } else {
+                const up = parseItemNumber(get('unitPrice').value);
+                if (up > 0) get('subtotal').value = Math.round(up * qty * 100) / 100;
+              }
+            }
+            updateExpenseItemsSum();
+          });
+        }
+        updateExpenseItemsSum();
+      }
+      function collectExpenseItemsFromEditor(currency) {
+        const box = document.getElementById('exp-items-editor');
+        if (!box) return [];
+        const rows = [...box.querySelectorAll('[data-exp-item-row]')].map((row) => {
+          const get = (f) => { const el = row.querySelector(`[data-item-field="${f}"]`); return el ? el.value : ''; };
+          return {
+            name: get('name'), spec: get('spec'), qty: get('qty'), unit: get('unit'),
+            unitPrice: get('unitPrice'), subtotal: get('subtotal'), currency
+          };
+        });
+        return normalizeExpenseItems(rows, currency);
       }
 
       function wireRandomExpenseTitleSearch() {
@@ -10430,7 +10695,7 @@
         const fExpRows = (state.fixedExpenses || []).map((f) => ({ id: f.id, name: f.name, category: f.category, currency: f.currency, amount: f.amount, cycleMonths: f.cycleMonths, payday: f.payday || '', account: f.account || '', status: f.status || 'active', note: f.note || '' }));
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(fExpRows.length ? fExpRows : [{ id: '', name: '', category: '居住與房貸', currency: 'TWD', amount: 0, cycleMonths: 1, payday: '', account: '', status: 'active', note: '' }]), '固定支出');
 
-        const rExpRows = (state.randomExpenses || []).map((r) => ({ id: r.id, date: r.date, category: r.category, title: r.title, currency: r.currency, amount: r.amount, account: r.account || '', deductStatus: r.deductStatus || 'unpaid', note: r.note || '' }));
+        const rExpRows = (state.randomExpenses || []).map((r) => ({ id: r.id, date: r.date, category: r.category, title: r.title, currency: r.currency, amount: r.amount, account: r.account || '', deductStatus: r.deductStatus || 'unpaid', note: r.note || '', items: JSON.stringify(normalizeExpenseItems(r.items, r.currency || 'TWD')) }));
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rExpRows.length ? rExpRows : [{ id: '', date: '', category: '餐飲美食', title: '', currency: 'TWD', amount: 0, account: '', note: '' }]), '隨機支出');
 
         const fxTradeRows = (state.fxTrades || []).map((t) => ({ id: t.id, date: t.date, side: t.side, currency: t.currency, amount: t.amount, rate: t.rate, feeTWD: t.feeTWD || 0, account: t.account || '', note: t.note || '' }));
@@ -10493,7 +10758,7 @@
             if (irecSheet) parsed.incomeReceipts = irecSheet.filter((r) => r.name && safeNum(r.actualAmount) > 0).map((r) => ({ id: r.id || uid('irec'), date: String(r.date || todayISO()), name: String(r.name), category: String(r.category || '固定收入'), currency: String(r.currency || 'TWD'), expectedAmount: safeNum(r.expectedAmount, safeNum(r.actualAmount)), actualAmount: safeNum(r.actualAmount), account: String(r.account || ''), depositMode: String(r.depositMode || 'new_deposit'), note: String(r.note || '') }));
             if (ilogSheet) parsed.investmentLogs = ilogSheet.filter((r) => r.investmentName && safeNum(r.amountTWD) > 0).map((r) => ({ id: r.id || uid('ilog'), investmentId: String(r.investmentId || ''), investmentName: String(r.investmentName), date: String(r.date || todayISO()), eventType: String(r.eventType || 'payout'), stageLabel: String(r.stageLabel || ''), ...(r.fundingSource ? { fundingSource: String(r.fundingSource) } : {}), ...(r.sourceInvestmentId ? { sourceInvestmentId: String(r.sourceInvestmentId) } : {}), amountTWD: safeNum(r.amountTWD), account: String(r.account || ''), applyMode: String(r.applyMode || 'history_only'), note: String(r.note || '') }));
             if (fExpSheet) parsed.fixedExpenses = fExpSheet.filter((r) => r.name || r['項目名稱']).map((r) => ({ id: r.id || uid('fexp'), name: String(r.name || r['項目名稱']), category: String(r.category || r['類別'] || '固定支出'), currency: String(r.currency || r['幣別'] || 'TWD'), amount: safeNum(r.amount ?? r['單期金額']), cycleMonths: Math.max(1, safeNum(r.cycleMonths ?? r['扣款週期(月)'], 1)), payday: String(r.payday || r['扣款日'] || ''), account: String(r.account || r['扣款帳戶'] || ''), status: String(r.status || 'active') === 'inactive' ? 'inactive' : 'active', note: String(r.note || r['備註'] || '') }));
-            if (rExpSheet) parsed.randomExpenses = rExpSheet.filter((r) => r.title || r['支出項目']).map((r) => ({ id: r.id || uid('rexp'), date: String(r.date || r['日期'] || todayISO()), category: String(r.category || r['類別'] || '其他隨機支出'), title: String(r.title || r['支出項目']), currency: String(r.currency || r['幣別'] || 'TWD'), amount: safeNum(r.amount ?? r['原幣金額']), account: String(r.account || r['支付帳戶'] || ''), deductStatus: String(r.deductStatus || r['扣款狀態'] || 'unpaid'), note: String(r.note || r['備註'] || '') }));
+            if (rExpSheet) parsed.randomExpenses = rExpSheet.filter((r) => r.title || r['支出項目']).map((r) => { let parsedItems = []; try { parsedItems = JSON.parse(r.items || '[]'); } catch (e) { parsedItems = []; } return { id: r.id || uid('rexp'), date: String(r.date || r['日期'] || todayISO()), category: String(r.category || r['類別'] || '其他隨機支出'), title: String(r.title || r['支出項目']), currency: String(r.currency || r['幣別'] || 'TWD'), amount: safeNum(r.amount ?? r['原幣金額']), account: String(r.account || r['支付帳戶'] || ''), deductStatus: String(r.deductStatus || r['扣款狀態'] || 'unpaid'), note: String(r.note || r['備註'] || ''), items: normalizeExpenseItems(parsedItems, String(r.currency || r['幣別'] || 'TWD')) }; });
             if (fxTradeSheet) parsed.fxTrades = fxTradeSheet.filter((r) => r.date && safeNum(r.amount) > 0).map((r) => ({ id: r.id || uid('fx'), date: String(r.date), side: String(r.side || 'BUY').toUpperCase(), currency: String(r.currency || 'USD'), amount: safeNum(r.amount), rate: safeNum(r.rate), feeTWD: safeNum(r.feeTWD), account: String(r.account || ''), note: String(r.note || '') }));
             if (snapSheet) parsed.snapshots = snapSheet.filter((r) => r.date).map((r) => { const c = safeNum(r.cashTWD), s = safeNum(r.stocksTWD), i = safeNum(r.investmentsTWD); return { id: r.id || uid('snap'), date: String(r.date), cashTWD: c, stocksTWD: s, investmentsTWD: i, totalTWD: safeNum(r.totalTWD, c + s + i), note: String(r.note || '') }; });
             if (ledgerSheet) parsed.ledger = ledgerSheet.filter((r) => r.date && r.title).map((r) => ({ id: r.id || uid('led'), date: String(r.date), type: String(r.type || '其他收支'), title: String(r.title), amountTWD: safeNum(r.amountTWD), note: String(r.note || '') }));
@@ -10761,6 +11026,10 @@
       document.getElementById('filter-exp-cat').addEventListener('change', (e) => { expCatFilter = e.target.value; renderExpenses(computeTotals(state)); });
       const expQEl = document.getElementById('filter-exp-q');
       if (expQEl) expQEl.addEventListener('input', (e) => { expQueryFilter = e.target.value; renderExpenses(computeTotals(state)); });
+      const priceQEl = document.getElementById('price-compare-q');
+      if (priceQEl) priceQEl.addEventListener('input', (e) => { priceCompareQuery = e.target.value; renderPriceCompare(); });
+      const priceBtnEl = document.getElementById('btn-price-compare');
+      if (priceBtnEl) priceBtnEl.addEventListener('click', () => { priceCompareQuery = priceQEl ? priceQEl.value : ''; renderPriceCompare(); });
       const expFromEl = document.getElementById('filter-exp-from');
       if (expFromEl) expFromEl.addEventListener('change', (e) => { expFromFilter = e.target.value; renderExpenses(computeTotals(state)); });
       const expToEl = document.getElementById('filter-exp-to');
@@ -11740,6 +12009,10 @@
             renderAll();
             showToast(bank ? `已標記已扣款，並自 ${bank.bank} 扣除 ${cur} ${amt}` : '已標記為已扣款並寫入收支流水');
           }
+        }
+        else if (action === 'toggle-exp-items') {
+          if (expandedExpItemIds.has(id)) expandedExpItemIds.delete(id); else expandedExpItemIds.add(id);
+          renderExpenses(computeTotals(state));
         }
         else if (action === 'edit-random-exp') { const item = (state.randomExpenses || []).find((x) => x.id === id); if (item) openRandomExpenseModal(item); }
         else if (action === 'del-random-exp') { openConfirmModal('刪除隨機支出', '確定要刪除此筆隨機支出嗎？', () => { state.randomExpenses = (state.randomExpenses || []).filter((x) => x.id !== id); saveState(); renderAll(); showToast('已刪除隨機支出'); }); }
@@ -12952,6 +13225,11 @@
             time,
             category,
             title,
+            spec: String(e.spec || '').trim(),
+            qty: parseItemNumber(e.qty ?? e.quantity) || 1,
+            unit: String(e.unit || '').trim(),
+            unitPrice: Math.abs(parseItemNumber(e.unitPrice ?? e.price)),
+            items: normalizeExpenseItems(e.items, currency),
             amount: Number(amount.toFixed(2)),
             currency,
             account: String(e.account || '').trim(),
@@ -13510,7 +13788,8 @@
               amount: it.amount,
               account: acc,
               deductStatus: 'paid',
-              note: it.note ? `${it.note}（搬家匯入）` : '搬家匯入'
+              note: it.note ? `${it.note}（搬家匯入）` : '搬家匯入',
+              items: normalizeExpenseItems(it.items, cur)
             });
             if (!historyOnly && acc) {
               const bank = state.cash.find((c) => c.bank === acc && c.currency === cur);
@@ -14430,7 +14709,7 @@
         return [
           `今天日期為 ${todayISO()}。請${focusMap[targetType] || focusMap.auto}，並只回傳純 JSON 物件（不要其他解釋文字）：`,
           `{`,
-          `  "expenses": [{ "date": "YYYY-MM-DD", "time": "HH:MM（若圖片有顯示時間，無則空字串）", "category": "類別", "title": "品項", "amount": 數字, "currency": "TWD", "account": "帳戶", "note": "", "confidence": 0~100整數（你對本筆金額與品項辨識的信心度，字跡模糊或金額不確定時請誠實給低分） }],`,
+          `  "expenses": [{ "date": "YYYY-MM-DD", "time": "HH:MM（若圖片有顯示時間，無則空字串）", "category": "類別", "title": "品項", "spec": "規格（如 500g/盒、12入，無則空字串）", "qty": 數量數字（無則 1）, "unit": "單位（如 盒/包/kg/件，無則空字串）", "unitPrice": 單價數字（圖上有標示才填，否則填 amount 除以 qty）, "amount": 小計數字, "currency": "TWD", "account": "帳戶", "note": "", "items": [{ "name": "品名", "spec": "規格", "qty": 數量, "unit": "單位", "unitPrice": 單價, "subtotal": 小計 }], "confidence": 0~100整數（你對本筆金額與品項辨識的信心度，字跡模糊或金額不確定時請誠實給低分） }],`,
           `  "incomes": [{ "date": "YYYY-MM-DD", "time": "HH:MM（無則空字串）", "category": "薪資收入|獎金|分潤|其他收入", "title": "項目", "amount": 數字, "currency": "TWD", "account": "帳戶", "note": "", "confidence": 0~100整數 }],`,
           `  "stocks": [{ "market": "TW|US|HK", "symbol": "代號", "name": "名稱", "shares": 股數, "avgCost": 均價, "currentPrice": 現價, "currency": "TWD|USD|HKD", "broker": "券商" }],`,
           `  "cash": [{ "bank": "銀行或券商名", "currency": "TWD|USD|JPY|HKD|CNY", "amount": 餘額, "note": "" }],`,
@@ -14439,7 +14718,7 @@
           `支出 category 必須從以下 15 類擇一：${ALL_EXPENSE_CATEGORIES.join('、')}。`,
           accounts.length ? `使用者帳戶名稱清單（僅在圖片中明確對應時填寫，否則留空字串）：${accounts.join('、')}。` : '',
           `若圖片顯示 ¥ / RMB / 淘寶 / 拼多多 / 京東，currency 請填 CNY；若為 NT$ / 台幣 請填 TWD。`,
-          `若圖片為購物訂單截圖，請同時回傳 order（店名、實付合計與已入帳稱重退差合計 orderRefund）；沒有顯示實付合計時 orderTotal 填 null，不要用明細加總猜測。明細金額已是折扣後價格，嚴禁再減「共優惠」等優惠金額（會重複扣）。`,
+          `若圖片為購物訂單截圖，請同時回傳 order（店名、實付合計與已入帳稱重退差合計 orderRefund）；沒有顯示實付合計時 orderTotal 填 null，不要用明細加總猜測。明細金額已是折扣後價格，嚴禁再減「共優惠」等優惠金額（會重複扣）。購物明細每一項都要擷取品名、規格、數量、單位與單價（供日後比價）：一項商品一筆 expenses，amount 填該項小計；若一筆支出內含多項商品，另在 items 陣列逐項列出（name/spec/qty/unit/unitPrice/subtotal），不要只把明細寫進 note。`,
           `【消費日期以圖片內容為準】date 必須填圖片中該筆交易的實際日期：優先取下單／付款／交易／消費／開立日期，其次收據或發票日期；圖上有完整年月日就照填（含民國年請換算西元），只顯示月日（如 12月5日、12/05）就用今年（若該月日在今天之後則用去年）。嚴禁把今天日期、截圖時間或上傳日期當成消費日期；只有圖片完全沒有任何日期時，才依「使用者補充說明」指定之年份／月份／日期填入（若只指定某月如 2026年10月，可填該月最後一日或 01 日），仍無才預設填 ${fbDate}。`,
           hint ? `【使用者補充說明（請務必優先遵守）】：\n${hint}` : '',
           `【嚴格防幻覺規則】：每一次請求皆為完全獨立辨識，只能擷取「本次附帶的這張圖片／內容中實際肉眼可見」的品項與金額，嚴禁編造、猜測或混入任何非本圖的資料；若圖片中無對應項目請回傳空陣列 []。金額一律用正數。`
@@ -15026,6 +15305,12 @@
               setVal('title', target.title);
               setVal('amount', target.amount);
               setVal('category', target.category || '其他隨機支出');
+              // 購物清單帶入編輯器（巢狀 items 優先，否則用規格/數量/單價合成一項）
+              const autofillItems = (Array.isArray(target.items) && target.items.length)
+                ? normalizeExpenseItems(target.items, target.currency || 'TWD')
+                : ((target.spec || target.unitPrice || safeNum(target.qty) > 1)
+                  ? collectExpenseItemsFromDetails([target], target.currency || 'TWD') : []);
+              if (autofillItems.length) renderExpenseItemsEditor(autofillItems);
               // 扣款狀態沿用上次選用，不因圖片日期較舊就強制改已扣款
             } else if (mode === 'trip') {
               setVal('title', target.title);
@@ -15315,7 +15600,12 @@
                   account: acc,
                   deductStatus: balanceMode === 'unpaid' ? 'unpaid' : 'paid',
                   balanceDeducted: Boolean(bank),
-                  note: formatNoteWithTime(it.note, it.time)
+                  note: formatNoteWithTime(it.note, it.time),
+                  // 購物清單：合併列帶全部明細；未合併的訂單明細列把自己存成一項（供比價）
+                  items: (Array.isArray(it.items) && it.items.length)
+                    ? normalizeExpenseItems(it.items, cur)
+                    : ((it._orderStore || it.spec || it.unitPrice || safeNum(it.qty) > 1)
+                      ? collectExpenseItemsFromDetails([it], cur) : [])
                 });
                 if (bank) bank.amount = Number((safeNum(bank.amount) - amt).toFixed(2));
                 cExp += 1;
@@ -15621,7 +15911,8 @@
               _batchTag: '合併',
               _orderStore: orderStores.length === 1 ? orderStores[0] : '',
               _orderTotal: useOrderTotal ? orderTotals[0] : null,
-              _orderRefund: refund || null
+              _orderRefund: refund || null,
+              items: isIncome ? [] : collectExpenseItemsFromDetails(picked, cur)
             };
             batchItems = batchItems.filter((x) => !x.checked);
             batchItems.push(merged);
@@ -15848,7 +16139,7 @@
             const store = String(it._orderStore || '').trim();
             const total = it._orderTotal != null && Number(it._orderTotal) > 0 ? Number(it._orderTotal) : null;
             const refund = it._orderRefund != null && Number(it._orderRefund) > 0 ? Number(it._orderRefund) : null;
-            return `${i}. [第 ${(it._batchIdx ?? 0) + 1} 張] ${it.title || '（無品名）'} ${Number(it.amount || 0)} ${it.currency || ''} ${it.date || ''}${store ? `｜該張店家：${store}` : ''}${total != null ? `｜該張實付合計：${total}` : ''}${refund != null ? `｜該張稱重退差：${refund}` : ''}`;
+            return `${i}. [第 ${(it._batchIdx ?? 0) + 1} 張] ${it.title || '（無品名）'} ${Number(it.amount || 0)} ${it.currency || ''} ${it.date || ''}${it.spec ? `｜規格：${it.spec}` : ''}｜數量：${safeNum(it.qty, 1)}${it.unit || ''}｜單價：${safeNum(it.unitPrice) || Number(it.amount || 0)}${store ? `｜該張店家：${store}` : ''}${total != null ? `｜該張實付合計：${total}` : ''}${refund != null ? `｜該張稱重退差：${refund}` : ''}`;
           });
           const prompt = `你是帳務對帳專家。以下是一次拍照批次裡多張照片「逐張獨立辨識」後合併的明細清單（已按照片順序編號），以及每張照片各自讀到的店家與實付合計。請再分析一次，把多張結果整理成給使用者的對帳結論，只回傳合法 JSON，不要多寫解釋。\n\n規則：\n1. 同一張訂單被切成多張截圖時，上一張底部被切一半的商品＝下一張頂部那個商品，只保留一次，其餘列入 duplicates（用清單編號）。\n2. 店名以多數／最完整的那個為準；不同張讀出不同店名時，先判斷是否為同一張訂單（明細重疊、金額連續），是就統一為一個店名。\n3. 實付合計只有在「與該組明細加總對得上（允許包裝費等小額差異）」或「圖上明確寫著該店該訂單的實付合計」時才採用；對不上的數字一律捨棄、不得採用、不得編造。\n4. 各張確實是不同訂單（不同店、明細無重疊）時，分成多組，不要硬併成一組。\n5. orderRefund 為圖上已入帳的稱重退差／補差退款合計（各筆相加，如 0.07+0.27+0.72=1.06；無則 0）；淨支出＝實付－退差。明細已是折扣後價格，嚴禁再減「共優惠」（重複扣）。\n6. summary 用繁體中文一句話寫給使用者看，說明共幾項、去重幾筆、確認為幾筆訂單、店名、實付與退差後淨支出。\n\n清單：\n${lines.join('\n')}\n\n只回傳此 JSON：{"groups":[{"store":"店名","orderTotal":190.97 或 null,"orderRefund":0,"currency":"CNY","indexes":[0,1,2],"note":"同一訂單"}],"duplicates":[3],"summary":"二次整理：19 項 → 18 項，移除 1 筆重複；確認同一訂單：盒馬 幸福城店，實付 190.97。"}`;
           try {
@@ -17186,8 +17477,9 @@
         return [
           '你是「個人資產總帳」的專屬 AI 財務總管，請一律以繁體中文簡潔精準回答，只回傳合法 JSON：{"reply":"自然語言回覆","actions":[...可選，查詢分析請回傳[]]}。',
           '可用 actions（僅在用戶明確要求異動/查頁/刷新/備份時加入，金額一律正數）：',
-          'add_expense(date,time,title,category,currency,amount,account,deductNow,note) | add_income(date,name,category,currency,amount,account,depositNow,note) | add_fixed_expense(name,category,currency,amount,cycleMonths,account,note) | add_fixed_income(name,category,currency,amount,cycleMonths,account,note) | update_cash(bank,currency,amount,note) | transfer_cash(fromBank,toBank,currency,amount,note) | add_stock_trade(tradeType,date,market,symbol,name,shares,price,currency,fee,note) | set_budget(category,amount) | add_trip_expense(tripName,date,title,category,currency,amount,payerType,payerGroupName,note) | delete_expense(id,title) | delete_income(id,name) | navigate(tab) | refresh_quotes | export_backup。',
+          'add_expense(date,time,title,category,currency,amount,account,deductNow,note,items) | add_income(date,name,category,currency,amount,account,depositNow,note) | add_fixed_expense(name,category,currency,amount,cycleMonths,account,note) | add_fixed_income(name,category,currency,amount,cycleMonths,account,note) | update_cash(bank,currency,amount,note) | transfer_cash(fromBank,toBank,currency,amount,note) | add_stock_trade(tradeType,date,market,symbol,name,shares,price,currency,fee,note) | set_budget(category,amount) | add_trip_expense(tripName,date,title,category,currency,amount,payerType,payerGroupName,note) | delete_expense(id,title) | delete_income(id,name) | navigate(tab) | refresh_quotes | export_backup。',
           `支出 category 限 15 類：${ALL_EXPENSE_CATEGORIES.join('、')}。優先套用 userHabits。`,
+          '購物類支出請附 items 陣列逐項列出明細（供比價）：[{"name":"品名","spec":"規格","qty":數量,"unit":"單位","unitPrice":單價,"subtotal":小計}]；備註只放摘要，明細以 items 為準。',
           '【實體投資與現金規則】：summaryTWD.cash 與 activeInvExcluded 各自獨立。回覆嚴禁印出英文欄位名（如 paybackMonths/expMinMoTWD/below_target），一律用自然繁體中文，並嚴格區分「單筆專案」、「單一標籤(invRecycling.byTag)」與「全帳本總計(invRecycling)」切勿混寫。可收回本金多輪專案用 byTag 報實質自備峰值、場內未回收自備本金、預計結算月(勿猜年底)、MOIC 與零成本抽回策略，且勿建議再投入已結案項目。沉沒本金(principalRecoverable:false)持續分潤專案用 analytics 報營運時長、回本進度、全期vs近6月月均分潤（附漲跌幅%）與預期月分潤下限對比、達標率、近6月年化殖利率；若未回本但近6月分潤穩定/達標率高/年化殖利率高屬「穩健邁向回本中」，不可誤判為營運虧損或建議退出；已回本但下滑須明確警示跌幅並提醒遇增資須以近期分潤重估。',
           '【網頁已實作功能（勿誤判缺失）】：總覽/現金頁已有即時匯率與時間、原幣與折合台幣、各幣別預設扣款卡；頂部與股票頁已有更新報價按鈕與時間；支出頁已有月預算與超支紅字（budgetsConfigured:false 只代表用戶尚未填數字）；報告頁已有未記固定支出對比與「實體投資效益健檢總表」；旅遊無成員會自動建個人組；所有紀錄列皆有編輯/刪除按鈕；設定頁有 JSON/Excel 備份、上次備份時間與雲端同步。'
         ].join('\n');
@@ -17205,7 +17497,7 @@
         const amt = safeNum(act.amount);
         if (t === 'add_expense') {
           const willDeduct = act.deductNow === true || isCopilotDeductNowEnabled();
-          return `新增支出：${act.date || todayISO()} ${act.title || '支出'} · ${cur} ${amt.toLocaleString('zh-TW')}（${act.category || '其他隨機支出'}${act.account ? ' · ' + act.account : ''}${willDeduct ? ' · 同步扣款' : ' · 僅記帳不扣餘額'}）`;
+          return `新增支出：${act.date || todayISO()} ${act.title || '支出'} · ${cur} ${amt.toLocaleString('zh-TW')}（${act.category || '其他隨機支出'}${Array.isArray(act.items) && act.items.length ? ` · 🛒清單${act.items.length}項` : ''}${act.account ? ' · ' + act.account : ''}${willDeduct ? ' · 同步扣款' : ' · 僅記帳不扣餘額'}）`;
         }
         if (t === 'add_income') {
           const willDeposit = act.depositNow === true || isCopilotDeductNowEnabled();
@@ -17304,7 +17596,11 @@
             account: acc,
             deductStatus: 'paid',
             balanceDeducted: Boolean(bank),
-            note: `${timePrefix}${act.note ? act.note + '（AI助理）' : 'AI 助理記帳'}`
+            note: `${timePrefix}${act.note ? act.note + '（AI助理）' : 'AI 助理記帳'}`,
+            items: (Array.isArray(act.items) && act.items.length)
+              ? normalizeExpenseItems(act.items, cur)
+              : ((act.spec || act.unitPrice || safeNum(act.qty) > 1)
+                ? collectExpenseItemsFromDetails([act], cur) : [])
           });
           if (bank) {
             bank.amount = Number((safeNum(bank.amount) - amt).toFixed(2));
@@ -17892,7 +18188,8 @@
           '你是精準的繁體中文單據、訂單截圖與金融畫面視覺辨識專家。',
           '你必須**只回傳合法 JSON 物件**，格式如下（不要加任何 JSON 以外的解釋文字）：',
           '{ "reply": "簡短列出本張圖片辨識到的明細摘要", "actions": [ ... ] }',
-          '每筆支出請放入 actions：{"type":"add_expense","date":"YYYY-MM-DD","time":"HH:MM或空字串","title":"圖片中的實際商品或店家名稱","category":"15類擇一","currency":"TWD|CNY|USD|JPY|HKD","amount":純數字,"account":"","deductNow":false,"note":"","orderStore":"訂單店名／平台（如盒馬 幸福城店，無則空字串）","orderTotal":圖片明確顯示的實付合計／實付金額（照抄一次；未顯示填 null，嚴禁自行加總、乘倍或猜測）,"orderRefund":圖上已入帳稱重退差／補差退款合計（各筆相加；無則 0），"confidence":0~100整數（你對本筆金額與品項辨識的信心度，字跡模糊或金額不確定時請誠實給低分）}',
+          '每筆支出請放入 actions：{"type":"add_expense","date":"YYYY-MM-DD","time":"HH:MM或空字串","title":"圖片中的實際商品或店家名稱","spec":"規格（如500g/盒，無則空字串）","qty":數量數字（無則1）,"unit":"單位（如盒/包/kg，無則空字串）","unitPrice":單價數字（圖上有標示才填，否則 amount 除以 qty）,"category":"15類擇一","currency":"TWD|CNY|USD|JPY|HKD","amount":小計純數字,"items":[{"name":"品名","spec":"規格","qty":數量,"unit":"單位","unitPrice":單價,"subtotal":小計}],"account":"","deductNow":false,"note":"","orderStore":"訂單店名／平台（如盒馬 幸福城店，無則空字串）","orderTotal":圖片明確顯示的實付合計／實付金額（照抄一次；未顯示填 null，嚴禁自行加總、乘倍或猜測）,"orderRefund":圖上已入帳稱重退差／補差退款合計（各筆相加；無則 0），"confidence":0~100整數（你對本筆金額與品項辨識的信心度，字跡模糊或金額不確定時請誠實給低分）}',
+          '購物訂單每一項商品都要擷取品名、規格、數量、單位與單價（供日後比價）：一項商品一筆 add_expense，amount 填該項小計；不要只把明細寫進 note。',
           '【消費日期以圖片內容為準】date 填圖片中該筆交易的實際日期（下單／付款／交易／消費／開立日期優先，其次收據發票日期）；完整年月日照填、民國年換算西元、只顯示月日用今年（在今天之後則去年）；嚴禁以今天日期或截圖／上傳時間代替，只有圖片完全沒有日期才填今天。',
           '若圖片明確為薪資／入帳收入，請用：{"type":"add_income","date":"YYYY-MM-DD","name":"收入項目名","category":"薪資收入|獎金|分潤|其他收入","currency":"TWD","amount":純數字,"account":"","depositNow":false,"note":"","confidence":0~100整數}',
           '若圖片為銀行餘額畫面，請用：{"type":"update_cash","bank":"銀行名","currency":"TWD","amount":純數字,"note":"","confidence":0~100整數}',
@@ -17932,6 +18229,13 @@
             copy.date = parseFlexibleDate(copy.date || copy.order_date || copy.time) || todayISO();
             if (copy.amount !== undefined) copy.amount = Math.abs(parseFlexibleNumber(copy.amount));
             if (copy.currency || item.amount) copy.currency = normalizeAiCurrencyCode(copy.currency, item.amount);
+            if (copy.type === 'add_expense') {
+              copy.spec = String(copy.spec || '').trim();
+              copy.qty = parseItemNumber(copy.qty ?? copy.quantity) || 1;
+              copy.unit = String(copy.unit || '').trim();
+              copy.unitPrice = Math.abs(parseItemNumber(copy.unitPrice ?? copy.price));
+              copy.items = normalizeExpenseItems(copy.items, copy.currency || 'TWD');
+            }
             return copy.type === 'add_expense' ? applyLocalUserHabitToExpense(copy) : copy;
           }
           const rawAmt = item.amount ?? item.total ?? item.price ?? item.cost ?? item.actualAmount ?? item.total_amount ?? item.paid ?? item.subtotal;
@@ -17946,6 +18250,11 @@
             date: parseFlexibleDate(item.date || item.order_date || item.time) || todayISO(),
             time: '',
             title,
+            spec: String(item.spec || '').trim(),
+            qty: parseItemNumber(item.qty ?? item.quantity) || 1,
+            unit: String(item.unit || '').trim(),
+            unitPrice: Math.abs(parseItemNumber(item.unitPrice ?? item.price)),
+            items: normalizeExpenseItems(item.items, cur),
             category: ALL_EXPENSE_CATEGORIES.includes(cat) ? cat : '其他隨機支出',
             currency: cur,
             amount: Number(amt.toFixed(2)),
@@ -18046,7 +18355,7 @@
           const store = String(a.orderStore || '').trim();
           const total = a.orderTotal != null && Number(a.orderTotal) > 0 ? Number(a.orderTotal) : null;
           const refund = a.orderRefund != null && Number(a.orderRefund) > 0 ? Number(a.orderRefund) : null;
-          return `${i}. [第 ${(a._batchIdx ?? 0) + 1} 張] ${a.title || '（無品名）'} ${Number(a.amount || 0)} ${a.currency || ''} ${a.date || ''}${store ? `｜該張店家：${store}` : ''}${total != null ? `｜該張實付合計：${total}` : ''}${refund != null ? `｜該張稱重退差：${refund}` : ''}`;
+          return `${i}. [第 ${(a._batchIdx ?? 0) + 1} 張] ${a.title || '（無品名）'} ${Number(a.amount || 0)} ${a.currency || ''} ${a.date || ''}${a.spec ? `｜規格：${a.spec}` : ''}｜數量：${safeNum(a.qty, 1)}${a.unit || ''}｜單價：${safeNum(a.unitPrice) || Number(a.amount || 0)}${store ? `｜該張店家：${store}` : ''}${total != null ? `｜該張實付合計：${total}` : ''}${refund != null ? `｜該張稱重退差：${refund}` : ''}`;
         });
         const prompt = `你是帳務對帳專家。附圖是使用者一次傳入的多張截圖，可能是「同一筆訂單被切成上下多張」，也可能是不同訂單。以下清單是逐張獨立辨識擷取的明細（編號為清單編號）。請對照全部附圖再分析一次，只回傳合法 JSON，不要多寫解釋。\n\n規則：\n1. 同一筆訂單的多張截圖歸為同一組（groups 一組），明細合併；上一張底部被切一半的商品＝下一張頂部那個，只保留一次，其餘編號列入 duplicates。\n2. 每組 orderTotal 必須照抄附圖中明確顯示的「實付合計／實付金額」，只取一次；嚴禁把同一合計在多張圖重複出現就加總或乘倍（例如實付 81.13 不得寫成 162.26），也嚴禁自行用明細加總猜測。清單裡的「該張實付合計」若與附圖不符，以附圖為準。圖上沒有實付合計時 orderTotal 填 null。\n3. 確實是不同訂單（不同店、明細無重疊）才分成多組，不要硬併；也不要把同一訂單拆成多組。\n4. store 用圖上最完整的店名（如「盒馬 幸福城店」）。\n5. 每組 orderRefund 為附圖中已入帳的稱重退差／補差退款合計（各筆相加，如 0.07+0.27+0.72=1.06；無則 0）；淨支出＝實付－退差（81.13－1.06＝80.07）。明細已是折扣後價格，嚴禁再減「共優惠」10.95 等優惠金額（重複扣）。\n6. summary 用繁體中文一句話：共幾項、去重幾筆、整合為幾筆支出、店名、實付、退差與淨支出。\n\n清單：\n${lines.join('\n')}\n\n只回傳此 JSON：{"groups":[{"store":"盒馬 幸福城店","orderTotal":81.13,"orderRefund":1.06,"currency":"CNY","indexes":[0,1,2],"note":"同一訂單"}],"duplicates":[],"summary":"多圖合併：7 項明細整合為 1 筆支出，盒馬 幸福城店，實付 CNY 81.13，稱重退差已入帳 -1.06，淨支出 CNY 80.07。"}`;
         let parsed = null;
@@ -18109,6 +18418,7 @@
             account: mostFrequent(picked.map((x) => x.account)) || '',
             deductNow: picked.some((x) => x.deductNow === true),
             note: note.slice(0, 500),
+            items: collectExpenseItemsFromDetails(picked, cur),
             orderStore: store,
             orderTotal: total,
             orderRefund: refund || null,
@@ -18916,6 +19226,7 @@
                 act.title = rec.title; act.category = rec.category;
                 act.currency = rec.currency; act.amount = rec.amount;
                 act.account = rec.account; act.note = rec.note;
+                act.items = Array.isArray(rec.items) ? rec.items : [];
               } else if (act.type === 'add_income') {
                 act.name = rec.name; act.title = rec.name; act.category = rec.category;
                 act.currency = rec.currency; act.amount = rec.actualAmount;
@@ -18949,7 +19260,11 @@
                 amount: safeNum(act.amount),
                 account: String(act.account || '').trim(),
                 deductStatus: getLastDeductStatus(act.deductNow ? 'unpaid' : 'paid'),
-                note: String(act.note || 'AI 助理帶入').trim()
+                note: String(act.note || 'AI 助理帶入').trim(),
+                items: (Array.isArray(act.items) && act.items.length)
+                  ? normalizeExpenseItems(act.items, String(act.currency || 'TWD').toUpperCase())
+                  : ((act.spec || act.unitPrice || safeNum(act.qty) > 1)
+                    ? collectExpenseItemsFromDetails([act], String(act.currency || 'TWD').toUpperCase()) : [])
               }, markActSaved);
               const modalTitleEl = document.getElementById('modal-title');
               if (modalTitleEl) modalTitleEl.textContent = '新增隨機支出（AI 預填）';
