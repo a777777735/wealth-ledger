@@ -14434,12 +14434,12 @@
           `  "incomes": [{ "date": "YYYY-MM-DD", "time": "HH:MM（無則空字串）", "category": "薪資收入|獎金|分潤|其他收入", "title": "項目", "amount": 數字, "currency": "TWD", "account": "帳戶", "note": "", "confidence": 0~100整數 }],`,
           `  "stocks": [{ "market": "TW|US|HK", "symbol": "代號", "name": "名稱", "shares": 股數, "avgCost": 均價, "currentPrice": 現價, "currency": "TWD|USD|HKD", "broker": "券商" }],`,
           `  "cash": [{ "bank": "銀行或券商名", "currency": "TWD|USD|JPY|HKD|CNY", "amount": 餘額, "note": "" }],`,
-          `  "order": { "store": "訂單店名／平台（如：盒馬 幸福城店，無則空字串）", "orderTotal": 數字（圖片顯示的實付合計／實付金額，無則 null）, "currency": "TWD" },`,
+          `  "order": { "store": "訂單店名／平台（如：盒馬 幸福城店，無則空字串）", "orderTotal": 數字（圖片顯示的實付合計／實付金額，無則 null）, "orderRefund": 數字（圖上已入帳的稱重退差／補差退款合計，如 0.07+0.27+0.72=1.06；無則 0）, "currency": "TWD" },`,
           `}`,
           `支出 category 必須從以下 15 類擇一：${ALL_EXPENSE_CATEGORIES.join('、')}。`,
           accounts.length ? `使用者帳戶名稱清單（僅在圖片中明確對應時填寫，否則留空字串）：${accounts.join('、')}。` : '',
           `若圖片顯示 ¥ / RMB / 淘寶 / 拼多多 / 京東，currency 請填 CNY；若為 NT$ / 台幣 請填 TWD。`,
-          `若圖片為購物訂單截圖，請同時回傳 order（店名與實付合計）；沒有顯示實付合計時 orderTotal 填 null，不要用明細加總猜測。`,
+          `若圖片為購物訂單截圖，請同時回傳 order（店名、實付合計與已入帳稱重退差合計 orderRefund）；沒有顯示實付合計時 orderTotal 填 null，不要用明細加總猜測。明細金額已是折扣後價格，嚴禁再減「共優惠」等優惠金額（會重複扣）。`,
           `【消費日期以圖片內容為準】date 必須填圖片中該筆交易的實際日期：優先取下單／付款／交易／消費／開立日期，其次收據或發票日期；圖上有完整年月日就照填（含民國年請換算西元），只顯示月日（如 12月5日、12/05）就用今年（若該月日在今天之後則用去年）。嚴禁把今天日期、截圖時間或上傳日期當成消費日期；只有圖片完全沒有任何日期時，才依「使用者補充說明」指定之年份／月份／日期填入（若只指定某月如 2026年10月，可填該月最後一日或 01 日），仍無才預設填 ${fbDate}。`,
           hint ? `【使用者補充說明（請務必優先遵守）】：\n${hint}` : '',
           `【嚴格防幻覺規則】：每一次請求皆為完全獨立辨識，只能擷取「本次附帶的這張圖片／內容中實際肉眼可見」的品項與金額，嚴禁編造、猜測或混入任何非本圖的資料；若圖片中無對應項目請回傳空陣列 []。金額一律用正數。`
@@ -15583,8 +15583,11 @@
             const isIncome = kinds[0] === 'income';
             const orderTotals = [...new Set(picked.map((x) => x._orderTotal).filter((v) => Number.isFinite(v) && v > 0))];
             const useOrderTotal = orderTotals.length === 1;
+            const orderRefunds = [...new Set(picked.map((x) => x._orderRefund).filter((v) => Number.isFinite(v) && v > 0))];
+            const refund = useOrderTotal && orderRefunds.length === 1 && orderRefunds[0] < orderTotals[0] ? orderRefunds[0] : 0;
             const sum = picked.reduce((a, x) => a + (Number(x.amount) || 0), 0);
-            const amount = useOrderTotal ? orderTotals[0] : Math.round(sum * 100) / 100;
+            // 稱重退差已入帳：淨支出＝實付－退差（如 81.13－1.06＝80.07）
+            const amount = useOrderTotal ? Math.round((orderTotals[0] - refund) * 100) / 100 : Math.round(sum * 100) / 100;
             const orderStores = [...new Set(picked.map((x) => (x._orderStore || '').trim()).filter(Boolean))];
             const mostFrequent = (vals) => {
               const m = new Map();
@@ -15596,8 +15599,11 @@
             };
             const detail = picked.map((x) => `${x.title || '(未命名)'} ${cur} ${(Number(x.amount) || 0).toFixed(2)}`).join('； ');
             let note = `合併 ${picked.length} 筆：${detail}`;
-            if (useOrderTotal && Math.abs(amount - sum) > 0.009) {
-              note += `； 明細合計 ${cur} ${sum.toFixed(2)}，金額取訂單實付合計 ${cur} ${amount.toFixed(2)}`;
+            if (useOrderTotal && Math.abs(orderTotals[0] - sum) > 0.009) {
+              note += `； 明細合計 ${cur} ${sum.toFixed(2)}，金額取訂單實付合計 ${cur} ${orderTotals[0].toFixed(2)}`;
+            }
+            if (refund > 0) {
+              note += `； 稱重退差已入帳 -${cur} ${refund.toFixed(2)}，淨支出 ${cur} ${amount.toFixed(2)}`;
             }
             const merged = {
               kind: isIncome ? 'income' : 'expense',
@@ -15614,7 +15620,8 @@
               _batchIdx: picked[0]._batchIdx,
               _batchTag: '合併',
               _orderStore: orderStores.length === 1 ? orderStores[0] : '',
-              _orderTotal: useOrderTotal ? amount : null
+              _orderTotal: useOrderTotal ? orderTotals[0] : null,
+              _orderRefund: refund || null
             };
             batchItems = batchItems.filter((x) => !x.checked);
             batchItems.push(merged);
@@ -15741,6 +15748,8 @@
           const orderStore = typeof ord.store === 'string' ? ord.store.trim() : '';
           const orderTotal = Number(ord.orderTotal);
           const orderTotalVal = Number.isFinite(orderTotal) && orderTotal > 0 ? Math.round(orderTotal * 100) / 100 : null;
+          const orderRefund = Number(ord.orderRefund);
+          const orderRefundVal = Number.isFinite(orderRefund) && orderRefund > 0 ? Math.round(orderRefund * 100) / 100 : null;
           let part = normalizeAiExtractedPayload(parsed, state).filter((x) => x.kind === 'expense' || x.kind === 'income');
           if (context === 'income') {
             part = part.map((x) => ({ ...x, kind: 'income' }));
@@ -15769,7 +15778,8 @@
             _usedKeyLabel: keyLabel,
             _usedModel: resp.model || '',
             _orderStore: orderStore,
-            _orderTotal: orderTotalVal
+            _orderTotal: orderTotalVal,
+            _orderRefund: orderRefundVal
           }));
         };
 
@@ -15837,9 +15847,10 @@
           const lines = items.map((it, i) => {
             const store = String(it._orderStore || '').trim();
             const total = it._orderTotal != null && Number(it._orderTotal) > 0 ? Number(it._orderTotal) : null;
-            return `${i}. [第 ${(it._batchIdx ?? 0) + 1} 張] ${it.title || '（無品名）'} ${Number(it.amount || 0)} ${it.currency || ''} ${it.date || ''}${store ? `｜該張店家：${store}` : ''}${total != null ? `｜該張實付合計：${total}` : ''}`;
+            const refund = it._orderRefund != null && Number(it._orderRefund) > 0 ? Number(it._orderRefund) : null;
+            return `${i}. [第 ${(it._batchIdx ?? 0) + 1} 張] ${it.title || '（無品名）'} ${Number(it.amount || 0)} ${it.currency || ''} ${it.date || ''}${store ? `｜該張店家：${store}` : ''}${total != null ? `｜該張實付合計：${total}` : ''}${refund != null ? `｜該張稱重退差：${refund}` : ''}`;
           });
-          const prompt = `你是帳務對帳專家。以下是一次拍照批次裡多張照片「逐張獨立辨識」後合併的明細清單（已按照片順序編號），以及每張照片各自讀到的店家與實付合計。請再分析一次，把多張結果整理成給使用者的對帳結論，只回傳合法 JSON，不要多寫解釋。\n\n規則：\n1. 同一張訂單被切成多張截圖時，上一張底部被切一半的商品＝下一張頂部那個商品，只保留一次，其餘列入 duplicates（用清單編號）。\n2. 店名以多數／最完整的那個為準；不同張讀出不同店名時，先判斷是否為同一張訂單（明細重疊、金額連續），是就統一為一個店名。\n3. 實付合計只有在「與該組明細加總對得上（允許包裝費等小額差異）」或「圖上明確寫著該店該訂單的實付合計」時才採用；對不上的數字一律捨棄、不得採用、不得編造。\n4. 各張確實是不同訂單（不同店、明細無重疊）時，分成多組，不要硬併成一組。\n5. summary 用繁體中文一句話寫給使用者看，說明共幾項、去重幾筆、確認為幾筆訂單、店名與實付合計。\n\n清單：\n${lines.join('\n')}\n\n只回傳此 JSON：{"groups":[{"store":"店名","orderTotal":190.97 或 null,"currency":"CNY","indexes":[0,1,2],"note":"同一訂單"}],"duplicates":[3],"summary":"二次整理：19 項 → 18 項，移除 1 筆重複；確認同一訂單：盒馬 幸福城店，實付 190.97。"}`;
+          const prompt = `你是帳務對帳專家。以下是一次拍照批次裡多張照片「逐張獨立辨識」後合併的明細清單（已按照片順序編號），以及每張照片各自讀到的店家與實付合計。請再分析一次，把多張結果整理成給使用者的對帳結論，只回傳合法 JSON，不要多寫解釋。\n\n規則：\n1. 同一張訂單被切成多張截圖時，上一張底部被切一半的商品＝下一張頂部那個商品，只保留一次，其餘列入 duplicates（用清單編號）。\n2. 店名以多數／最完整的那個為準；不同張讀出不同店名時，先判斷是否為同一張訂單（明細重疊、金額連續），是就統一為一個店名。\n3. 實付合計只有在「與該組明細加總對得上（允許包裝費等小額差異）」或「圖上明確寫著該店該訂單的實付合計」時才採用；對不上的數字一律捨棄、不得採用、不得編造。\n4. 各張確實是不同訂單（不同店、明細無重疊）時，分成多組，不要硬併成一組。\n5. orderRefund 為圖上已入帳的稱重退差／補差退款合計（各筆相加，如 0.07+0.27+0.72=1.06；無則 0）；淨支出＝實付－退差。明細已是折扣後價格，嚴禁再減「共優惠」（重複扣）。\n6. summary 用繁體中文一句話寫給使用者看，說明共幾項、去重幾筆、確認為幾筆訂單、店名、實付與退差後淨支出。\n\n清單：\n${lines.join('\n')}\n\n只回傳此 JSON：{"groups":[{"store":"店名","orderTotal":190.97 或 null,"orderRefund":0,"currency":"CNY","indexes":[0,1,2],"note":"同一訂單"}],"duplicates":[3],"summary":"二次整理：19 項 → 18 項，移除 1 筆重複；確認同一訂單：盒馬 幸福城店，實付 190.97。"}`;
           try {
             const resp = await callAiEndpoint({
               systemPrompt: '你是精準的繁體中文帳務對帳專家，只回傳合法 JSON。',
@@ -15873,10 +15884,12 @@
             if (!g || !Array.isArray(g.indexes) || g.indexes.length === 0) return;
             const store = String(g.store || '').trim();
             const total = g.orderTotal != null && Number(g.orderTotal) > 0 ? Math.round(Number(g.orderTotal) * 100) / 100 : null;
+            const refund = g.orderRefund != null && Number(g.orderRefund) > 0 ? Math.round(Number(g.orderRefund) * 100) / 100 : null;
             g.indexes.forEach((idx) => {
               if (!inRange(idx)) return;
               if (store) items[idx]._orderStore = store;
               items[idx]._orderTotal = total;
+              items[idx]._orderRefund = refund;
               applied = true;
             });
           });
@@ -17879,11 +17892,12 @@
           '你是精準的繁體中文單據、訂單截圖與金融畫面視覺辨識專家。',
           '你必須**只回傳合法 JSON 物件**，格式如下（不要加任何 JSON 以外的解釋文字）：',
           '{ "reply": "簡短列出本張圖片辨識到的明細摘要", "actions": [ ... ] }',
-          '每筆支出請放入 actions：{"type":"add_expense","date":"YYYY-MM-DD","time":"HH:MM或空字串","title":"圖片中的實際商品或店家名稱","category":"15類擇一","currency":"TWD|CNY|USD|JPY|HKD","amount":純數字,"account":"","deductNow":false,"note":"","orderStore":"訂單店名／平台（如盒馬 幸福城店，無則空字串）","orderTotal":圖片明確顯示的實付合計／實付金額（照抄一次；未顯示填 null，嚴禁自行加總、乘倍或猜測），"confidence":0~100整數（你對本筆金額與品項辨識的信心度，字跡模糊或金額不確定時請誠實給低分）}',
+          '每筆支出請放入 actions：{"type":"add_expense","date":"YYYY-MM-DD","time":"HH:MM或空字串","title":"圖片中的實際商品或店家名稱","category":"15類擇一","currency":"TWD|CNY|USD|JPY|HKD","amount":純數字,"account":"","deductNow":false,"note":"","orderStore":"訂單店名／平台（如盒馬 幸福城店，無則空字串）","orderTotal":圖片明確顯示的實付合計／實付金額（照抄一次；未顯示填 null，嚴禁自行加總、乘倍或猜測）,"orderRefund":圖上已入帳稱重退差／補差退款合計（各筆相加；無則 0），"confidence":0~100整數（你對本筆金額與品項辨識的信心度，字跡模糊或金額不確定時請誠實給低分）}',
           '【消費日期以圖片內容為準】date 填圖片中該筆交易的實際日期（下單／付款／交易／消費／開立日期優先，其次收據發票日期）；完整年月日照填、民國年換算西元、只顯示月日用今年（在今天之後則去年）；嚴禁以今天日期或截圖／上傳時間代替，只有圖片完全沒有日期才填今天。',
           '若圖片明確為薪資／入帳收入，請用：{"type":"add_income","date":"YYYY-MM-DD","name":"收入項目名","category":"薪資收入|獎金|分潤|其他收入","currency":"TWD","amount":純數字,"account":"","depositNow":false,"note":"","confidence":0~100整數}',
           '若圖片為銀行餘額畫面，請用：{"type":"update_cash","bank":"銀行名","currency":"TWD","amount":純數字,"note":"","confidence":0~100整數}',
           `支出 category 必須從以下 15 類擇一：${ALL_EXPENSE_CATEGORIES.join('、')}。`,
+          '明細金額已是折扣後價格，嚴禁再減「共優惠」等優惠（重複扣）；稱重退差已入帳時淨支出＝實付－退差，退差合計填 orderRefund。',
           '【最高優先防幻覺規則】：每一次請求皆為完全獨立的單張圖片辨識！只能擷取「本次附圖中肉眼實際可見」的文字、品項與金額，嚴禁編造、猜測或輸出任何不在這張圖片中的項目。若圖片中沒有明確金額或明細，actions 必須回傳空陣列 []。'
         ].join('\n');
       }
@@ -18031,9 +18045,10 @@
           const a = actions[i];
           const store = String(a.orderStore || '').trim();
           const total = a.orderTotal != null && Number(a.orderTotal) > 0 ? Number(a.orderTotal) : null;
-          return `${i}. [第 ${(a._batchIdx ?? 0) + 1} 張] ${a.title || '（無品名）'} ${Number(a.amount || 0)} ${a.currency || ''} ${a.date || ''}${store ? `｜該張店家：${store}` : ''}${total != null ? `｜該張實付合計：${total}` : ''}`;
+          const refund = a.orderRefund != null && Number(a.orderRefund) > 0 ? Number(a.orderRefund) : null;
+          return `${i}. [第 ${(a._batchIdx ?? 0) + 1} 張] ${a.title || '（無品名）'} ${Number(a.amount || 0)} ${a.currency || ''} ${a.date || ''}${store ? `｜該張店家：${store}` : ''}${total != null ? `｜該張實付合計：${total}` : ''}${refund != null ? `｜該張稱重退差：${refund}` : ''}`;
         });
-        const prompt = `你是帳務對帳專家。附圖是使用者一次傳入的多張截圖，可能是「同一筆訂單被切成上下多張」，也可能是不同訂單。以下清單是逐張獨立辨識擷取的明細（編號為清單編號）。請對照全部附圖再分析一次，只回傳合法 JSON，不要多寫解釋。\n\n規則：\n1. 同一筆訂單的多張截圖歸為同一組（groups 一組），明細合併；上一張底部被切一半的商品＝下一張頂部那個，只保留一次，其餘編號列入 duplicates。\n2. 每組 orderTotal 必須照抄附圖中明確顯示的「實付合計／實付金額」，只取一次；嚴禁把同一合計在多張圖重複出現就加總或乘倍（例如實付 81.13 不得寫成 162.26），也嚴禁自行用明細加總猜測。清單裡的「該張實付合計」若與附圖不符，以附圖為準。圖上沒有實付合計時 orderTotal 填 null。\n3. 確實是不同訂單（不同店、明細無重疊）才分成多組，不要硬併；也不要把同一訂單拆成多組。\n4. store 用圖上最完整的店名（如「盒馬 幸福城店」）。\n5. summary 用繁體中文一句話：共幾項、去重幾筆、整合為幾筆支出、店名與實付合計。\n\n清單：\n${lines.join('\n')}\n\n只回傳此 JSON：{"groups":[{"store":"盒馬 幸福城店","orderTotal":81.13,"currency":"CNY","indexes":[0,1,2],"note":"同一訂單"}],"duplicates":[],"summary":"多圖合併：7 項明細整合為 1 筆支出，盒馬 幸福城店，實付 CNY 81.13。"}`;
+        const prompt = `你是帳務對帳專家。附圖是使用者一次傳入的多張截圖，可能是「同一筆訂單被切成上下多張」，也可能是不同訂單。以下清單是逐張獨立辨識擷取的明細（編號為清單編號）。請對照全部附圖再分析一次，只回傳合法 JSON，不要多寫解釋。\n\n規則：\n1. 同一筆訂單的多張截圖歸為同一組（groups 一組），明細合併；上一張底部被切一半的商品＝下一張頂部那個，只保留一次，其餘編號列入 duplicates。\n2. 每組 orderTotal 必須照抄附圖中明確顯示的「實付合計／實付金額」，只取一次；嚴禁把同一合計在多張圖重複出現就加總或乘倍（例如實付 81.13 不得寫成 162.26），也嚴禁自行用明細加總猜測。清單裡的「該張實付合計」若與附圖不符，以附圖為準。圖上沒有實付合計時 orderTotal 填 null。\n3. 確實是不同訂單（不同店、明細無重疊）才分成多組，不要硬併；也不要把同一訂單拆成多組。\n4. store 用圖上最完整的店名（如「盒馬 幸福城店」）。\n5. 每組 orderRefund 為附圖中已入帳的稱重退差／補差退款合計（各筆相加，如 0.07+0.27+0.72=1.06；無則 0）；淨支出＝實付－退差（81.13－1.06＝80.07）。明細已是折扣後價格，嚴禁再減「共優惠」10.95 等優惠金額（重複扣）。\n6. summary 用繁體中文一句話：共幾項、去重幾筆、整合為幾筆支出、店名、實付、退差與淨支出。\n\n清單：\n${lines.join('\n')}\n\n只回傳此 JSON：{"groups":[{"store":"盒馬 幸福城店","orderTotal":81.13,"orderRefund":1.06,"currency":"CNY","indexes":[0,1,2],"note":"同一訂單"}],"duplicates":[],"summary":"多圖合併：7 項明細整合為 1 筆支出，盒馬 幸福城店，實付 CNY 81.13，稱重退差已入帳 -1.06，淨支出 CNY 80.07。"}`;
         let parsed = null;
         try {
           const resp = await callAiEndpoint({
@@ -18070,12 +18085,18 @@
           let total = g.orderTotal != null && Number(g.orderTotal) > 0 ? Math.round(Number(g.orderTotal) * 100) / 100 : null;
           // 防呆：實付合計若約為明細加總的兩倍以上，多半是同一合計被重複計算，捨棄改用明細加總
           if (total != null && detailSum > 0 && total >= detailSum * 1.8) total = null;
-          const amount = total != null ? total : detailSum;
+          let refund = g.orderRefund != null && Number(g.orderRefund) > 0 ? Math.round(Number(g.orderRefund) * 100) / 100 : 0;
+          if (total == null || refund >= total) refund = 0;
+          // 稱重退差已入帳：淨支出＝實付－退差（如 81.13－1.06＝80.07）
+          const amount = total != null ? Math.round((total - refund) * 100) / 100 : detailSum;
           const store = String(g.store || mostFrequent(picked.map((x) => x.orderStore)) || '').trim();
           const detail = picked.map((x) => `${x.title || '(未命名)'} ${cur} ${(Number(x.amount) || 0).toFixed(2)}`).join('； ');
           let note = `多圖合併 ${picked.length} 項明細：${detail}`;
           if (total != null && Math.abs(total - detailSum) > 0.009) {
             note += `； 明細合計 ${cur} ${detailSum.toFixed(2)}，金額取訂單實付合計 ${cur} ${total.toFixed(2)}`;
+          }
+          if (refund > 0) {
+            note += `； 稱重退差已入帳 -${cur} ${refund.toFixed(2)}，淨支出 ${cur} ${amount.toFixed(2)}`;
           }
           mergedActions.push({
             type: 'add_expense',
@@ -18090,6 +18111,7 @@
             note: note.slice(0, 500),
             orderStore: store,
             orderTotal: total,
+            orderRefund: refund || null,
             confidence: Math.min(...picked.map((x) => (Number.isFinite(Number(x.confidence)) ? Number(x.confidence) : 100))),
             _status: 'pending',
             _isDuplicate: false,
