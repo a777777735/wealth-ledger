@@ -17879,7 +17879,7 @@
           '你是精準的繁體中文單據、訂單截圖與金融畫面視覺辨識專家。',
           '你必須**只回傳合法 JSON 物件**，格式如下（不要加任何 JSON 以外的解釋文字）：',
           '{ "reply": "簡短列出本張圖片辨識到的明細摘要", "actions": [ ... ] }',
-          '每筆支出請放入 actions：{"type":"add_expense","date":"YYYY-MM-DD","time":"HH:MM或空字串","title":"圖片中的實際商品或店家名稱","category":"15類擇一","currency":"TWD|CNY|USD|JPY|HKD","amount":純數字,"account":"","deductNow":false,"note":"","confidence":0~100整數（你對本筆金額與品項辨識的信心度，字跡模糊或金額不確定時請誠實給低分）}',
+          '每筆支出請放入 actions：{"type":"add_expense","date":"YYYY-MM-DD","time":"HH:MM或空字串","title":"圖片中的實際商品或店家名稱","category":"15類擇一","currency":"TWD|CNY|USD|JPY|HKD","amount":純數字,"account":"","deductNow":false,"note":"","orderStore":"訂單店名／平台（如盒馬 幸福城店，無則空字串）","orderTotal":圖片明確顯示的實付合計／實付金額（照抄一次；未顯示填 null，嚴禁自行加總、乘倍或猜測），"confidence":0~100整數（你對本筆金額與品項辨識的信心度，字跡模糊或金額不確定時請誠實給低分）}',
           '【消費日期以圖片內容為準】date 填圖片中該筆交易的實際日期（下單／付款／交易／消費／開立日期優先，其次收據發票日期）；完整年月日照填、民國年換算西元、只顯示月日用今年（在今天之後則去年）；嚴禁以今天日期或截圖／上傳時間代替，只有圖片完全沒有日期才填今天。',
           '若圖片明確為薪資／入帳收入，請用：{"type":"add_income","date":"YYYY-MM-DD","name":"收入項目名","category":"薪資收入|獎金|分潤|其他收入","currency":"TWD","amount":純數字,"account":"","depositNow":false,"note":"","confidence":0~100整數}',
           '若圖片為銀行餘額畫面，請用：{"type":"update_cash","bank":"銀行名","currency":"TWD","amount":純數字,"note":"","confidence":0~100整數}',
@@ -18020,6 +18020,92 @@
         };
       }
 
+      // 多圖合併辨識（AI 助理）：逐張辨識只負責擷取明細；多張圖可能是同一筆訂單的
+      // 上下截圖，必須再帶著全部圖片做一次合併對帳，整合成「一個支出＋細節備註」，
+      // 金額以圖上實付合計為準（照抄一次，嚴禁把同一合計重複加總／乘倍）。
+      // 合併失敗回傳 null，保留逐張結果，不擋流程。
+      async function consolidateCopilotMultiImage(actions, imgs, pinKeyId) {
+        const expenseIdxs = actions.map((a, i) => (a.type === 'add_expense' ? i : -1)).filter((i) => i >= 0);
+        if (expenseIdxs.length < 2 || !Array.isArray(imgs) || imgs.length < 2) return null;
+        const lines = expenseIdxs.map((i) => {
+          const a = actions[i];
+          const store = String(a.orderStore || '').trim();
+          const total = a.orderTotal != null && Number(a.orderTotal) > 0 ? Number(a.orderTotal) : null;
+          return `${i}. [第 ${(a._batchIdx ?? 0) + 1} 張] ${a.title || '（無品名）'} ${Number(a.amount || 0)} ${a.currency || ''} ${a.date || ''}${store ? `｜該張店家：${store}` : ''}${total != null ? `｜該張實付合計：${total}` : ''}`;
+        });
+        const prompt = `你是帳務對帳專家。附圖是使用者一次傳入的多張截圖，可能是「同一筆訂單被切成上下多張」，也可能是不同訂單。以下清單是逐張獨立辨識擷取的明細（編號為清單編號）。請對照全部附圖再分析一次，只回傳合法 JSON，不要多寫解釋。\n\n規則：\n1. 同一筆訂單的多張截圖歸為同一組（groups 一組），明細合併；上一張底部被切一半的商品＝下一張頂部那個，只保留一次，其餘編號列入 duplicates。\n2. 每組 orderTotal 必須照抄附圖中明確顯示的「實付合計／實付金額」，只取一次；嚴禁把同一合計在多張圖重複出現就加總或乘倍（例如實付 81.13 不得寫成 162.26），也嚴禁自行用明細加總猜測。清單裡的「該張實付合計」若與附圖不符，以附圖為準。圖上沒有實付合計時 orderTotal 填 null。\n3. 確實是不同訂單（不同店、明細無重疊）才分成多組，不要硬併；也不要把同一訂單拆成多組。\n4. store 用圖上最完整的店名（如「盒馬 幸福城店」）。\n5. summary 用繁體中文一句話：共幾項、去重幾筆、整合為幾筆支出、店名與實付合計。\n\n清單：\n${lines.join('\n')}\n\n只回傳此 JSON：{"groups":[{"store":"盒馬 幸福城店","orderTotal":81.13,"currency":"CNY","indexes":[0,1,2],"note":"同一訂單"}],"duplicates":[],"summary":"多圖合併：7 項明細整合為 1 筆支出，盒馬 幸福城店，實付 CNY 81.13。"}`;
+        let parsed = null;
+        try {
+          const resp = await callAiEndpoint({
+            systemPrompt: '你是精準的繁體中文帳務對帳專家，只回傳合法 JSON。',
+            prompt,
+            attachments: imgs.map((im) => ({ mimeType: im.mimeType, base64: im.base64 })),
+            expectJson: true,
+            pinKeyId: pinKeyId || ''
+          });
+          parsed = extractJsonFromAiText(resp.text);
+        } catch (e) {
+          return null;
+        }
+        if (!parsed || !Array.isArray(parsed.groups) || parsed.groups.length === 0) return null;
+        const dupSet = new Set((Array.isArray(parsed.duplicates) ? parsed.duplicates : []).filter((n) => expenseIdxs.includes(n)));
+        const grouped = new Set();
+        const mostFrequent = (vals) => {
+          const m = new Map();
+          vals.forEach((v) => { if (v !== undefined && v !== null && v !== '') m.set(v, (m.get(v) || 0) + 1); });
+          let best = '';
+          let bestN = 0;
+          m.forEach((n, v) => { if (n > bestN) { bestN = n; best = v; } });
+          return best;
+        };
+        const mergedActions = [];
+        for (const g of parsed.groups) {
+          const idxs = (Array.isArray(g.indexes) ? g.indexes : []).filter((n) => expenseIdxs.includes(n) && !dupSet.has(n) && !grouped.has(n));
+          if (idxs.length === 0) continue;
+          idxs.forEach((n) => grouped.add(n));
+          const picked = idxs.map((n) => actions[n]);
+          if (picked.length === 1) { mergedActions.push(picked[0]); continue; }
+          const cur = String(g.currency || mostFrequent(picked.map((x) => x.currency)) || 'TWD').toUpperCase();
+          const detailSum = Math.round(picked.reduce((sum, x) => sum + (Number(x.amount) || 0), 0) * 100) / 100;
+          let total = g.orderTotal != null && Number(g.orderTotal) > 0 ? Math.round(Number(g.orderTotal) * 100) / 100 : null;
+          // 防呆：實付合計若約為明細加總的兩倍以上，多半是同一合計被重複計算，捨棄改用明細加總
+          if (total != null && detailSum > 0 && total >= detailSum * 1.8) total = null;
+          const amount = total != null ? total : detailSum;
+          const store = String(g.store || mostFrequent(picked.map((x) => x.orderStore)) || '').trim();
+          const detail = picked.map((x) => `${x.title || '(未命名)'} ${cur} ${(Number(x.amount) || 0).toFixed(2)}`).join('； ');
+          let note = `多圖合併 ${picked.length} 項明細：${detail}`;
+          if (total != null && Math.abs(total - detailSum) > 0.009) {
+            note += `； 明細合計 ${cur} ${detailSum.toFixed(2)}，金額取訂單實付合計 ${cur} ${total.toFixed(2)}`;
+          }
+          mergedActions.push({
+            type: 'add_expense',
+            date: mostFrequent(picked.map((x) => x.date)) || todayISO(),
+            time: mostFrequent(picked.map((x) => x.time)) || '',
+            title: store || `合併支出（${picked.length}項）`,
+            category: mostFrequent(picked.map((x) => x.category)) || '餐飲美食',
+            currency: cur,
+            amount,
+            account: mostFrequent(picked.map((x) => x.account)) || '',
+            deductNow: picked.some((x) => x.deductNow === true),
+            note: note.slice(0, 500),
+            orderStore: store,
+            orderTotal: total,
+            confidence: Math.min(...picked.map((x) => (Number.isFinite(Number(x.confidence)) ? Number(x.confidence) : 100))),
+            _status: 'pending',
+            _isDuplicate: false,
+            _batchIdx: Math.min(...picked.map((x) => x._batchIdx ?? 0)),
+            _batchTag: '多圖合併',
+            _usedKeyId: pinKeyId || '',
+            _mergedSources: picked
+          });
+        }
+        if (mergedActions.length === 0) return null;
+        const rest = actions.filter((a, i) => a.type !== 'add_expense' || (!grouped.has(i) && !dupSet.has(i)));
+        const summary = String(parsed.summary || '').trim()
+          || `多圖合併：${expenseIdxs.length} 項明細整合為 ${mergedActions.length} 筆支出。`;
+        return { actions: [...mergedActions, ...rest], summary };
+      }
+
       async function sendAiCopilotMessage(overrideText = '', retryOpts = null) {
         if (aiCopilotBusy) return;
         const inputEl = document.getElementById('ai-copilot-input');
@@ -18143,6 +18229,10 @@
           // 1 image = 1 independent task so every attached image (1st, 2nd, 3rd, ... up to 8th) is guaranteed to be recognized
           const chunks = isVisionMode ? imgsToSend.map((im) => [im]) : [[]];
           const avoidKeyIdOnRetry = (retryOpts && retryOpts.avoidKeyId) || '';
+          // 多圖固定同一組 Key 逐張擷取，之後才能合併對帳（不同模型店名/金額各說各話）
+          const copilotPinKeyId = (isVisionMode && chunks.length > 1 && !avoidKeyIdOnRetry)
+            ? ((rankAiKeyCandidates({ attachments: imgsToSend.map((im) => ({ mimeType: im.mimeType })) }).candidates[0] || {}).id || '')
+            : '';
           const perImgStatus = chunks.map((_, i) => (chunks.length > 1 ? `第 ${i + 1}/${chunks.length} 張：等待分派…` : '思考與分析中…'));
           const settled = await Promise.allSettled(chunks.map((chunk, idx) => callAiEndpoint({
             systemPrompt: sysPrompt,
@@ -18150,6 +18240,7 @@
             attachments: chunk.map((im) => ({ mimeType: im.mimeType, base64: im.base64 })),
             expectJson: true,
             avoidKeyId: avoidKeyIdOnRetry,
+            pinKeyId: copilotPinKeyId,
             onProgress: (p) => {
               if (p && p.message && aiCopilotHistory[targetIdx]) {
                 perImgStatus[idx] = chunks.length > 1 ? `• 第 ${idx + 1}/${chunks.length} 張：${p.message}` : p.message;
@@ -18218,14 +18309,30 @@
               reply: norm.reply
             });
           });
-          const replyText = replies.join('\n\n') || '已完成分析';
+          let finalActions = actions;
+          let replyText = replies.join('\n\n') || '已完成分析';
+          // 多圖同一筆消費：合併對帳後只留一個支出（細節寫入備註），不再逐張各記一筆
+          if (isVisionMode && imgsToSend.length > 1 && actions.length > 1) {
+            if (aiCopilotHistory[targetIdx]) {
+              aiCopilotHistory[targetIdx] = { role: 'assistant', text: `✓ ${imgsToSend.length} 張辨識完成，正在合併同一筆消費（去重、明細合併、實付合計為準）…`, actions: [] };
+              renderAiCopilotMessages();
+            }
+            const consolidated = await consolidateCopilotMultiImage(actions, imgsToSend, copilotPinKeyId || (resp && resp.usedKeyId) || '');
+            if (consolidated) {
+              finalActions = consolidated.actions;
+              const mergedLines = finalActions
+                .filter((a) => a.type === 'add_expense')
+                .map((a) => `• ${a.title}：${a.currency || ''} ${Number(a.amount || 0).toFixed(2)}${a.note ? `\n  細節：${a.note}` : ''}`);
+              replyText = `${consolidated.summary}${mergedLines.length ? `\n${mergedLines.join('\n')}` : ''}`;
+            }
+          }
           const distinctModels = [...new Set(batchesMeta.filter((b) => !b.error).map((b) => `${b.usedKeyLabel}${b.model ? ` (${b.model})` : ''}`))].join(' / ');
 
           const autoExec = Boolean(document.getElementById('ai-copilot-auto-exec') && document.getElementById('ai-copilot-auto-exec').checked);
           let autoDoneCount = 0;
           let dupSkippedCount = 0;
-          if (autoExec && actions.length > 0) {
-            actions.forEach((a) => {
+          if (autoExec && finalActions.length > 0) {
+            finalActions.forEach((a) => {
               if (a._isDuplicate) {
                 dupSkippedCount += 1;
                 return;
@@ -18246,10 +18353,10 @@
           aiCopilotHistory[targetIdx] = {
             role: 'assistant',
             text: replyText,
-            actions,
+            actions: finalActions,
             batches: batchesMeta,
             _retryPayload: { text, imgs: imgsToSend, lastUsedKeyId: (resp && resp.usedKeyId) || '' },
-            ...(imgsToSend.length > 0 && actions.length === 0 ? { _noActionImg: true } : {}),
+            ...(imgsToSend.length > 0 && finalActions.length === 0 ? { _noActionImg: true } : {}),
             meta: `🤖 ${distinctModels || 'AI'} · 總耗時 ${sec}s${upSec}`
           };
           renderAiCopilotMessages();
@@ -18277,7 +18384,9 @@
 
         // If any action in this batch was already auto-executed, undo it cleanly before replacing
         (msg.actions || []).forEach((act) => {
-          if (act._batchIdx === bIdx && act._status === 'done' && act._createdId) {
+          const touchesBatch = act._batchIdx === bIdx
+            || (Array.isArray(act._mergedSources) && act._mergedSources.some((x) => x._batchIdx === bIdx));
+          if (touchesBatch && act._status === 'done' && act._createdId) {
             const cid = act._createdId;
             if (act.type === 'add_expense') {
               state.randomExpenses = (state.randomExpenses || []).filter((x) => x.id !== cid);
@@ -18321,7 +18430,7 @@
               _batchTag: tag,
               _usedKeyId: r.usedKeyId || ''
             };
-            if (autoExec && !actObj._isDuplicate && AI_COPILOT_SAFE_AUTO_TYPES.has(actObj.type)) {
+            if (autoExec && totalBatches <= 1 && !actObj._isDuplicate && AI_COPILOT_SAFE_AUTO_TYPES.has(actObj.type)) {
               const res = executeAiCopilotAction(actObj);
               actObj._status = res.ok ? 'done' : 'error';
               actObj._err = res.ok ? '' : res.msg;
@@ -18342,9 +18451,39 @@
             reply: newReply
           };
 
-          const otherActions = (msg.actions || []).filter((a) => a._batchIdx !== bIdx);
-          msg.actions = [...otherActions, ...newBatchActions].toSorted((a, b) => (a._batchIdx ?? 0) - (b._batchIdx ?? 0));
-          msg.text = msg.batches.map((b, i) => (msg.batches.length > 1 ? `【第 ${i + 1} 張 · ${b.usedKeyLabel}】\n${b.reply || ''}` : (b.reply || ''))).join('\n\n') || msg.text;
+          // 已合併的支出先展開回明細（去掉本張舊明細），換上新明細後重新合併對帳
+          const otherActions = [];
+          (msg.actions || []).forEach((a) => {
+            if (Array.isArray(a._mergedSources) && a._mergedSources.length) {
+              a._mergedSources.forEach((src) => { if (src._batchIdx !== bIdx) otherActions.push({ ...src, _status: 'pending' }); });
+            } else if (a._batchIdx !== bIdx) {
+              otherActions.push(a);
+            }
+          });
+          let combinedActions = [...otherActions, ...newBatchActions].toSorted((a, b) => (a._batchIdx ?? 0) - (b._batchIdx ?? 0));
+          let consolidatedSummary = '';
+          if (totalBatches > 1 && combinedActions.length > 1) {
+            const allImgs = msg.batches.flatMap((b) => (Array.isArray(b.imgs) ? b.imgs : []));
+            const consolidated = await consolidateCopilotMultiImage(combinedActions, allImgs, r.usedKeyId || '');
+            if (consolidated) {
+              combinedActions = consolidated.actions;
+              consolidatedSummary = consolidated.summary;
+            }
+          }
+          if (autoExec && totalBatches > 1) {
+            combinedActions.forEach((a) => {
+              const isFresh = a._batchIdx === bIdx || Array.isArray(a._mergedSources);
+              if (isFresh && a._status === 'pending' && !a._isDuplicate && AI_COPILOT_SAFE_AUTO_TYPES.has(a.type)) {
+                const res = executeAiCopilotAction(a);
+                a._status = res.ok ? 'done' : 'error';
+                a._err = res.ok ? '' : res.msg;
+              }
+            });
+          }
+          msg.actions = combinedActions;
+          msg.text = consolidatedSummary
+            ? `${consolidatedSummary}\n${combinedActions.filter((a) => a.type === 'add_expense').map((a) => `• ${a.title}：${a.currency || ''} ${Number(a.amount || 0).toFixed(2)}${a.note ? `\n  細節：${a.note}` : ''}`).join('\n')}`
+            : (msg.batches.map((b, i) => (msg.batches.length > 1 ? `【第 ${i + 1} 張 · ${b.usedKeyLabel}】\n${b.reply || ''}` : (b.reply || ''))).join('\n\n') || msg.text);
           const distinctModels = [...new Set(msg.batches.filter((b) => !b.error).map((b) => `${b.usedKeyLabel}${b.model ? ` (${b.model})` : ''}`))].join(' / ');
           msg.meta = `🤖 ${distinctModels || 'AI'} · 第 ${bIdx + 1} 張已重跑`;
           renderAiCopilotMessages();
