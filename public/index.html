@@ -167,6 +167,34 @@
       color: #0F172A;
       font-weight: 600;
     }
+    /* 手機表單排版（2026-12-23）：防日期/下拉重疊截斷、購物清單改格狀 */
+    @media (max-width: 640px) {
+      #form-modal { padding: 0.5rem; align-items: flex-end; }
+      #form-modal > div { max-width: 100%; max-height: 94dvh; border-radius: 1.25rem; }
+      #modal-form { padding: 1rem; }
+      #modal-fields .grid { gap: 0.625rem; }
+      #modal-fields .grid > * { min-width: 0; }
+      #modal-fields input, #modal-fields select, #modal-fields textarea {
+        width: 100%; min-width: 0; max-width: 100%; height: 2.75rem;
+        box-sizing: border-box; text-overflow: ellipsis;
+      }
+      #modal-fields input[type="date"] { -webkit-appearance: none; appearance: none; padding: 0 0.625rem; text-align: left; }
+      #modal-fields select { padding-right: 1.75rem; white-space: nowrap; overflow: hidden; }
+      #modal-fields label { line-height: 1.35; overflow-wrap: anywhere; }
+      /* 日期+類別、幣別+金額：日期欄略寬，兩欄不互相擠壓 */
+      #modal-fields .grid-cols-2 { grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); }
+      /* 購物清單每列：品名整行，其餘兩欄一排，刪除鈕固定右上 */
+      [data-exp-item-row] {
+        display: grid !important; grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+        gap: 0.375rem; padding: 0.5rem; border: 1px solid var(--border-hairline);
+        border-radius: 0.875rem; background: #F8FAFC; position: relative;
+      }
+      [data-exp-item-row] input { height: 2.5rem !important; font-size: 16px !important; }
+      [data-exp-item-row] [data-item-field="name"] { grid-column: 1 / -1; padding-right: 2rem; }
+      [data-exp-item-row] [data-item-del] { position: absolute; top: 0.375rem; right: 0.375rem; width: 1.75rem; height: 1.75rem; }
+      #exp-items-editor { display: flex; flex-direction: column; gap: 0.5rem; }
+      #exp-items-editor > * + * { margin-top: 0 !important; }
+    }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
