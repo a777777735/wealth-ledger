@@ -2485,7 +2485,7 @@
         const n = Number(String(v ?? '').replace(/[,，\s¥￥$元]/g, ''));
         return Number.isFinite(n) ? n : 0;
       }
-      function normalizeExpenseItems(raw, fallbackCurrency = 'TWD') {
+      function normalizeExpenseItems(raw, fallbackCurrency = 'TWD', keepSingle = false) {
         if (!Array.isArray(raw)) return [];
         const fbCur = /^[A-Z]{3}$/.test(String(fallbackCurrency || '').toUpperCase())
           ? String(fallbackCurrency).toUpperCase() : 'TWD';
@@ -2512,7 +2512,9 @@
             currency: /^[A-Z]{3}$/.test(curRaw) ? curRaw : fbCur
           });
         });
-        return out.slice(0, 100);
+        const list = out.slice(0, 100);
+        // 單一物品不設購物清單（2026-12-26 用戶定）：同次多樣物品才保留清單
+        return (keepSingle || list.length > 1) ? list : [];
       }
       // 把一筆明細（AI action／拍照批次列：title+amount，可能帶 spec/qty/unit/unitPrice 或巢狀 items）
       // 轉成購物清單項目；巢狀 items 優先，否則用該列本身合成一項。
@@ -2520,7 +2522,7 @@
         const out = [];
         (Array.isArray(details) ? details : []).forEach((d) => {
           if (!d || typeof d !== 'object') return;
-          const nested = normalizeExpenseItems(d.items, d.currency || currency);
+          const nested = normalizeExpenseItems(d.items, d.currency || currency, true);
           if (nested.length) { out.push(...nested); return; }
           const one = normalizeExpenseItems([{
             name: d.title || d.name || '',
@@ -2530,10 +2532,11 @@
             unitPrice: d.unitPrice ?? d.price,
             subtotal: d.amount ?? d.subtotal,
             currency: d.currency || currency
-          }], currency);
+          }], currency, true);
           out.push(...one);
         });
-        return out.slice(0, 100);
+        const list = out.slice(0, 100);
+        return list.length > 1 ? list : [];
       }
       function buildExpenseItemsTableHtml(items, fallbackCurrency = 'TWD') {
         const list = normalizeExpenseItems(items, fallbackCurrency);
@@ -9913,11 +9916,14 @@
           </div>
           <div><label class="block text-xs font-medium text-zinc-600 mb-1">備註</label><input name="note" value="${escapeHtml(r.note)}" class="w-full h-9 px-3 rounded-lg hairline text-sm" /></div>
           <div>
-            <label class="block text-xs font-medium text-zinc-600 mb-1">🛒 購物清單（供日後比價；可增刪改，明細以清單為準）</label>
+            <button type="button" id="btn-exp-items-toggle" class="h-7 px-2.5 rounded-full bg-white hover:bg-zinc-50 hairline text-xs font-medium text-zinc-700">＋ 同次多樣物品？展開購物清單</button>
+            <div id="exp-items-section" class="hidden mt-2">
+            <label class="block text-xs font-medium text-zinc-600 mb-1">🛒 購物清單（多樣物品才需要；供日後比價，明細以清單為準）</label>
             <div id="exp-items-editor" class="space-y-1.5"></div>
             <div class="flex items-center gap-2 mt-1.5">
               <button type="button" id="btn-exp-item-add" class="h-7 px-2.5 rounded-full bg-white hover:bg-zinc-50 hairline text-xs font-medium text-zinc-700">＋ 新增一項</button>
               <span id="exp-items-sum" class="text-[11px] text-zinc-500 font-mono-num"></span>
+            </div>
             </div>
           </div>
         `;
@@ -9946,6 +9952,15 @@
         wireCurrencyAccountSelect(r.account);
         wireRandomExpenseTitleSearch();
         renderExpenseItemsEditor(normalizeExpenseItems(r.items, r.currency));
+        const itemsToggle = document.getElementById('btn-exp-items-toggle');
+        if (itemsToggle) itemsToggle.addEventListener('click', () => {
+          const sec = document.getElementById('exp-items-section');
+          const opening = sec && sec.classList.contains('hidden');
+          if (sec) sec.classList.toggle('hidden');
+          itemsToggle.textContent = opening ? '－ 收起購物清單' : '＋ 同次多樣物品？展開購物清單';
+          const box = document.getElementById('exp-items-editor');
+          if (opening && box && !box.querySelector('[data-exp-item-row]')) { appendExpenseItemRow({}); appendExpenseItemRow({}); }
+        });
         const addItemBtn = document.getElementById('btn-exp-item-add');
         if (addItemBtn) addItemBtn.addEventListener('click', () => appendExpenseItemRow({}));
         attachPhotoAutofill('expense');
@@ -9971,6 +9986,8 @@
         const sumEl = document.getElementById('exp-items-sum');
         if (!sumEl) return;
         const rows = collectExpenseItemsFromEditor('TWD');
+        const filled = [...document.querySelectorAll('[data-exp-item-row] [data-item-field="name"]')].filter((el) => el.value.trim()).length;
+        if (filled === 1) { sumEl.textContent = '只有 1 項，不設清單（多樣才需要）'; return; }
         sumEl.textContent = rows.length
           ? `清單 ${rows.length} 項 · 小計合計 ${rows.reduce((a, it) => a + safeNum(it.subtotal), 0).toLocaleString('zh-TW', { maximumFractionDigits: 2 })}`
           : '';
@@ -9984,6 +10001,11 @@
       function renderExpenseItemsEditor(items) {
         const box = document.getElementById('exp-items-editor');
         if (!box) return;
+        const sec = document.getElementById('exp-items-section');
+        const tog = document.getElementById('btn-exp-items-toggle');
+        const multi = Array.isArray(items) && items.length > 1;
+        if (sec) sec.classList.toggle('hidden', !multi);
+        if (tog) tog.textContent = multi ? '－ 收起購物清單' : '＋ 同次多樣物品？展開購物清單';
         box.innerHTML = (Array.isArray(items) ? items : []).map(expenseItemRowHtml).join('');
         if (!box._wired) {
           box._wired = true;
