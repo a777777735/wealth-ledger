@@ -183,18 +183,26 @@
       #modal-fields label { line-height: 1.35; overflow-wrap: anywhere; }
       /* 日期+類別、幣別+金額：日期欄略寬，兩欄不互相擠壓 */
       #modal-fields .grid-cols-2 { grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); }
-      /* 購物清單每列：品名整行，其餘兩欄一排，刪除鈕固定右上 */
-      [data-exp-item-row] {
-        display: grid !important; grid-template-columns: minmax(0,1fr) minmax(0,1fr);
-        gap: 0.375rem; padding: 0.5rem; border: 1px solid var(--border-hairline);
-        border-radius: 0.875rem; background: #F8FAFC; position: relative;
-      }
       [data-exp-item-row] input { height: 2.5rem !important; font-size: 16px !important; }
-      [data-exp-item-row] [data-item-field="name"] { grid-column: 1 / -1; padding-right: 2rem; }
-      [data-exp-item-row] [data-item-del] { position: absolute; top: 0.375rem; right: 0.375rem; width: 1.75rem; height: 1.75rem; }
-      #exp-items-editor { display: flex; flex-direction: column; gap: 0.5rem; }
-      #exp-items-editor > * + * { margin-top: 0 !important; }
+      [data-exp-item-row] [data-item-del] { height: 2.5rem; }
     }
+    /* 購物清單每項：緊湊標籤網格（品名+刪除／規格數量單位／單價小計），手機不溢出 */
+    #exp-items-editor { display: flex; flex-direction: column; gap: 0.5rem; }
+    #exp-items-editor > * + * { margin-top: 0 !important; }
+    [data-exp-item-row] {
+      display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0.375rem; padding: 0.5rem; border: 1px solid var(--border-hairline);
+      border-radius: 0.875rem; background: #F8FAFC;
+    }
+    .exp-item-field { display: flex; flex-direction: column; gap: 0.125rem; min-width: 0; }
+    .exp-item-field > span { font-size: 0.625rem; line-height: 1.2; color: #64748B; padding-left: 0.125rem; }
+    .exp-item-field input { width: 100%; min-width: 0; box-sizing: border-box; }
+    [data-exp-item-row] .f-name { grid-column: span 5; }
+    [data-exp-item-row] .f-spec { grid-column: span 3; }
+    [data-exp-item-row] .f-qty { grid-column: span 2; }
+    [data-exp-item-row] .f-unit { grid-column: span 1; }
+    [data-exp-item-row] .f-price, [data-exp-item-row] .f-subtotal { grid-column: span 3; }
+    [data-exp-item-row] [data-item-del] { align-self: end; justify-self: end; width: 1.75rem; height: 2rem; }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -9905,7 +9913,7 @@
           </div>
           <div><label class="block text-xs font-medium text-zinc-600 mb-1">備註</label><input name="note" value="${escapeHtml(r.note)}" class="w-full h-9 px-3 rounded-lg hairline text-sm" /></div>
           <div>
-            <label class="block text-xs font-medium text-zinc-600 mb-1">🛒 購物清單（品名／規格／數量／單位／單價／小計，供日後比價；可增刪改，明細以清單為準）</label>
+            <label class="block text-xs font-medium text-zinc-600 mb-1">🛒 購物清單（供日後比價；可增刪改，明細以清單為準）</label>
             <div id="exp-items-editor" class="space-y-1.5"></div>
             <div class="flex items-center gap-2 mt-1.5">
               <button type="button" id="btn-exp-item-add" class="h-7 px-2.5 rounded-full bg-white hover:bg-zinc-50 hairline text-xs font-medium text-zinc-700">＋ 新增一項</button>
@@ -9948,14 +9956,15 @@
       function expenseItemRowHtml(it) {
         const v = (x) => escapeHtml(x === undefined || x === null || x === 0 ? '' : String(x));
         const inp = 'h-8 px-2 rounded-lg hairline text-xs bg-white font-mono-num';
-        return `<div class="flex flex-wrap items-center gap-1.5" data-exp-item-row>
-          <input data-item-field="name" placeholder="品名" value="${v(it.name)}" class="${inp} font-sans flex-1 min-w-[110px]" />
-          <input data-item-field="spec" placeholder="規格" value="${v(it.spec)}" class="${inp} font-sans w-20" />
-          <input data-item-field="qty" type="number" step="0.001" min="0" placeholder="數量" value="${v(it.qty)}" class="${inp} w-16 text-right" />
-          <input data-item-field="unit" placeholder="單位" value="${v(it.unit)}" class="${inp} font-sans w-14" />
-          <input data-item-field="unitPrice" type="number" step="0.01" min="0" placeholder="單價" value="${v(it.unitPrice)}" class="${inp} w-20 text-right" />
-          <input data-item-field="subtotal" type="number" step="0.01" min="0" placeholder="小計" value="${v(it.subtotal)}" class="${inp} w-20 text-right" />
-          <button type="button" data-item-del title="刪除此項" class="w-7 h-7 rounded-full hover:bg-rose-50 text-zinc-400 hover:text-rose-700 text-sm leading-none">×</button>
+        const fld = (cls, label, input) => `<label class="exp-item-field ${cls}"><span>${label}</span>${input}</label>`;
+        return `<div data-exp-item-row>
+          ${fld('f-name', '品名', `<input data-item-field="name" placeholder="品名" value="${v(it.name)}" class="${inp} font-sans" />`)}
+          <button type="button" data-item-del title="刪除此項" class="rounded-full hover:bg-rose-50 text-zinc-400 hover:text-rose-700 text-sm leading-none">×</button>
+          ${fld('f-spec', '規格', `<input data-item-field="spec" placeholder="如 500g" value="${v(it.spec)}" class="${inp} font-sans" />`)}
+          ${fld('f-qty', '數量', `<input data-item-field="qty" type="number" step="0.001" min="0" placeholder="1" value="${v(it.qty)}" class="${inp} text-right" />`)}
+          ${fld('f-unit', '單位', `<input data-item-field="unit" placeholder="盒" value="${v(it.unit)}" class="${inp} font-sans text-center" />`)}
+          ${fld('f-price', '單價', `<input data-item-field="unitPrice" type="number" step="0.01" min="0" placeholder="0" value="${v(it.unitPrice)}" class="${inp} text-right" />`)}
+          ${fld('f-subtotal', '小計', `<input data-item-field="subtotal" type="number" step="0.01" min="0" placeholder="0" value="${v(it.subtotal)}" class="${inp} text-right" />`)}
         </div>`;
       }
       function updateExpenseItemsSum() {
